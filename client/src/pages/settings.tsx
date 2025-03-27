@@ -36,9 +36,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 const settingsFormSchema = z.object({
-  accountSize: z.coerce.number().positive("Account size must be positive"),
-  defaultRiskPercentage: z.coerce.number().min(0.1).max(10, "Risk percentage should be between 0.1 and 10"),
-  currency: z.string().min(1, "Currency is required"),
+  accountSize: z.coerce.number().positive("El tamaño de cuenta debe ser positivo"),
+  defaultRiskPercentage: z.coerce.number().min(0.1).max(10, "El porcentaje de riesgo debe estar entre 0.1 y 10"),
+  currency: z.string().min(1, "La moneda es obligatoria"),
   preferredTimeframes: z.array(z.string()).optional(),
   favoriteSymbols: z.array(z.string()).optional(),
 });
@@ -85,14 +85,14 @@ export default function Settings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/settings/1"] });
       toast({
-        title: "Settings updated",
-        description: "Your settings have been saved successfully",
+        title: "Configuración actualizada",
+        description: "Tu configuración ha sido guardada exitosamente",
       });
     },
     onError: (error) => {
       toast({
         title: "Error",
-        description: `Failed to update settings: ${error}`,
+        description: `Error al actualizar la configuración: ${error}`,
         variant: "destructive",
       });
     },
@@ -109,17 +109,17 @@ export default function Settings() {
     <div className="container mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Settings</h2>
-          <p className="text-muted-foreground">Configure your trading preferences</p>
+          <h2 className="text-2xl font-bold">Configuración</h2>
+          <p className="text-muted-foreground">Configura tus preferencias de trading</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Account Settings</CardTitle>
+            <CardTitle>Configuración de Cuenta</CardTitle>
             <CardDescription>
-              Configure your account settings and risk parameters
+              Configura los ajustes de tu cuenta y parámetros de riesgo
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -137,12 +137,12 @@ export default function Settings() {
                     name="accountSize"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Account Size</FormLabel>
+                        <FormLabel>Tamaño de Cuenta</FormLabel>
                         <FormControl>
                           <Input type="number" {...field} />
                         </FormControl>
                         <FormDescription>
-                          Your total trading capital
+                          Tu capital total de trading
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -154,12 +154,12 @@ export default function Settings() {
                     name="defaultRiskPercentage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Default Risk Percentage</FormLabel>
+                        <FormLabel>Porcentaje de Riesgo Predeterminado</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.1" {...field} />
                         </FormControl>
                         <FormDescription>
-                          Default risk percentage per trade (%)
+                          Porcentaje de riesgo predeterminado por operación (%)
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -171,14 +171,14 @@ export default function Settings() {
                     name="currency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Currency</FormLabel>
+                        <FormLabel>Moneda</FormLabel>
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select currency" />
+                              <SelectValue placeholder="Seleccionar moneda" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -190,14 +190,14 @@ export default function Settings() {
                           </SelectContent>
                         </Select>
                         <FormDescription>
-                          Display currency for monetary values
+                          Moneda para mostrar valores monetarios
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                   
-                  <Button type="submit">Save Changes</Button>
+                  <Button type="submit">Guardar Cambios</Button>
                 </form>
               </Form>
             )}
@@ -207,15 +207,15 @@ export default function Settings() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Trading Preferences</CardTitle>
+              <CardTitle>Preferencias de Trading</CardTitle>
               <CardDescription>
-                Set your preferred timeframes and symbols
+                Establece tus marcos temporales y símbolos preferidos
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div>
-                  <Label>Preferred Timeframes</Label>
+                  <Label>Marcos Temporales Preferidos</Label>
                   <div className="grid grid-cols-5 gap-2 mt-2">
                     {timeframes.map(tf => (
                       <Button
@@ -238,7 +238,7 @@ export default function Settings() {
                 </div>
                 
                 <div>
-                  <Label>Common Symbols</Label>
+                  <Label>Símbolos Comunes</Label>
                   <div className="grid grid-cols-3 gap-2 mt-2">
                     {["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "BTCUSD", "ETHUSD", "AAPL", "MSFT", "AMZN", "TSLA", "META"].map(symbol => (
                       <Button
@@ -266,32 +266,32 @@ export default function Settings() {
                 onClick={form.handleSubmit(onSubmit)}
                 className="w-full"
               >
-                Save Preferences
+                Guardar Preferencias
               </Button>
             </CardFooter>
           </Card>
           
           <Card>
             <CardHeader>
-              <CardTitle>Data Management</CardTitle>
+              <CardTitle>Gestión de Datos</CardTitle>
               <CardDescription>
-                Manage your trading data
+                Administra tus datos de trading
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <Button variant="outline" className="w-full">
-                  Export All Trades (CSV)
+                  Exportar Todas las Operaciones (CSV)
                 </Button>
               </div>
               <div>
                 <Button variant="outline" className="w-full">
-                  Import Trades
+                  Importar Operaciones
                 </Button>
               </div>
               <div>
                 <Button variant="destructive" className="w-full">
-                  Reset All Data
+                  Reiniciar Todos los Datos
                 </Button>
               </div>
             </CardContent>

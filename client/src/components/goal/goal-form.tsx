@@ -90,14 +90,14 @@ export default function GoalForm({
           }
         });
         toast({
-          title: "Goal Updated",
-          description: "Your trading goal has been updated successfully."
+          title: "Meta Actualizada",
+          description: "Tu meta de trading ha sido actualizada exitosamente."
         });
       } else {
         await createGoal(data);
         toast({
-          title: "Goal Created",
-          description: "Your new trading goal has been created successfully."
+          title: "Meta Creada",
+          description: "Tu nueva meta de trading ha sido creada exitosamente."
         });
       }
       
@@ -110,7 +110,7 @@ export default function GoalForm({
       console.error("Error saving goal:", error);
       toast({
         title: "Error",
-        description: "There was a problem saving your goal. Please try again.",
+        description: "Hubo un problema al guardar tu meta. Por favor, intenta nuevamente.",
         variant: "destructive"
       });
     } finally {
@@ -126,12 +126,12 @@ export default function GoalForm({
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Goal Title</FormLabel>
+              <FormLabel>Título de la Meta</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Monthly Profit Target" {...field} />
+                <Input placeholder="ej., Meta Mensual de Beneficios" {...field} />
               </FormControl>
               <FormDescription>
-                Give your trading goal a clear, concise title.
+                Dale a tu meta de trading un título claro y conciso.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -143,16 +143,16 @@ export default function GoalForm({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>Descripción</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Describe your goal in detail..."
+                  placeholder="Describe tu meta en detalle..."
                   className="min-h-[100px] resize-none"
                   {...field}
                 />
               </FormControl>
               <FormDescription>
-                Add details about what you want to achieve.
+                Añade detalles sobre lo que quieres lograr.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -165,25 +165,25 @@ export default function GoalForm({
             name="goalType"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Goal Type</FormLabel>
+                <FormLabel>Tipo de Meta</FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a goal type" />
+                      <SelectValue placeholder="Selecciona un tipo de meta" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="profit">Profit Amount</SelectItem>
-                    <SelectItem value="profit_percentage">Account Growth %</SelectItem>
-                    <SelectItem value="win_rate">Win Rate %</SelectItem>
-                    <SelectItem value="trade_count">Number of Trades</SelectItem>
+                    <SelectItem value="profit">Cantidad de Beneficio</SelectItem>
+                    <SelectItem value="profit_percentage">Crecimiento de Cuenta %</SelectItem>
+                    <SelectItem value="win_rate">Tasa de Aciertos %</SelectItem>
+                    <SelectItem value="trade_count">Número de Operaciones</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormDescription>
-                  Select the type of goal you want to set.
+                  Selecciona el tipo de meta que quieres establecer.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -195,17 +195,17 @@ export default function GoalForm({
             name="targetValue"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Target Value</FormLabel>
+                <FormLabel>Valor Objetivo</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
-                    placeholder="Enter your target" 
+                    placeholder="Ingresa tu objetivo" 
                     {...field}
                     onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
-                  The value you aim to achieve for this goal.
+                  El valor que aspiras alcanzar con esta meta.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -217,27 +217,27 @@ export default function GoalForm({
             name="timeframeType"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Time Period</FormLabel>
+                <FormLabel>Período de Tiempo</FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select time period" />
+                      <SelectValue placeholder="Selecciona un período de tiempo" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                    <SelectItem value="yearly">Yearly</SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
+                    <SelectItem value="daily">Diario</SelectItem>
+                    <SelectItem value="weekly">Semanal</SelectItem>
+                    <SelectItem value="monthly">Mensual</SelectItem>
+                    <SelectItem value="quarterly">Trimestral</SelectItem>
+                    <SelectItem value="yearly">Anual</SelectItem>
+                    <SelectItem value="custom">Personalizado</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormDescription>
-                  Select the time period for your goal.
+                  Selecciona el período de tiempo para tu meta.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -249,25 +249,25 @@ export default function GoalForm({
             name="reminderFrequency"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Reminder Frequency</FormLabel>
+                <FormLabel>Frecuencia de Recordatorios</FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select reminder frequency" />
+                      <SelectValue placeholder="Selecciona la frecuencia de recordatorios" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="never">Never</SelectItem>
+                    <SelectItem value="daily">Diario</SelectItem>
+                    <SelectItem value="weekly">Semanal</SelectItem>
+                    <SelectItem value="monthly">Mensual</SelectItem>
+                    <SelectItem value="never">Nunca</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormDescription>
-                  How often do you want to be reminded about this goal?
+                  ¿Con qué frecuencia quieres recibir recordatorios sobre esta meta?
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -279,7 +279,7 @@ export default function GoalForm({
             name="startDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Start Date</FormLabel>
+                <FormLabel>Fecha de Inicio</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -293,7 +293,7 @@ export default function GoalForm({
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>Elige una fecha</span>
                         )}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
@@ -309,7 +309,7 @@ export default function GoalForm({
                   </PopoverContent>
                 </Popover>
                 <FormDescription>
-                  The date you want to start tracking this goal.
+                  La fecha en la que quieres empezar a seguir esta meta.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -321,7 +321,7 @@ export default function GoalForm({
             name="endDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>End Date</FormLabel>
+                <FormLabel>Fecha de Finalización</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -335,7 +335,7 @@ export default function GoalForm({
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>Elige una fecha</span>
                         )}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
@@ -352,7 +352,7 @@ export default function GoalForm({
                   </PopoverContent>
                 </Popover>
                 <FormDescription>
-                  The date by which you want to achieve this goal.
+                  La fecha para la cual quieres alcanzar esta meta.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -367,10 +367,10 @@ export default function GoalForm({
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
                 <FormLabel className="text-base">
-                  Make Goal Public
+                  Hacer Meta Pública
                 </FormLabel>
                 <FormDescription>
-                  When enabled, this goal will be visible to other traders (if sharing is implemented).
+                  Cuando está activado, esta meta será visible para otros traders (si la función de compartir está implementada).
                 </FormDescription>
               </div>
               <FormControl>
@@ -386,7 +386,7 @@ export default function GoalForm({
         <div className="flex justify-end space-x-4">
           {onComplete && (
             <Button type="button" variant="outline" onClick={onComplete}>
-              Cancel
+              Cancelar
             </Button>
           )}
           <Button 
@@ -394,8 +394,8 @@ export default function GoalForm({
             disabled={isSubmitting || isCreating || isUpdating}
           >
             {isSubmitting ? 
-              (isEditing ? "Updating..." : "Creating...") : 
-              (isEditing ? "Update Goal" : "Create Goal")
+              (isEditing ? "Actualizando..." : "Creando...") : 
+              (isEditing ? "Actualizar Meta" : "Crear Meta")
             }
           </Button>
         </div>
