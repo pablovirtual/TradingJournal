@@ -6,8 +6,8 @@ export default function RiskCalculatorPage() {
     <div className="container mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Risk Calculator</h2>
-          <p className="text-muted-foreground">Calculate position sizes and risk-to-reward ratios for your trades</p>
+          <h2 className="text-2xl font-bold">Calculadora de Riesgo</h2>
+          <p className="text-muted-foreground">Calcula el tamaño de posición y ratios de riesgo-beneficio para tus operaciones</p>
         </div>
       </div>
 
@@ -18,40 +18,40 @@ export default function RiskCalculatorPage() {
         <div>
           <Card>
             <CardHeader>
-              <CardTitle>Risk Management Guidelines</CardTitle>
+              <CardTitle>Directrices para la Gestión de Riesgo</CardTitle>
               <CardDescription>
-                Best practices for managing trading risk
+                Mejores prácticas para gestionar el riesgo en trading
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <h3 className="font-semibold text-lg">The 1% Rule</h3>
+                <h3 className="font-semibold text-lg">La Regla del 1%</h3>
                 <p className="text-muted-foreground text-sm">
-                  Never risk more than 1% of your total account on a single trade. This ensures that a string of losses won't significantly deplete your capital.
+                  Nunca arriesgues más del 1% de tu cuenta total en una sola operación. Esto asegura que una serie de pérdidas no agotará significativamente tu capital.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-lg">Minimum 1:2 Risk-Reward</h3>
+                <h3 className="font-semibold text-lg">Ratio Riesgo-Beneficio Mínimo 1:2</h3>
                 <p className="text-muted-foreground text-sm">
-                  Aim for trades with a risk-to-reward ratio of at least 1:2. This means your potential profit should be at least twice your potential loss.
+                  Busca operaciones con un ratio de riesgo-beneficio de al menos 1:2. Esto significa que tu beneficio potencial debería ser al menos el doble de tu pérdida potencial.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-lg">Position Sizing</h3>
+                <h3 className="font-semibold text-lg">Tamaño de Posición</h3>
                 <p className="text-muted-foreground text-sm">
-                  Adjust your position size based on the distance to your stop loss. Trades with wider stops should have smaller position sizes to maintain consistent risk.
+                  Ajusta el tamaño de tu posición basándote en la distancia a tu stop loss. Las operaciones con stops más amplios deberían tener tamaños de posición más pequeños para mantener un riesgo consistente.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-lg">Maximum Daily Risk</h3>
+                <h3 className="font-semibold text-lg">Riesgo Diario Máximo</h3>
                 <p className="text-muted-foreground text-sm">
-                  Consider limiting your total daily risk to 3-5% of your account. If you reach this limit, stop trading for the day.
+                  Considera limitar tu riesgo diario total al 3-5% de tu cuenta. Si alcanzas este límite, deja de operar por el día.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-lg">Diversification</h3>
+                <h3 className="font-semibold text-lg">Diversificación</h3>
                 <p className="text-muted-foreground text-sm">
-                  Avoid taking multiple trades that are highly correlated. Diversify your risk across different markets or instruments.
+                  Evita tomar múltiples operaciones que estén altamente correlacionadas. Diversifica tu riesgo en diferentes mercados o instrumentos.
                 </p>
               </div>
             </CardContent>
