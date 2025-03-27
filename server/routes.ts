@@ -133,6 +133,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         resistance: tradeData.resistance ? String(tradeData.resistance) : undefined,
         duration: tradeData.duration ? String(tradeData.duration) : undefined,
         riskRewardRatio: tradeData.riskRewardRatio ? String(tradeData.riskRewardRatio) : undefined,
+        // Convertir la fecha de string a objeto Date
+        tradeDate: tradeData.tradeDate ? new Date(tradeData.tradeDate) : undefined,
       };
       
       console.log("Data to validate:", dataToValidate);
@@ -213,7 +215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid JSON in trade data" });
       }
       
-      // Preparar los datos para validación - convertir valores numéricos a string
+      // Preparar los datos para validación - convertir valores numéricos a string y manejar fechas
       const dataToValidate = {
         ...tradeData,
         ...(imageUrl && { imageUrl }),
@@ -231,6 +233,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskRewardRatio: tradeData.riskRewardRatio ? String(tradeData.riskRewardRatio) : undefined,
         profitLoss: tradeData.profitLoss ? String(tradeData.profitLoss) : undefined,
         profitLossPercentage: tradeData.profitLossPercentage ? String(tradeData.profitLossPercentage) : undefined,
+        // Convertir fechas de string a objeto Date
+        tradeDate: tradeData.tradeDate ? new Date(tradeData.tradeDate) : undefined,
+        closeDate: tradeData.closeDate ? new Date(tradeData.closeDate) : undefined,
       };
       
       console.log("Data to validate for update:", dataToValidate);
@@ -259,7 +264,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.profitLoss = String(profitLoss.toFixed(2));
         validatedData.profitLossPercentage = String((profitLoss / (entryPrice * positionSize) * 100).toFixed(2));
         validatedData.isWin = profitLoss > 0;
-        validatedData.closeDate = new Date().toISOString();
+        validatedData.closeDate = new Date(); // Usar un objeto Date en lugar de string
       }
       
       const updatedTrade = await storage.updateTrade(id, validatedData);
