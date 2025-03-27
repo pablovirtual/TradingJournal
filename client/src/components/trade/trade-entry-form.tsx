@@ -573,7 +573,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="tradeDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Entry Date & Time</FormLabel>
+                    <FormLabel>Fecha y Hora de Entrada</FormLabel>
                     <FormControl>
                       <Input 
                         type="datetime-local" 
@@ -590,7 +590,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
             </div>
 
             <div>
-              <FormLabel>Chart Screenshot</FormLabel>
+              <FormLabel>Captura del Gráfico</FormLabel>
               <div 
                 className="border-2 border-dashed border-neutral-300 rounded-md p-4 text-center mt-1 cursor-pointer"
                 onClick={() => document.getElementById("chart-upload")?.click()}
@@ -652,7 +652,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <FormLabel>Technical Indicators</FormLabel>
+                <FormLabel>Indicadores Técnicos</FormLabel>
                 <div className="space-y-4 mt-2">
                   <div className="grid grid-cols-2 gap-2">
                     <FormField
@@ -707,7 +707,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
               </div>
               
               <div>
-                <FormLabel>Support & Resistance</FormLabel>
+                <FormLabel>Soporte & Resistencia</FormLabel>
                 <div className="space-y-4 mt-2">
                   <FormField
                     control={form.control}
@@ -773,14 +773,14 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
             </div>
 
             <div>
-              <h3 className="font-medium text-primary mb-2">Pattern Analysis</h3>
+              <h3 className="font-medium text-primary mb-2">Análisis de Patrones</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <FormField
                   control={form.control}
                   name="setupType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Setup Type</FormLabel>
+                      <FormLabel>Tipo de Setup</FormLabel>
                       <Select
                         value={field.value || ""}
                         onValueChange={field.onChange}
@@ -812,7 +812,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="marketCondition"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Market Condition</FormLabel>
+                      <FormLabel>Condición del Mercado</FormLabel>
                       <Select
                         value={field.value || ""}
                         onValueChange={field.onChange}
