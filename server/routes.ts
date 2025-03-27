@@ -64,7 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(trades);
   });
   
-  apiRouter.get('/trades/:id', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.get('/trades/:id', requireAuth, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     
     if (isNaN(id)) {
@@ -80,7 +80,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(trade);
   });
   
-  apiRouter.post('/trades', requireAuth', upload.single('image'), async (req: Request, res: Response) => {
+  apiRouter.post('/trades', requireAuth, upload.single('image'), async (req: Request, res: Response) => {
     try {
       // Obtener y verificar que tengamos datos en el cuerpo de la solicitud
       if (!req.body.tradeData) {
@@ -167,7 +167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.put('/trades/:id', requireAuth', upload.single('image'), async (req: Request, res: Response) => {
+  apiRouter.put('/trades/:id', requireAuth, upload.single('image'), async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       
@@ -267,7 +267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.delete('/trades/:id', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.delete('/trades/:id', requireAuth, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     
     if (isNaN(id)) {
@@ -299,7 +299,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Settings routes
-  apiRouter.get('/settings/:userId', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.get('/settings/:userId', requireAuth, async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
     
     if (isNaN(userId)) {
@@ -315,7 +315,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(settings);
   });
   
-  apiRouter.post('/settings', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.post('/settings', requireAuth, async (req: Request, res: Response) => {
     try {
       const settings = await storage.createSettings(req.body);
       res.status(201).json(settings);
@@ -325,7 +325,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.put('/settings/:userId', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.put('/settings/:userId', requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = parseInt(req.params.userId);
       
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Stats endpoints
-  apiRouter.get('/stats/:userId', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.get('/stats/:userId', requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = parseInt(req.params.userId);
       
@@ -405,13 +405,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Trading Goals routes
-  apiRouter.get('/goals', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.get('/goals', requireAuth, async (req: Request, res: Response) => {
     const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
     const goals = await storage.getTradingGoals(userId);
     res.json(goals);
   });
   
-  apiRouter.get('/goals/:id', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.get('/goals/:id', requireAuth, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     
     if (isNaN(id)) {
@@ -427,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(goal);
   });
   
-  apiRouter.post('/goals', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.post('/goals', requireAuth, async (req: Request, res: Response) => {
     try {
       // Validate goal data
       const validatedData = tradingGoalSchema.parse(req.body);
@@ -443,7 +443,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.put('/goals/:id', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.put('/goals/:id', requireAuth, async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       
@@ -471,7 +471,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  apiRouter.delete('/goals/:id', requireAuth', async (req: Request, res: Response) => {
+  apiRouter.delete('/goals/:id', requireAuth, async (req: Request, res: Response) => {
     const id = parseInt(req.params.id);
     
     if (isNaN(id)) {
@@ -495,14 +495,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register API routes
   app.use('/api', apiRouter);
-
-  // Middleware para servir los archivos estáticos de la aplicación después de todas las rutas API
-  app.use(express.static(path.join(process.cwd(), 'dist')));
-  
-  // Ruta para todas las demás solicitudes no manejadas por las rutas API (SPA fallback)
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'dist', 'index.html'));
-  });
 
   // Crear y retornar el servidor HTTP
   const httpServer = createServer(app);
