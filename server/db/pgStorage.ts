@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, and, isNotNull } from "drizzle-orm";
 import { db } from "./index";
 import { 
   users, 
@@ -17,8 +17,21 @@ import {
   type UpdateTradingGoal
 } from "@shared/schema";
 import { IStorage } from "../storage";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "../db";
 
 export class PgStorage implements IStorage {
+  sessionStore: session.SessionStore;
+  
+  constructor() {
+    const PostgresSessionStore = connectPg(session);
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      tableName: 'session',
+      createTableIfMissing: true
+    });
+  }
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
@@ -30,9 +43,80 @@ export class PgStorage implements IStorage {
     return user;
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
   async createUser(user: InsertUser): Promise<User> {
     const [newUser] = await db.insert(users).values(user).returning();
     return newUser;
+  }
+
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    const updateData = { ...userData, updatedAt: new Date() };
+    const [updatedUser] = await db
+      .update(users)
+      .set(updateData)
+      .where(eq(users.id, id))
+      .returning();
+    
+    return updatedUser;
+  }
+
+  async updateUserResetToken(userId: number, token: string, expiryDate: Date): Promise<boolean> {
+    const result = await db
+      .update(users)
+      .set({
+        passwordResetToken: token,
+        passwordResetExpires: expiryDate,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    
+    return result.length > 0;
+  }
+
+  async getUserByResetToken(token: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.passwordResetToken, token),
+          isNotNull(users.passwordResetExpires)
+        )
+      );
+    
+    return user;
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<boolean> {
+    const result = await db
+      .update(users)
+      .set({
+        password: hashedPassword,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    
+    return result.length > 0;
+  }
+
+  async clearUserResetToken(userId: number): Promise<boolean> {
+    const result = await db
+      .update(users)
+      .set({
+        passwordResetToken: null,
+        passwordResetExpires: null,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    
+    return result.length > 0;
   }
   
   // Trade methods

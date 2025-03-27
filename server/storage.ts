@@ -11,13 +11,25 @@ import {
   type UpdateTradingGoal
 } from "@shared/schema";
 import { PgStorage } from "./db/pgStorage";
+import session from "express-session";
 
 // Interface definition for storage operations
 export interface IStorage {
+  // Session store
+  sessionStore: session.SessionStore;
+  
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
+  
+  // Password reset methods
+  updateUserResetToken(userId: number, token: string, expiryDate: Date): Promise<boolean>;
+  getUserByResetToken(token: string): Promise<User | undefined>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<boolean>;
+  clearUserResetToken(userId: number): Promise<boolean>;
   
   // Trade methods
   getTrades(userId?: number): Promise<Trade[]>;

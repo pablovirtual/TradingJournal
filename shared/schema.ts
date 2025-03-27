@@ -5,16 +5,55 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  profileImageUrl: text("profile_image_url"),
+  isActive: boolean("is_active").notNull().default(true),
+  role: text("role").notNull().default("user"), // "user", "admin", etc.
+  passwordResetToken: text("password_reset_token"),
+  passwordResetExpires: timestamp("password_reset_expires"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertUserSchema = createInsertSchema(users)
+  .pick({
+    username: true,
+    email: true,
+    password: true,
+    firstName: true,
+    lastName: true,
+  })
+  .extend({
+    email: z.string().email("Invalid email format"),
+    password: z.string().min(8, "Password must be at least 8 characters long")
+  });
+
+export const userLoginSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export const userPasswordResetRequestSchema = z.object({
+  email: z.string().email("Invalid email format"),
+});
+
+export const userPasswordResetSchema = z.object({
+  token: z.string().min(1, "Token is required"),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
+  confirmPassword: z.string().min(8, "Confirm password must be at least 8 characters long"),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type UserLogin = z.infer<typeof userLoginSchema>;
+export type UserPasswordResetRequest = z.infer<typeof userPasswordResetRequestSchema>;
+export type UserPasswordReset = z.infer<typeof userPasswordResetSchema>;
 
 export const trades = pgTable("trades", {
   id: serial("id").primaryKey(),

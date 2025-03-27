@@ -9,31 +9,71 @@ import Statistics from "@/pages/statistics";
 import PatternAnalysis from "@/pages/pattern-analysis";
 import TradingGoals from "@/pages/trading-goals";
 import Settings from "@/pages/settings";
+import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 import MainLayout from "@/components/layout/main-layout";
+import { ProtectedRoute } from "./lib/protected-route";
+import { AuthProvider } from "./hooks/use-auth";
 
 function Router() {
   return (
-    <MainLayout>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/risk-calculator" component={RiskCalculator} />
-        <Route path="/trade-journal" component={TradeJournal} />
-        <Route path="/statistics" component={Statistics} />
-        <Route path="/pattern-analysis" component={PatternAnalysis} />
-        <Route path="/trading-goals" component={TradingGoals} />
-        <Route path="/settings" component={Settings} />
-        <Route component={NotFound} />
-      </Switch>
-    </MainLayout>
+    <Switch>
+      <Route path="/auth" component={AuthPage} />
+      
+      <ProtectedRoute path="/" component={() => (
+        <MainLayout>
+          <Dashboard />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/risk-calculator" component={() => (
+        <MainLayout>
+          <RiskCalculator />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/trade-journal" component={() => (
+        <MainLayout>
+          <TradeJournal />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/statistics" component={() => (
+        <MainLayout>
+          <Statistics />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/pattern-analysis" component={() => (
+        <MainLayout>
+          <PatternAnalysis />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/trading-goals" component={() => (
+        <MainLayout>
+          <TradingGoals />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/settings" component={() => (
+        <MainLayout>
+          <Settings />
+        </MainLayout>
+      )} />
+      
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <AuthProvider>
+        <Router />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
