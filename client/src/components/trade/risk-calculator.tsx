@@ -6,37 +6,43 @@ import { useState } from "react";
 import { 
   Form, 
   FormControl, 
-  FormDescription, 
   FormField, 
   FormItem, 
-  FormLabel, 
-  FormMessage
+  FormLabel
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRiskCalculator } from "@/hooks/use-risk-calculator";
 import { formatCurrency } from "@/lib/utils";
+import { format } from "date-fns";
 
 const riskCalculatorSchema = z.object({
-  accountSize: z.coerce.number().min(1, { message: "Account size is required" }),
-  riskPercentage: z.coerce.number().min(0.1).max(10, { message: "Risk percentage should be between 0.1 and 10%" }),
-  entryPrice: z.coerce.number().positive({ message: "Entry price is required" }),
-  stopLoss: z.coerce.number().positive({ message: "Stop loss is required" }),
-  takeProfit: z.coerce.number().positive({ message: "Take profit is required" }).optional(),
+  date: z.date().default(() => new Date()),
+  ticket: z.string().optional(),
+  entryPrice: z.coerce.number().positive({ message: "Precio de entrada es requerido" }),
+  numShares: z.coerce.number().positive({ message: "Número de acciones es requerido" }),
+  takeProfit: z.coerce.number().positive({ message: "Precio objetivo es requerido" }),
+  stopLoss: z.coerce.number().positive({ message: "Stop loss es requerido" }),
   direction: z.enum(["long", "short"]),
-  currency: z.string().optional().default("USD"),
+  accountSize: z.coerce.number().min(1, { message: "Capital inicial es requerido" }),
+  riskPercentage: z.coerce.number().min(0.1).max(10, { message: "Porcentaje de riesgo debe estar entre 0.1 y 10%" }),
 });
 
 type RiskCalculatorFormValues = z.infer<typeof riskCalculatorSchema>;
 
 export default function RiskCalculator() {
   const [results, setResults] = useState<{
-    riskAmount: number;
-    positionSize: number;
+    date: Date;
+    ticket: string;
+    entryPrice: number;
+    numShares: number;
+    totalAmount: number;
+    takeProfit: number;
     potentialProfit: number;
-    potentialLoss: number; // Añadimos la potencial pérdida
+    stopLoss: number;
+    potentialLoss: number;
     riskRewardRatio: number;
   } | null>(null);
 
@@ -45,55 +51,49 @@ export default function RiskCalculator() {
     queryKey: ["/api/settings/1"],
   });
 
-  const { calculateRiskAmount, calculatePositionSize, calculatePotentialProfit, calculateRiskReward } = useRiskCalculator();
+  const { calculateRiskReward } = useRiskCalculator();
 
   const form = useForm<RiskCalculatorFormValues>({
     resolver: zodResolver(riskCalculatorSchema),
     defaultValues: {
+      date: new Date(),
+      ticket: "",
+      entryPrice: 0,
+      numShares: 0,
+      takeProfit: 0,
+      stopLoss: 0,
+      direction: "long",
       accountSize: settings?.accountSize || 10000,
       riskPercentage: settings?.defaultRiskPercentage || 1,
-      entryPrice: 0,
-      stopLoss: 0,
-      takeProfit: 0,
-      direction: "long",
-      currency: settings?.currency || "USD",
     },
   });
 
   function onSubmit(data: RiskCalculatorFormValues) {
-    const riskAmount = calculateRiskAmount(data.accountSize, data.riskPercentage);
-    
-    const priceDifference = data.direction === "long" 
-      ? Math.abs(data.entryPrice - data.stopLoss)
-      : Math.abs(data.stopLoss - data.entryPrice);
-    
-    const positionSize = calculatePositionSize(riskAmount, priceDifference, data.entryPrice);
-    
-    // Calculamos la pérdida potencial (esto siempre es igual al monto de riesgo)
-    const potentialLoss = riskAmount;
+    const totalAmount = data.entryPrice * data.numShares;
     
     let potentialProfit = 0;
-    let riskRewardRatio = 0;
+    let potentialLoss = 0;
     
-    if (data.takeProfit) {
-      const profitPriceDifference = data.direction === "long"
-        ? Math.abs(data.takeProfit - data.entryPrice)
-        : Math.abs(data.entryPrice - data.takeProfit);
-      
-      potentialProfit = calculatePotentialProfit(positionSize, profitPriceDifference, data.entryPrice);
-      riskRewardRatio = calculateRiskReward(
-        data.direction, 
-        data.entryPrice, 
-        data.stopLoss, 
-        data.takeProfit
-      );
+    if (data.direction === "long") {
+      potentialProfit = (data.takeProfit - data.entryPrice) * data.numShares;
+      potentialLoss = (data.entryPrice - data.stopLoss) * data.numShares;
+    } else { // short
+      potentialProfit = (data.entryPrice - data.takeProfit) * data.numShares;
+      potentialLoss = (data.stopLoss - data.entryPrice) * data.numShares;
     }
+
+    const riskRewardRatio = potentialLoss > 0 ? potentialProfit / potentialLoss : 0;
     
     setResults({
-      riskAmount,
-      positionSize,
+      date: data.date,
+      ticket: data.ticket || "",
+      entryPrice: data.entryPrice,
+      numShares: data.numShares,
+      totalAmount,
+      takeProfit: data.takeProfit,
       potentialProfit,
-      potentialLoss, // Añadimos la pérdida potencial a los resultados
+      stopLoss: data.stopLoss,
+      potentialLoss,
       riskRewardRatio,
     });
   }
@@ -105,10 +105,44 @@ export default function RiskCalculator() {
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Fecha</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="date"
+                      value={field.value ? format(field.value, 'yyyy-MM-dd') : ''}
+                      onChange={(e) => {
+                        const date = e.target.value ? new Date(e.target.value) : new Date();
+                        field.onChange(date);
+                      }}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="ticket"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ticket</FormLabel>
+                  <FormControl>
+                    <Input type="text" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
               name="accountSize"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Account Size</FormLabel>
+                  <FormLabel>Capital Inicial</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -120,7 +154,7 @@ export default function RiskCalculator() {
               name="riskPercentage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Risk %</FormLabel>
+                  <FormLabel>Riesgo %</FormLabel>
                   <FormControl>
                     <Input type="number" step="0.1" {...field} />
                   </FormControl>
@@ -134,11 +168,11 @@ export default function RiskCalculator() {
             name="direction"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Direction</FormLabel>
+                <FormLabel>Dirección</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select direction" />
+                      <SelectValue placeholder="Seleccionar dirección" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -150,13 +184,40 @@ export default function RiskCalculator() {
             )}
           />
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="entryPrice"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Entry</FormLabel>
+                  <FormLabel>Precio de entrada</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.0001" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="numShares"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Número de acciones</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="takeProfit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Precio objetivo (Take Profit)</FormLabel>
                   <FormControl>
                     <Input type="number" step="0.0001" {...field} />
                   </FormControl>
@@ -175,51 +236,49 @@ export default function RiskCalculator() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="takeProfit"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Take Profit</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.0001" {...field} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
           </div>
 
-          <Button type="submit" className="w-full">Calculate</Button>
+          <Button type="submit" className="w-full">Calcular</Button>
         </form>
       </Form>
 
       {results && (
         <Card className="mt-4">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Results</CardTitle>
+            <CardTitle className="text-lg">Resultados del Cálculo</CardTitle>
           </CardHeader>
           <CardContent className="pb-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <p className="text-sm text-muted-foreground">Risk Amount</p>
-                <p className="text-lg font-semibold">{formatCurrency(results.riskAmount)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Position Size</p>
-                <p className="text-lg font-semibold">{results.positionSize.toFixed(2)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Potential Profit</p>
-                <p className="text-lg font-semibold text-green-500">{formatCurrency(results.potentialProfit)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Potential Loss</p>
-                <p className="text-lg font-semibold text-red-500">{formatCurrency(results.potentialLoss)}</p>
-              </div>
-              <div className="col-span-2">
-                <p className="text-sm text-muted-foreground">Risk/Reward Ratio</p>
-                <p className="text-lg font-semibold">{results.riskRewardRatio.toFixed(2)}</p>
-              </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-muted text-xs">
+                    <th className="p-2 border text-left">FECHA</th>
+                    <th className="p-2 border text-left">Ticket</th>
+                    <th className="p-2 border text-left">Precio entrada</th>
+                    <th className="p-2 border text-left">No. acciones</th>
+                    <th className="p-2 border text-left">Monto Total</th>
+                    <th className="p-2 border text-left">Take Profit</th>
+                    <th className="p-2 border text-left">Monto a ganar</th>
+                    <th className="p-2 border text-left">Stop Loss</th>
+                    <th className="p-2 border text-left">Monto a perder</th>
+                    <th className="p-2 border text-left">Ratio ganancia-beneficio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b">
+                    <td className="p-2 border text-sm">{format(results.date, 'dd-MM-yyyy')}</td>
+                    <td className="p-2 border text-sm">{results.ticket}</td>
+                    <td className="p-2 border text-sm">{results.entryPrice.toFixed(2)}</td>
+                    <td className="p-2 border text-sm">{results.numShares}</td>
+                    <td className="p-2 border text-sm">{formatCurrency(results.totalAmount)}</td>
+                    <td className="p-2 border text-sm">{results.takeProfit.toFixed(2)}</td>
+                    <td className="p-2 border text-sm text-green-500">{formatCurrency(results.potentialProfit)}</td>
+                    <td className="p-2 border text-sm">{results.stopLoss.toFixed(2)}</td>
+                    <td className="p-2 border text-sm text-red-500">{formatCurrency(results.potentialLoss)}</td>
+                    <td className="p-2 border text-sm">{results.riskRewardRatio.toFixed(2)}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </CardContent>
         </Card>
