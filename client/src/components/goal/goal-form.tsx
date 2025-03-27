@@ -28,15 +28,15 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { cn } from "@lib/utils";
+import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import {
   tradingGoalFormSchema,
   type TradingGoalFormData,
   type TradingGoal
 } from "@shared/schema";
-import { useTradingGoals } from "@hooks/use-trading-goals";
-import { useToast } from "@hooks/use-toast";
+import { useTradingGoals } from "@/hooks/use-trading-goals";
+import { useToast } from "@/hooks/use-toast";
 
 interface GoalFormProps {
   onComplete?: () => void;
