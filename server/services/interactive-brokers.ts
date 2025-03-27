@@ -84,8 +84,17 @@ export class InteractiveBrokersService {
         );
         
         if (!existingTrade) {
-          // Convertir formato de IBKR a nuestro formato
-          const executionDate = new Date();
+          // Asegurarse de que es un objeto Date válido
+          let executionDate;
+          try {
+            executionDate = new Date(trade.dateTime);
+            // Verificar que es una fecha válida
+            if (isNaN(executionDate.getTime())) {
+              executionDate = new Date(); // Usar fecha actual como respaldo
+            }
+          } catch (e) {
+            executionDate = new Date(); // Usar fecha actual como respaldo
+          }
           
           const importedTrade: InsertImportedTrade = {
             userId: integration.userId,
