@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -34,9 +34,11 @@ import { EmotionalTrackingSection } from "@/components/trades/emotional-tracking
 
 interface TradeEntryFormProps {
   onComplete?: () => void;
+  tradeData?: any; // Usar el tipo Trade si está disponible
+  isEditing?: boolean;
 }
 
-export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
+export default function TradeEntryForm({ onComplete, tradeData, isEditing = false }: TradeEntryFormProps) {
   const { toast } = useToast();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -46,10 +48,50 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
     queryKey: ["/api/settings/1"],
   });
 
-  // Initialize form with default values
-  const form = useForm<TradeFormData>({
-    resolver: zodResolver(tradeFormSchema),
-    defaultValues: {
+  // Prepare default values, using tradeData if editing
+  const defaultValues = isEditing && tradeData
+  ? {
+      userId: tradeData.userId || 1,
+      symbol: tradeData.symbol || "",
+      direction: tradeData.direction || "long",
+      entryPrice: parseFloat(tradeData.entryPrice) || undefined,
+      stopLoss: parseFloat(tradeData.stopLoss) || undefined,
+      takeProfit: parseFloat(tradeData.takeProfit) || undefined,
+      positionSize: parseFloat(tradeData.positionSize) || undefined,
+      tradeDate: tradeData.tradeDate ? new Date(tradeData.tradeDate) : new Date(),
+      notes: tradeData.notes || "",
+      status: tradeData.status || "open",
+      rsi: tradeData.rsi ? parseFloat(tradeData.rsi) : undefined,
+      ac: tradeData.ac ? parseFloat(tradeData.ac) : undefined,
+      dominantCycles: tradeData.dominantCycles ? parseFloat(tradeData.dominantCycles) : undefined,
+      support: tradeData.support ? parseFloat(tradeData.support) : undefined,
+      resistance: tradeData.resistance ? parseFloat(tradeData.resistance) : undefined,
+      emaInclination: tradeData.emaInclination || "up",
+      
+      // Pattern analysis fields
+      setupType: tradeData.setupType || "",
+      marketCondition: tradeData.marketCondition || "",
+      duration: tradeData.duration ? parseFloat(tradeData.duration) : undefined,
+      timeframe: tradeData.timeframe || "",
+      entryReason: tradeData.entryReason || "",
+      exitReason: tradeData.exitReason || "",
+      
+      // Emotional tracking fields
+      psychologicalState: tradeData.psychologicalState || "",
+      emotionalIntensity: tradeData.emotionalIntensity !== undefined ? parseFloat(tradeData.emotionalIntensity) : 5,
+      stressLevel: tradeData.stressLevel !== undefined ? parseFloat(tradeData.stressLevel) : 5,
+      confidence: tradeData.confidence !== undefined ? parseFloat(tradeData.confidence) : 5,
+      focusLevel: tradeData.focusLevel !== undefined ? parseFloat(tradeData.focusLevel) : 5,
+      impulsivity: tradeData.impulsivity !== undefined ? parseFloat(tradeData.impulsivity) : 5,
+      fearLevel: tradeData.fearLevel !== undefined ? parseFloat(tradeData.fearLevel) : 5,
+      greedLevel: tradeData.greedLevel !== undefined ? parseFloat(tradeData.greedLevel) : 5,
+      emotionalTrigger: tradeData.emotionalTrigger || "",
+      emotionalNotes: tradeData.emotionalNotes || "",
+      
+      conviction: tradeData.conviction || "",
+      lessonLearned: tradeData.lessonLearned || "",
+    }
+  : {
       userId: 1,
       symbol: "",
       direction: "long",
@@ -89,7 +131,12 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
       
       conviction: "",
       lessonLearned: "",
-    },
+    };
+
+  // Initialize form 
+  const form = useForm<TradeFormData>({
+    resolver: zodResolver(tradeFormSchema),
+    defaultValues
   });
 
   // Calculate risk/reward ratio
@@ -101,6 +148,13 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
     Number(stopLoss), 
     Number(takeProfit)
   );
+
+  // Cargar imagen existente si estamos en modo edición
+  useEffect(() => {
+    if (isEditing && tradeData && tradeData.imageUrl) {
+      setImagePreview(tradeData.imageUrl);
+    }
+  }, [isEditing, tradeData]);
 
   // Create trade mutation
   const createTradeMutation = useMutation({
@@ -188,8 +242,80 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
     }
   };
 
+  // Edit trade mutation
+  const updateTradeMutation = useMutation({
+    mutationFn: async (data: TradeFormData) => {
+      try {
+        const formData = new FormData();
+        
+        if (imageFile) {
+          formData.append("image", imageFile);
+        }
+        
+        // Preparar datos para enviar al API
+        const updatedTradeData = {
+          ...data,
+          riskRewardRatio,
+          // Convertir campos numéricos a string
+          entryPrice: String(data.entryPrice),
+          stopLoss: String(data.stopLoss),
+          takeProfit: String(data.takeProfit),
+          positionSize: String(data.positionSize),
+          userId: 1,
+          tradeDate: data.tradeDate.toISOString()
+        };
+        
+        console.log("Actualizando datos:", updatedTradeData);
+        formData.append("tradeData", JSON.stringify(updatedTradeData));
+        
+        // Usar PUT para actualizar la operación existente
+        const response = await fileUpload(`/api/trades/${tradeData.id}`, formData, 'PUT');
+        return response;
+      } catch (error) {
+        console.error("Error en mutación de actualización:", error);
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      toast({
+        title: "Trade actualizado",
+        description: "Tu operación ha sido actualizada correctamente",
+      });
+      if (onComplete) onComplete();
+    },
+    onError: (error: any) => {
+      // Extraer mensaje de error
+      let errorMessage = String(error);
+      
+      try {
+        if (error.message && error.message.includes("{")) {
+          const errorData = JSON.parse(error.message.substring(error.message.indexOf("{")));
+          if (errorData.message) {
+            errorMessage = errorData.message;
+            if (errorData.errors && errorData.errors.length > 0) {
+              errorMessage += ": " + errorData.errors.map((e: any) => e.message).join(", ");
+            }
+          }
+        }
+      } catch (parseError) {
+        console.error("Error parseando mensaje de error:", parseError);
+      }
+      
+      toast({
+        title: "Error",
+        description: `Error al actualizar la operación: ${errorMessage}`,
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: TradeFormData) => {
-    createTradeMutation.mutate(data);
+    if (isEditing && tradeData) {
+      updateTradeMutation.mutate(data);
+    } else {
+      createTradeMutation.mutate(data);
+    }
   };
 
   return (

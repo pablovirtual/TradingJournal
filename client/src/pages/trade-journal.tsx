@@ -59,6 +59,7 @@ export default function TradeJournal() {
   const [selectedDirection, setSelectedDirection] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [showNewTradeForm, setShowNewTradeForm] = useState(false);
+  const [showEditTradeForm, setShowEditTradeForm] = useState(false);
   const [showTradeDetailsModal, setShowTradeDetailsModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
 
@@ -96,6 +97,16 @@ export default function TradeJournal() {
 
   const handleCloseNewTradeForm = () => {
     setShowNewTradeForm(false);
+  };
+
+  const handleEditTrade = (trade: Trade) => {
+    setSelectedTrade(trade);
+    setShowEditTradeForm(true);
+  };
+
+  const handleCloseEditTradeForm = () => {
+    setShowEditTradeForm(false);
+    setSelectedTrade(null);
   };
 
   const handleViewTrade = (trade: Trade) => {
@@ -285,7 +296,12 @@ export default function TradeJournal() {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" title="Edit">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          title="Edit"
+                          onClick={() => handleEditTrade(trade)}
+                        >
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button 
@@ -323,6 +339,22 @@ export default function TradeJournal() {
           onClose={handleCloseTradeDetails}
           trade={selectedTrade}
         />
+      )}
+
+      {/* Edit Trade Form Dialog */}
+      {selectedTrade && (
+        <Dialog open={showEditTradeForm} onOpenChange={handleCloseEditTradeForm}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Trade</DialogTitle>
+            </DialogHeader>
+            <TradeEntryForm 
+              onComplete={handleCloseEditTradeForm} 
+              tradeData={selectedTrade}
+              isEditing={true}
+            />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
