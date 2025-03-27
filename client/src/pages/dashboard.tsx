@@ -1,0 +1,168 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { LineChart, BarChart } from "@/components/ui/chart";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus } from "lucide-react";
+import { formatCurrency, getLastNDaysArray } from "@/lib/utils";
+import { Trade } from "@shared/schema";
+import StatsCard from "@/components/dashboard/stats-card";
+import TradeEntryForm from "@/components/trade/trade-entry-form";
+import RecentTrades from "@/components/dashboard/recent-trades";
+import RiskCalculator from "@/components/trade/risk-calculator";
+
+export default function Dashboard() {
+  const [showNewTradeForm, setShowNewTradeForm] = useState(false);
+  const [showTradeDetailsModal, setShowTradeDetailsModal] = useState(false);
+  const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
+
+  // Fetch trades and stats
+  const { data: trades = [], isLoading: isLoadingTrades } = useQuery({
+    queryKey: ["/api/trades?userId=1"],
+  });
+  
+  const { data: stats = {}, isLoading: isLoadingStats } = useQuery({
+    queryKey: ["/api/stats/1"],
+  });
+
+  const openTradeDetails = (trade: Trade) => {
+    setSelectedTrade(trade);
+    setShowTradeDetailsModal(true);
+  };
+
+  const closeTradeDetails = () => {
+    setShowTradeDetailsModal(false);
+    setSelectedTrade(null);
+  };
+
+  // Format data for charts
+  const closedTrades = trades.filter((trade: Trade) => trade.status === "closed");
+  
+  // Daily PnL
+  const lastNDays = getLastNDaysArray(7);
+  const dailyPnl = lastNDays.map(date => {
+    const dayTrades = closedTrades.filter((trade: Trade) => 
+      new Date(trade.closeDate as string).toISOString().split('T')[0] === date
+    );
+    const totalPnl = dayTrades.reduce((sum: number, trade: Trade) => sum + (trade.profitLoss || 0), 0);
+    return {
+      name: date.split('-').slice(1).join('/'), // Format as MM/DD
+      value: totalPnl
+    };
+  });
+
+  // Performance metrics
+  const performanceMetrics = [
+    {
+      title: "Win Rate",
+      value: stats.winRate ? `${stats.winRate}%` : "0%",
+      icon: "chart-line",
+      colorClass: "text-green-500 bg-green-100"
+    },
+    {
+      title: "Total Trades",
+      value: `${trades.length}`,
+      icon: "exchange-alt",
+      colorClass: "text-blue-500 bg-blue-100"
+    },
+    {
+      title: "Winning Trades",
+      value: `${closedTrades.filter((trade: Trade) => trade.isWin).length}`,
+      icon: "chart-line",
+      colorClass: "text-green-500 bg-green-100"
+    },
+    {
+      title: "Losing Trades",
+      value: `${closedTrades.filter((trade: Trade) => trade.isWin === false).length}`,
+      icon: "chart-line",
+      colorClass: "text-red-500 bg-red-100"
+    }
+  ];
+
+  return (
+    <div className="container mx-auto px-4 py-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+          <h2 className="text-2xl font-bold">Dashboard</h2>
+          <p className="text-muted-foreground">Overview of your trading performance</p>
+        </div>
+        <Button onClick={() => setShowNewTradeForm(true)} className="mt-4 md:mt-0">
+          <Plus className="mr-2 h-4 w-4" /> New Trade
+        </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {performanceMetrics.map((metric, index) => (
+          <StatsCard
+            key={index}
+            title={metric.title}
+            value={metric.value}
+            icon={metric.icon}
+            colorClass={metric.colorClass}
+          />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Daily PnL Chart */}
+        <Card className="col-span-1">
+          <CardHeader>
+            <CardTitle>Profit/Loss Trend</CardTitle>
+            <CardDescription>Daily P/L for the last 7 days</CardDescription>
+          </CardHeader>
+          <CardContent className="h-80">
+            {isLoadingTrades ? (
+              <div className="flex items-center justify-center h-full">Loading chart data...</div>
+            ) : (
+              <LineChart
+                data={dailyPnl}
+                xField="name"
+                yField="value"
+                categories={["value"]}
+                colors={["#3b82f6"]}
+                showLegend={false}
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Quick Risk Calculator */}
+        <Card className="col-span-1">
+          <CardHeader>
+            <CardTitle>Quick Risk Calculator</CardTitle>
+            <CardDescription>Calculate position size and risk</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RiskCalculator />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Trades */}
+      <RecentTrades 
+        trades={trades} 
+        limit={5} 
+        showViewAll={true} 
+        onViewTrade={openTradeDetails} 
+      />
+
+      {/* New Trade Form Dialog */}
+      <Dialog open={showNewTradeForm} onOpenChange={(open) => setShowNewTradeForm(open)}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Add New Trade</DialogTitle>
+          </DialogHeader>
+          <TradeEntryForm onComplete={() => setShowNewTradeForm(false)} />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

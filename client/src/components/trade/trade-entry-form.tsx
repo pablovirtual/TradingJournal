@@ -1,0 +1,486 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
+import { tradeFormSchema, TradeFormData } from "@shared/schema";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { 
+  Card, 
+  CardContent
+} from "@/components/ui/card";
+import { fileUpload } from "@/lib/file-upload";
+import { useRiskCalculator } from "@/hooks/use-risk-calculator";
+
+interface TradeEntryFormProps {
+  onComplete?: () => void;
+}
+
+export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
+  const { toast } = useToast();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  // Get user settings for default values
+  const { data: settings } = useQuery({
+    queryKey: ["/api/settings/1"],
+  });
+
+  // Initialize form with default values
+  const form = useForm<TradeFormData>({
+    resolver: zodResolver(tradeFormSchema),
+    defaultValues: {
+      userId: 1,
+      symbol: "",
+      direction: "long",
+      entryPrice: undefined,
+      stopLoss: undefined,
+      takeProfit: undefined,
+      positionSize: undefined,
+      tradeDate: new Date(),
+      notes: "",
+      status: "open",
+      rsi: undefined,
+      ac: undefined,
+      dominantCycles: undefined,
+      support: undefined,
+      resistance: undefined,
+      emaInclination: "up",
+    },
+  });
+
+  // Calculate risk/reward ratio
+  const { entryPrice, stopLoss, takeProfit, direction } = form.watch();
+  const { calculateRiskReward } = useRiskCalculator();
+  const riskRewardRatio = calculateRiskReward(
+    direction, 
+    Number(entryPrice), 
+    Number(stopLoss), 
+    Number(takeProfit)
+  );
+
+  // Create trade mutation
+  const createTradeMutation = useMutation({
+    mutationFn: async (data: TradeFormData) => {
+      const formData = new FormData();
+      
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+      
+      // Include calculated R:R ratio
+      const tradeData = {
+        ...data,
+        riskRewardRatio
+      };
+      
+      formData.append("tradeData", JSON.stringify(tradeData));
+      
+      return await fileUpload("/api/trades", formData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      toast({
+        title: "Trade created",
+        description: "Your trade has been saved successfully",
+      });
+      form.reset();
+      setImageFile(null);
+      setImagePreview(null);
+      if (onComplete) onComplete();
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to create trade: ${error}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      
+      // Create a preview URL
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const onSubmit = (data: TradeFormData) => {
+    createTradeMutation.mutate(data);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardContent className="pt-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="symbol"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Symbol/Asset</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. EURUSD, AAPL" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="direction"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Direction</FormLabel>
+                    <Select 
+                      defaultValue={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select direction" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="long">Long</SelectItem>
+                        <SelectItem value="short">Short</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                control={form.control}
+                name="entryPrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Entry Price</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.00001" placeholder="0.00" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="stopLoss"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Stop Loss</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.00001" placeholder="0.00" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="takeProfit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Take Profit</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.00001" placeholder="0.00" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {riskRewardRatio > 0 && (
+              <div className="bg-blue-50 p-3 rounded-md border border-blue-200">
+                <p className="text-sm text-blue-800 font-medium">
+                  Calculated Risk/Reward Ratio: {riskRewardRatio.toFixed(2)}
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="positionSize"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Position Size</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.01" placeholder="Amount" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="tradeDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Date & Time</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="datetime-local" 
+                        value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
+                        onChange={(e) => {
+                          field.onChange(e.target.value ? new Date(e.target.value) : null);
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div>
+              <FormLabel>Chart Screenshot</FormLabel>
+              <div 
+                className="border-2 border-dashed border-neutral-300 rounded-md p-4 text-center mt-1 cursor-pointer"
+                onClick={() => document.getElementById("chart-upload")?.click()}
+              >
+                {imagePreview ? (
+                  <div className="relative">
+                    <img 
+                      src={imagePreview} 
+                      alt="Chart preview" 
+                      className="max-h-48 mx-auto rounded-md"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="secondary" 
+                      size="sm" 
+                      className="mt-2"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setImageFile(null);
+                        setImagePreview(null);
+                      }}
+                    >
+                      Remove Image
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-muted-foreground mb-2">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="w-6 h-6 mx-auto mb-2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                        />
+                      </svg>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                      Drag and drop a file here, or{" "}
+                      <span className="text-primary font-medium">browse</span>
+                    </p>
+                  </>
+                )}
+                <input
+                  id="chart-upload"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <FormLabel>Technical Indicators</FormLabel>
+                <div className="space-y-4 mt-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <FormField
+                      control={form.control}
+                      name="rsi"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="flex items-center">
+                            <FormLabel className="w-12 text-muted-foreground">RSI:</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="Value" {...field} className="w-full" />
+                            </FormControl>
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="ac"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="flex items-center">
+                            <FormLabel className="w-12 text-muted-foreground">A/C:</FormLabel>
+                            <FormControl>
+                              <Input type="number" step="0.0001" placeholder="Value" {...field} className="w-full" />
+                            </FormControl>
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="dominantCycles"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center">
+                          <FormLabel className="w-36 text-muted-foreground">Dominant Cycles:</FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="Value" {...field} className="w-full" />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <FormLabel>Support & Resistance</FormLabel>
+                <div className="space-y-4 mt-2">
+                  <FormField
+                    control={form.control}
+                    name="support"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center">
+                          <FormLabel className="w-24 text-muted-foreground">Support:</FormLabel>
+                          <FormControl>
+                            <Input type="number" step="0.00001" placeholder="Value" {...field} className="w-full" />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="resistance"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center">
+                          <FormLabel className="w-24 text-muted-foreground">Resistance:</FormLabel>
+                          <FormControl>
+                            <Input type="number" step="0.00001" placeholder="Value" {...field} className="w-full" />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="emaInclination"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="flex items-center">
+                          <FormLabel className="w-36 text-muted-foreground">EMA Inclination:</FormLabel>
+                          <Select 
+                            defaultValue={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="up">Upward</SelectItem>
+                              <SelectItem value="down">Downward</SelectItem>
+                              <SelectItem value="sideways">Sideways</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Notes</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Trade notes, strategy applied, market conditions, etc." 
+                      className="h-20 resize-none"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => form.reset()}>
+                Reset
+              </Button>
+              <Button type="submit" disabled={createTradeMutation.isPending}>
+                {createTradeMutation.isPending ? "Saving..." : "Save Trade"}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}
