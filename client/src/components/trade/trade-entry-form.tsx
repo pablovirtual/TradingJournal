@@ -65,6 +65,17 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
       support: undefined,
       resistance: undefined,
       emaInclination: "up",
+      
+      // Pattern analysis fields
+      setupType: "",
+      marketCondition: "",
+      duration: undefined,
+      timeframe: "",
+      entryReason: "",
+      exitReason: "",
+      psychologicalState: "",
+      conviction: "",
+      lessonLearned: "",
     },
   });
 
@@ -450,6 +461,205 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
                   />
                 </div>
               </div>
+            </div>
+
+            <div>
+              <h3 className="font-medium text-primary mb-2">Pattern Analysis</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <FormField
+                  control={form.control}
+                  name="setupType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Setup Type</FormLabel>
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Type of setup" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="breakout">Breakout</SelectItem>
+                          <SelectItem value="pullback">Pullback</SelectItem>
+                          <SelectItem value="reversal">Reversal</SelectItem>
+                          <SelectItem value="trend-following">Trend-Following</SelectItem>
+                          <SelectItem value="support-resistance">Support/Resistance</SelectItem>
+                          <SelectItem value="gap-fill">Gap Fill</SelectItem>
+                          <SelectItem value="swing">Swing</SelectItem>
+                          <SelectItem value="scalp">Scalp</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="marketCondition"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Market Condition</FormLabel>
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Market condition" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="trending">Trending</SelectItem>
+                          <SelectItem value="ranging">Ranging</SelectItem>
+                          <SelectItem value="volatile">Volatile</SelectItem>
+                          <SelectItem value="calm">Calm</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="timeframe"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Timeframe</FormLabel>
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Timeframe used" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1m">1 minute</SelectItem>
+                          <SelectItem value="5m">5 minutes</SelectItem>
+                          <SelectItem value="15m">15 minutes</SelectItem>
+                          <SelectItem value="30m">30 minutes</SelectItem>
+                          <SelectItem value="1h">1 hour</SelectItem>
+                          <SelectItem value="4h">4 hours</SelectItem>
+                          <SelectItem value="1d">Daily</SelectItem>
+                          <SelectItem value="1w">Weekly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="duration"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Duration (minutes)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="Trade duration" {...field} />
+                      </FormControl>
+                      <FormDescription className="text-xs">
+                        Approximate duration of the trade in minutes
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="conviction"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Conviction Level</FormLabel>
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Conviction level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="low">Low</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="psychologicalState"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Psychological State</FormLabel>
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Your state of mind" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="calm">Calm</SelectItem>
+                          <SelectItem value="focused">Focused</SelectItem>
+                          <SelectItem value="anxious">Anxious</SelectItem>
+                          <SelectItem value="fearful">Fearful</SelectItem>
+                          <SelectItem value="greedy">Greedy</SelectItem>
+                          <SelectItem value="impulsive">Impulsive</SelectItem>
+                          <SelectItem value="confident">Confident</SelectItem>
+                          <SelectItem value="tired">Tired</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <FormField
+                control={form.control}
+                name="entryReason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Entry Reason</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Why did you enter this trade?" {...field} className="h-20 resize-none" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="exitReason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Exit Reason</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Why did you exit or plan to exit this trade?" {...field} className="h-20 resize-none" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             <FormField

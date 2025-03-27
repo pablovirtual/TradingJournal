@@ -42,6 +42,19 @@ export const trades = pgTable("trades", {
   resistance: numeric("resistance"),
   emaInclination: text("ema_inclination"), // "up", "down", or "sideways"
   
+  // Pattern analysis fields
+  setupType: text("setup_type"), // e.g., "breakout", "pullback", "reversal", "trend-following"
+  marketCondition: text("market_condition"), // e.g., "trending", "ranging", "volatile", "calm" 
+  duration: numeric("duration"), // trade duration in minutes
+  timeframe: text("timeframe"), // chart timeframe used
+  entryReason: text("entry_reason"), // reason for entry
+  exitReason: text("exit_reason"), // reason for exit
+  psychologicalState: text("psychological_state"), // trader's state of mind
+  conviction: text("conviction"), // high, medium, low
+  execution: text("execution"), // rating of execution quality
+  ruleAdherence: text("rule_adherence"), // yes/no or rating
+  lessonLearned: text("lesson_learned"), // lessons learned from this trade
+  
   // Additional metadata
   status: text("status").notNull().default("open"), // "open", "closed", "cancelled"
   isWin: boolean("is_win"),
@@ -70,6 +83,19 @@ export const tradeFormSchema = tradeSchema.extend({
   dominantCycles: z.coerce.number().optional(),
   support: z.coerce.number().optional(),
   resistance: z.coerce.number().optional(),
+  
+  // Pattern analysis fields
+  setupType: z.string().optional(),
+  marketCondition: z.string().optional(),
+  duration: z.coerce.number().optional(),
+  timeframe: z.string().optional(),
+  entryReason: z.string().optional(),
+  exitReason: z.string().optional(),
+  psychologicalState: z.string().optional(),
+  conviction: z.string().optional(),
+  execution: z.string().optional(),
+  ruleAdherence: z.string().optional(),
+  lessonLearned: z.string().optional(),
 });
 
 export type InsertTrade = z.infer<typeof tradeSchema>;
@@ -83,6 +109,19 @@ export const tradeUpdateSchema = tradeSchema.partial().extend({
   isWin: z.boolean().optional(),
   profitLoss: z.coerce.number().optional(),
   profitLossPercentage: z.coerce.number().optional(),
+  
+  // Pattern analysis fields
+  setupType: z.string().optional(),
+  marketCondition: z.string().optional(),
+  duration: z.coerce.number().optional(),
+  timeframe: z.string().optional(),
+  entryReason: z.string().optional(),
+  exitReason: z.string().optional(),
+  psychologicalState: z.string().optional(),
+  conviction: z.string().optional(),
+  execution: z.string().optional(),
+  ruleAdherence: z.string().optional(),
+  lessonLearned: z.string().optional(),
 });
 
 export type UpdateTrade = z.infer<typeof tradeUpdateSchema>;

@@ -6,6 +6,7 @@ import Dashboard from "@/pages/dashboard";
 import RiskCalculator from "@/pages/risk-calculator";
 import TradeJournal from "@/pages/trade-journal";
 import Statistics from "@/pages/statistics";
+import PatternAnalysis from "@/pages/pattern-analysis";
 import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 import MainLayout from "@/components/layout/main-layout";
@@ -18,6 +19,7 @@ function Router() {
         <Route path="/risk-calculator" component={RiskCalculator} />
         <Route path="/trade-journal" component={TradeJournal} />
         <Route path="/statistics" component={Statistics} />
+        <Route path="/pattern-analysis" component={PatternAnalysis} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
