@@ -17,9 +17,11 @@ interface StatsCardProps {
   value: string;
   icon: string;
   colorClass: string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
-export default function StatsCard({ title, value, icon, colorClass }: StatsCardProps) {
+export default function StatsCard({ title, value, icon, colorClass, className = "", style }: StatsCardProps) {
   const renderIcon = () => {
     switch (icon) {
       case "chart-line":
@@ -48,7 +50,7 @@ export default function StatsCard({ title, value, icon, colorClass }: StatsCardP
   };
 
   return (
-    <Card>
+    <Card className={className} style={style}>
       <CardContent className="p-6 flex justify-between items-center">
         <div>
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
