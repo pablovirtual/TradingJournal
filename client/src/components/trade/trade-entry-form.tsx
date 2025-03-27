@@ -437,9 +437,9 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="symbol"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Symbol/Asset</FormLabel>
+                    <FormLabel>Símbolo/Activo</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. EURUSD, AAPL" {...field} />
+                      <Input placeholder="ej. EURUSD, AAPL" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -451,19 +451,19 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="direction"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Direction</FormLabel>
+                    <FormLabel>Dirección</FormLabel>
                     <Select 
                       defaultValue={field.value}
                       onValueChange={field.onChange}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select direction" />
+                          <SelectValue placeholder="Seleccionar dirección" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="long">Long</SelectItem>
-                        <SelectItem value="short">Short</SelectItem>
+                        <SelectItem value="long">Compra</SelectItem>
+                        <SelectItem value="short">Venta</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -478,7 +478,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="entryPrice"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Entry Price</FormLabel>
+                    <FormLabel>Precio de Entrada</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.00001" placeholder="0.00" {...field} />
                     </FormControl>
@@ -506,7 +506,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="takeProfit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Take Profit</FormLabel>
+                    <FormLabel>Toma de Beneficios</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.00001" placeholder="0.00" {...field} />
                     </FormControl>
@@ -530,7 +530,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="positionSize"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Position Size</FormLabel>
+                    <FormLabel>Tamaño de Posición</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" placeholder="Amount" {...field} />
                     </FormControl>
@@ -544,7 +544,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Trade Status</FormLabel>
+                    <FormLabel>Estado de la Operación</FormLabel>
                     <Select 
                       defaultValue={field.value}
                       onValueChange={(value) => {
@@ -554,7 +554,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select status" />
+                          <SelectValue placeholder="Seleccionar estado" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
