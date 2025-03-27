@@ -23,7 +23,7 @@ import { Trade } from "@shared/schema";
 
 export default function Reports() {
   const [reportConfig, setReportConfig] = useState<ReportConfig>({
-    title: "Trading Report",
+    title: "Informe de Trading",
     description: "",
     includeStats: true,
     includeTrades: true,
@@ -95,8 +95,8 @@ export default function Reports() {
     <div className="container mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Reports</h2>
-          <p className="text-muted-foreground">Generate and export your trading reports</p>
+          <h2 className="text-2xl font-bold">Informes</h2>
+          <p className="text-muted-foreground">Genera y exporta tus informes de trading</p>
         </div>
       </div>
 
@@ -105,41 +105,41 @@ export default function Reports() {
         <div className="md:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Report Configuration</CardTitle>
-              <CardDescription>Customize your trading report</CardDescription>
+              <CardTitle>Configuración del Informe</CardTitle>
+              <CardDescription>Personaliza tu informe de trading</CardDescription>
             </CardHeader>
             <CardContent>
               <Tabs defaultValue="general" className="space-y-6">
                 <TabsList>
                   <TabsTrigger value="general">General</TabsTrigger>
-                  <TabsTrigger value="filters">Filters</TabsTrigger>
-                  <TabsTrigger value="content">Content</TabsTrigger>
+                  <TabsTrigger value="filters">Filtros</TabsTrigger>
+                  <TabsTrigger value="content">Contenido</TabsTrigger>
                 </TabsList>
                 
                 {/* General Tab */}
                 <TabsContent value="general" className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="title">Report Title</Label>
+                    <Label htmlFor="title">Título del Informe</Label>
                     <Input 
                       id="title" 
                       value={reportConfig.title}
                       onChange={(e) => setReportConfig({...reportConfig, title: e.target.value})}
-                      placeholder="Enter report title"
+                      placeholder="Ingresa el título del informe"
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="description">Description (optional)</Label>
+                    <Label htmlFor="description">Descripción (opcional)</Label>
                     <Input 
                       id="description" 
                       value={reportConfig.description || ""}
                       onChange={(e) => setReportConfig({...reportConfig, description: e.target.value})}
-                      placeholder="Enter report description"
+                      placeholder="Ingresa la descripción del informe"
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label>Format</Label>
+                    <Label>Formato</Label>
                     <div className="flex space-x-4">
                       <div className="flex items-center space-x-2">
                         <Button
@@ -167,10 +167,10 @@ export default function Reports() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label>Date Range</Label>
+                    <Label>Rango de Fechas</Label>
                     <div className="flex flex-wrap gap-4">
                       <div className="space-y-1">
-                        <Label>Start Date</Label>
+                        <Label>Fecha de Inicio</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
@@ -181,7 +181,7 @@ export default function Reports() {
                               {dateRange.start ? (
                                 format(dateRange.start, "PPP")
                               ) : (
-                                <span>Pick a start date</span>
+                                <span>Selecciona fecha de inicio</span>
                               )}
                             </Button>
                           </PopoverTrigger>
@@ -197,7 +197,7 @@ export default function Reports() {
                       </div>
                       
                       <div className="space-y-1">
-                        <Label>End Date</Label>
+                        <Label>Fecha Final</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
@@ -208,7 +208,7 @@ export default function Reports() {
                               {dateRange.end ? (
                                 format(dateRange.end, "PPP")
                               ) : (
-                                <span>Pick an end date</span>
+                                <span>Selecciona fecha final</span>
                               )}
                             </Button>
                           </PopoverTrigger>
@@ -229,7 +229,7 @@ export default function Reports() {
                 {/* Filters Tab */}
                 <TabsContent value="filters" className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Symbols</Label>
+                    <Label>Símbolos</Label>
                     <div className="space-y-2 border rounded-md p-4 max-h-60 overflow-y-auto">
                       {uniqueSymbols.map((symbol) => (
                         <div key={symbol} className="flex items-center space-x-2">
@@ -253,13 +253,13 @@ export default function Reports() {
                         </div>
                       ))}
                       {uniqueSymbols.length === 0 && (
-                        <p className="text-sm text-muted-foreground">No symbols available</p>
+                        <p className="text-sm text-muted-foreground">No hay símbolos disponibles</p>
                       )}
                     </div>
                   </div>
                   
                   <div className="space-y-2">
-                    <Label>Direction</Label>
+                    <Label>Dirección</Label>
                     <div className="flex space-x-4">
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -303,7 +303,7 @@ export default function Reports() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label>Setup Types</Label>
+                    <Label>Tipos de Setup</Label>
                     <div className="space-y-2 border rounded-md p-4 max-h-60 overflow-y-auto">
                       {uniqueSetupTypes.map((setup) => (
                         <div key={setup} className="flex items-center space-x-2">
@@ -327,7 +327,7 @@ export default function Reports() {
                         </div>
                       ))}
                       {uniqueSetupTypes.length === 0 && (
-                        <p className="text-sm text-muted-foreground">No setup types available</p>
+                        <p className="text-sm text-muted-foreground">No hay tipos de setup disponibles</p>
                       )}
                     </div>
                   </div>
