@@ -1,237 +1,249 @@
-import React, { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useTrades } from "@/hooks/use-trades";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import PageTitle from "@/components/ui/page-title";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trade } from "@shared/schema";
-import { PageTitle } from "@/components/ui/page-title";
-import { Loader2 } from "lucide-react";
-import { Layout } from "@/components/layout";
-import { EmotionalInsights } from "@/components/trades/emotional-insights";
-import { 
-  ResponsiveContainer, 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend,
-  BarChart,
-  Bar,
-  Cell
-} from "recharts";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { 
+  BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, 
+  Tooltip, Legend, ResponsiveContainer 
+} from "recharts";
 
-export default function EmotionalAnalysisPage() {
-  const { user } = useAuth();
-  const { trades, isLoading } = useTrades();
-  const [selectedMetric, setSelectedMetric] = useState<string>("emotionalIntensity");
-  const [timeFilter, setTimeFilter] = useState<string>("month");
+// Componente para mostrar insights emocionales de una operación
+function EmotionalInsights({ trade }: { trade: Trade }) {
+  return (
+    <div className="border border-border rounded-lg p-4">
+      <div className="flex justify-between items-start mb-2">
+        <div>
+          <h3 className="font-medium">{trade.symbol} - {trade.direction === "long" ? "Compra" : "Venta"}</h3>
+          <p className="text-sm text-muted-foreground">
+            {format(new Date(trade.tradeDate), "d 'de' MMMM, yyyy", { locale: es })}
+          </p>
+        </div>
+        <div className={`px-2 py-1 rounded text-xs font-medium ${trade.outcome === "win" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          {trade.outcome === "win" ? "Ganancia" : "Pérdida"} 
+          {trade.profitLoss && ` (${trade.profitLoss > 0 ? "+" : ""}${trade.profitLoss})`}
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
+        {trade.emotionalIntensity && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Intensidad Emocional</div>
+            <div className="font-medium">{trade.emotionalIntensity}/10</div>
+          </div>
+        )}
+        
+        {trade.stressLevel && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Nivel de Estrés</div>
+            <div className="font-medium">{trade.stressLevel}/10</div>
+          </div>
+        )}
+        
+        {trade.confidence && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Confianza</div>
+            <div className="font-medium">{trade.confidence}/10</div>
+          </div>
+        )}
+        
+        {trade.fearLevel && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Nivel de Miedo</div>
+            <div className="font-medium">{trade.fearLevel}/10</div>
+          </div>
+        )}
+        
+        {trade.greedLevel && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Nivel de Codicia</div>
+            <div className="font-medium">{trade.greedLevel}/10</div>
+          </div>
+        )}
+        
+        {trade.focusLevel && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Nivel de Concentración</div>
+            <div className="font-medium">{trade.focusLevel}/10</div>
+          </div>
+        )}
+        
+        {trade.impulsivity && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Impulsividad</div>
+            <div className="font-medium">{trade.impulsivity}/10</div>
+          </div>
+        )}
+        
+        {trade.psychologicalState && (
+          <div className="bg-slate-50 p-2 rounded-md">
+            <div className="text-xs text-gray-500">Estado Psicológico</div>
+            <div className="font-medium">{trade.psychologicalState}</div>
+          </div>
+        )}
+      </div>
+      
+      {trade.notes && (
+        <div className="mt-3 text-sm">
+          <strong>Notas:</strong> {trade.notes}
+        </div>
+      )}
+    </div>
+  );
+}
 
-  // Lista de métricas emocionales disponibles
+export default function EmotionalAnalysis() {
+  const [timeFilter, setTimeFilter] = useState("month");
+  const [selectedMetric, setSelectedMetric] = useState("emotionalIntensity");
+  
+  const { data: trades = [] } = useQuery({ 
+    queryKey: ["/api/trades"],
+  });
+  
+  // Filtrar operaciones por el período de tiempo seleccionado
+  const filteredTrades = trades.filter((trade: Trade) => {
+    const tradeDate = new Date(trade.tradeDate);
+    const now = new Date();
+    
+    switch (timeFilter) {
+      case "week":
+        const oneWeekAgo = new Date(now.setDate(now.getDate() - 7));
+        return tradeDate >= oneWeekAgo;
+      case "month":
+        const oneMonthAgo = new Date(now.setMonth(now.getMonth() - 1));
+        return tradeDate >= oneMonthAgo;
+      case "quarter":
+        const threeMonthsAgo = new Date(now.setMonth(now.getMonth() - 3));
+        return tradeDate >= threeMonthsAgo;
+      case "year":
+        const oneYearAgo = new Date(now.setFullYear(now.getFullYear() - 1));
+        return tradeDate >= oneYearAgo;
+      default:
+        return true;
+    }
+  });
+  
+  // Definir las métricas emocionales disponibles
   const emotionalMetrics = [
     { id: "emotionalIntensity", name: "Intensidad Emocional" },
     { id: "stressLevel", name: "Nivel de Estrés" },
     { id: "confidence", name: "Confianza" },
-    { id: "focusLevel", name: "Nivel de Concentración" },
-    { id: "impulsivity", name: "Impulsividad" },
     { id: "fearLevel", name: "Nivel de Miedo" },
     { id: "greedLevel", name: "Nivel de Codicia" },
+    { id: "focusLevel", name: "Concentración" },
+    { id: "impulsivity", name: "Impulsividad" }
   ];
-
-  // Función para filtrar operaciones por tiempo
-  const filterTradesByTime = (trades: Trade[]) => {
-    if (!trades || trades.length === 0) return [];
-    
-    const now = new Date();
-    let filterDate = new Date();
-    
-    switch (timeFilter) {
-      case "week":
-        filterDate.setDate(now.getDate() - 7);
-        break;
-      case "month":
-        filterDate.setMonth(now.getMonth() - 1);
-        break;
-      case "quarter":
-        filterDate.setMonth(now.getMonth() - 3);
-        break;
-      case "year":
-        filterDate.setFullYear(now.getFullYear() - 1);
-        break;
-      default:
-        filterDate.setMonth(now.getMonth() - 1); // Default al mes
-    }
-    
-    return trades.filter(trade => {
-      const tradeDate = new Date(trade.tradeDate);
-      return tradeDate >= filterDate;
-    });
-  };
-
-  // Función para calcular el promedio de una métrica
-  const calculateAverage = (trades: Trade[], metric: string): number => {
-    if (!trades || trades.length === 0) return 0;
-    
-    const validTrades = trades.filter(trade => trade[metric as keyof Trade] !== null && trade[metric as keyof Trade] !== undefined);
-    if (validTrades.length === 0) return 0;
-    
-    const sum = validTrades.reduce((acc, trade) => {
-      return acc + (trade[metric as keyof Trade] as number);
-    }, 0);
-    
-    return sum / validTrades.length;
-  };
-
-  // Preparar datos para gráfico de línea temporal
-  const prepareTimelineData = (trades: Trade[]) => {
-    const filteredTrades = filterTradesByTime(trades);
-    if (!filteredTrades || filteredTrades.length === 0) return [];
-    
-    // Ordenar por fecha
-    const sortedTrades = [...filteredTrades].sort((a, b) => {
-      return new Date(a.tradeDate).getTime() - new Date(b.tradeDate).getTime();
-    });
-    
-    return sortedTrades.map(trade => ({
-      fecha: format(new Date(trade.tradeDate), 'dd MMM', { locale: es }),
-      [selectedMetric]: trade[selectedMetric as keyof Trade] || 0,
-      resultado: trade.isWin ? 'Ganancia' : 'Pérdida',
-      symbol: trade.symbol
+  
+  // Calcular datos para el gráfico de línea temporal
+  const timelineData = filteredTrades
+    .filter((trade: Trade) => trade[selectedMetric as keyof Trade] !== undefined)
+    .sort((a: Trade, b: Trade) => new Date(a.tradeDate).getTime() - new Date(b.tradeDate).getTime())
+    .map((trade: Trade) => ({
+      fecha: format(new Date(trade.tradeDate), "dd/MM/yy"),
+      [selectedMetric]: trade[selectedMetric as keyof Trade]
     }));
-  };
-
-  // Preparar datos para gráfico de correlación de resultado vs métricas emocionales
-  const prepareCorrelationData = (trades: Trade[]) => {
-    if (!trades || trades.length === 0) return [];
+  
+  // Calcular datos para el gráfico de correlación
+  const correlationData = emotionalMetrics.map(metric => {
+    const winningTrades = filteredTrades.filter((t: Trade) => t.outcome === "win" && t[metric.id as keyof Trade] !== undefined);
+    const losingTrades = filteredTrades.filter((t: Trade) => t.outcome === "loss" && t[metric.id as keyof Trade] !== undefined);
     
-    const winTrades = trades.filter(trade => trade.isWin);
-    const lossTrades = trades.filter(trade => trade.isWin === false);
-    
-    const metrics = emotionalMetrics.map(metric => {
-      const winAvg = calculateAverage(winTrades, metric.id);
-      const lossAvg = calculateAverage(lossTrades, metric.id);
+    const avgWinning = winningTrades.length 
+      ? winningTrades.reduce((sum, t) => sum + (t[metric.id as keyof Trade] as number || 0), 0) / winningTrades.length
+      : 0;
       
-      return {
-        name: metric.name,
-        ganancia: winAvg,
-        pérdida: lossAvg
-      };
-    });
+    const avgLosing = losingTrades.length 
+      ? losingTrades.reduce((sum, t) => sum + (t[metric.id as keyof Trade] as number || 0), 0) / losingTrades.length
+      : 0;
     
-    return metrics;
-  };
-
-  // Preparar datos para gráfico de distribución de estados psicológicos
-  const prepareEmotionalStatesData = (trades: Trade[]) => {
-    if (!trades || trades.length === 0) return [];
-    
-    const stateCount: Record<string, number> = {};
-    
-    trades.forEach(trade => {
-      if (trade.psychologicalState) {
-        stateCount[trade.psychologicalState] = (stateCount[trade.psychologicalState] || 0) + 1;
+    return {
+      name: metric.name,
+      ganancia: Number(avgWinning.toFixed(1)),
+      pérdida: Number(avgLosing.toFixed(1))
+    };
+  });
+  
+  // Calcular datos para el gráfico de estados emocionales
+  const emotionalStatesData = filteredTrades
+    .filter((t: Trade) => t.psychologicalState)
+    .reduce((acc: {estado: string, cantidad: number}[], trade: Trade) => {
+      const existingState = acc.find(s => s.estado === trade.psychologicalState);
+      if (existingState) {
+        existingState.cantidad += 1;
+      } else if (trade.psychologicalState) {
+        acc.push({ estado: trade.psychologicalState, cantidad: 1 });
       }
-    });
-    
-    return Object.entries(stateCount).map(([state, count]) => ({
-      estado: state,
-      cantidad: count
-    }));
-  };
-
-  // Preparar datos para análisis de correlación entre impulsividad y operaciones ganadoras
-  const calculateWinRateByMetricRange = (trades: Trade[], metric: string) => {
-    if (!trades || trades.length === 0) return [];
-    
-    // Categorizar operaciones por rango del indicador
-    const ranges = [
-      { min: 1, max: 3, label: 'Bajo (1-3)' },
-      { min: 4, max: 7, label: 'Medio (4-7)' },
-      { min: 8, max: 10, label: 'Alto (8-10)' }
-    ];
-    
+      return acc;
+    }, [])
+    .sort((a, b) => b.cantidad - a.cantidad);
+  
+  // Calcular datos para el gráfico de tasa de acierto por nivel de métrica
+  const winRateByMetricRange = (() => {
+    const ranges = ['1-2', '3-4', '5-6', '7-8', '9-10'];
     return ranges.map(range => {
-      const tradesInRange = trades.filter(trade => {
-        const value = trade[metric as keyof Trade] as number;
-        return value !== null && value !== undefined && value >= range.min && value <= range.max;
+      const [min, max] = range.split('-').map(Number);
+      
+      const tradesInRange = filteredTrades.filter((t: Trade) => {
+        const value = t[selectedMetric as keyof Trade] as number;
+        return value !== undefined && value >= min && value <= max;
       });
       
-      if (tradesInRange.length === 0) return { rango: range.label, ratio: 0, cantidad: 0 };
-      
-      const winTrades = tradesInRange.filter(trade => trade.isWin);
-      const winRate = (winTrades.length / tradesInRange.length) * 100;
+      const winningTrades = tradesInRange.filter(t => t.outcome === 'win');
+      const winRate = tradesInRange.length ? (winningTrades.length / tradesInRange.length) * 100 : 0;
       
       return {
-        rango: range.label,
-        ratio: parseFloat(winRate.toFixed(2)),
+        rango: range,
+        ratio: Math.round(winRate),
         cantidad: tradesInRange.length
       };
     });
+  })();
+  
+  // Calcular resumen de métricas emocionales
+  const emotionalSummary = {
+    avgIntensity: filteredTrades
+      .filter((t: Trade) => t.emotionalIntensity !== undefined)
+      .reduce((sum, t) => sum + (t.emotionalIntensity || 0), 0) / 
+      filteredTrades.filter((t: Trade) => t.emotionalIntensity !== undefined).length || 0,
+    
+    avgStress: filteredTrades
+      .filter((t: Trade) => t.stressLevel !== undefined)
+      .reduce((sum, t) => sum + (t.stressLevel || 0), 0) / 
+      filteredTrades.filter((t: Trade) => t.stressLevel !== undefined).length || 0,
+    
+    avgConfidence: filteredTrades
+      .filter((t: Trade) => t.confidence !== undefined)
+      .reduce((sum, t) => sum + (t.confidence || 0), 0) / 
+      filteredTrades.filter((t: Trade) => t.confidence !== undefined).length || 0,
+    
+    commonState: (() => {
+      const stateCounts: Record<string, number> = {};
+      filteredTrades.forEach((t: Trade) => {
+        if (t.psychologicalState) {
+          stateCounts[t.psychologicalState] = (stateCounts[t.psychologicalState] || 0) + 1;
+        }
+      });
+      
+      let maxCount = 0;
+      let mostCommon = "ninguno";
+      
+      Object.entries(stateCounts).forEach(([state, count]) => {
+        if (count > maxCount) {
+          maxCount = count;
+          mostCommon = state;
+        }
+      });
+      
+      return mostCommon;
+    })()
   };
-
-  // Prepare data for summary cards
-  const prepareEmotionalSummary = (trades: Trade[]) => {
-    if (!trades || trades.length === 0) return {
-      avgIntensity: 0,
-      avgStress: 0,
-      avgConfidence: 0,
-      commonState: 'No disponible'
-    };
-    
-    const avgIntensity = calculateAverage(trades, 'emotionalIntensity');
-    const avgStress = calculateAverage(trades, 'stressLevel');
-    const avgConfidence = calculateAverage(trades, 'confidence');
-    
-    // Find most common psychological state
-    const stateCount: Record<string, number> = {};
-    trades.forEach(trade => {
-      if (trade.psychologicalState) {
-        stateCount[trade.psychologicalState] = (stateCount[trade.psychologicalState] || 0) + 1;
-      }
-    });
-    
-    let commonState = 'No disponible';
-    let maxCount = 0;
-    
-    Object.entries(stateCount).forEach(([state, count]) => {
-      if (count > maxCount) {
-        maxCount = count;
-        commonState = state;
-      }
-    });
-    
-    return {
-      avgIntensity: parseFloat(avgIntensity.toFixed(1)),
-      avgStress: parseFloat(avgStress.toFixed(1)),
-      avgConfidence: parseFloat(avgConfidence.toFixed(1)),
-      commonState
-    };
-  };
   
-  // Proceso de carga
-  if (isLoading) {
-    return (
-      <Layout>
-        <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </Layout>
-    );
-  }
-  
-  const filteredTrades = filterTradesByTime(trades || []);
-  const timelineData = prepareTimelineData(filteredTrades);
-  const correlationData = prepareCorrelationData(filteredTrades);
-  const emotionalStatesData = prepareEmotionalStatesData(filteredTrades);
-  const winRateByMetricRange = calculateWinRateByMetricRange(filteredTrades, selectedMetric);
-  const emotionalSummary = prepareEmotionalSummary(filteredTrades);
-  
-  // Verificar si hay suficientes datos
-  const hasEmotionalData = filteredTrades.some(trade => 
+  // Comprobar si hay suficientes datos emocionales para mostrar análisis
+  const hasEmotionalData = filteredTrades.some((trade: Trade) => 
     trade.emotionalIntensity || trade.stressLevel || trade.confidence || 
     trade.focusLevel || trade.impulsivity || trade.fearLevel || 
     trade.greedLevel || trade.psychologicalState
@@ -277,7 +289,7 @@ export default function EmotionalAnalysisPage() {
                   <CardTitle className="text-sm font-medium">Intensidad Emocional Media</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{emotionalSummary.avgIntensity}/10</div>
+                  <div className="text-2xl font-bold">{emotionalSummary.avgIntensity.toFixed(1)}/10</div>
                 </CardContent>
               </Card>
               
@@ -286,7 +298,7 @@ export default function EmotionalAnalysisPage() {
                   <CardTitle className="text-sm font-medium">Nivel de Estrés Medio</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{emotionalSummary.avgStress}/10</div>
+                  <div className="text-2xl font-bold">{emotionalSummary.avgStress.toFixed(1)}/10</div>
                 </CardContent>
               </Card>
               
@@ -295,7 +307,7 @@ export default function EmotionalAnalysisPage() {
                   <CardTitle className="text-sm font-medium">Confianza Media</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{emotionalSummary.avgConfidence}/10</div>
+                  <div className="text-2xl font-bold">{emotionalSummary.avgConfidence.toFixed(1)}/10</div>
                 </CardContent>
               </Card>
               
@@ -505,6 +517,6 @@ export default function EmotionalAnalysisPage() {
             </CardContent>
           </Card>
         )}
-      </div>
+    </div>
   );
 }
