@@ -13,7 +13,19 @@ import { z } from "zod";
 
 declare global {
   namespace Express {
-    interface User extends Omit<User, 'password'> {}
+    // Extiende la interfaz User para Express.User sin el campo password
+    interface User {
+      id: number;
+      username: string;
+      email: string | null;
+      firstName: string | null;
+      lastName: string | null;
+      profileImageUrl: string | null;
+      isActive: boolean;
+      role: string;
+      createdAt: Date;
+      updatedAt: Date;
+    }
   }
 }
 

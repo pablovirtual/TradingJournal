@@ -657,6 +657,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Endpoint para sincronizar operaciones con el broker
+  apiRouter.post('/broker-integrations/:id/sync', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID de integración inválido" });
+      }
+      
+      const integration = await storage.getBrokerIntegration(id);
+      
+      if (!integration) {
+        return res.status(404).json({ message: "Integración de broker no encontrada" });
+      }
+      
+      // Verificar que el usuario sea el dueño de la integración
+      if (integration.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Acceso no autorizado a esta integración" });
+      }
+      
+      // Importar el factory de servicios
+      const { BrokerServiceFactory } = await import('./services/broker-service-factory');
+      const factory = new BrokerServiceFactory(storage);
+      
+      try {
+        // Crear el servicio adecuado para este broker
+        const service = factory.createService(integration);
+        
+        // Sincronizar operaciones
+        const importedTrades = await service.syncTrades(integration);
+        
+        res.json({ 
+          success: true, 
+          message: `Se han sincronizado ${importedTrades.length} operaciones de ${integration.brokerName}`,
+          importedTrades 
+        });
+      } catch (serviceError) {
+        console.error("Error in broker service:", serviceError);
+        res.status(500).json({ 
+          success: false, 
+          message: serviceError instanceof Error ? serviceError.message : "Error en el servicio del broker" 
+        });
+      }
+    } catch (error) {
+      console.error("Error syncing broker trades:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "No se pudieron sincronizar las operaciones del broker" 
+      });
+    }
+  });
+  
   // Imported Trades routes
   apiRouter.get('/imported-trades', requireAuth, async (req: Request, res: Response) => {
     try {

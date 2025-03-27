@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useBrokerIntegrations } from "@/hooks/use-broker-integrations";
 import { useImportedTrades } from "@/hooks/use-imported-trades";
+import { useBrokerSync } from "@/hooks/use-broker-sync";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -14,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { BrokerIntegrationFormData, UpdateBrokerIntegration } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertCircle, Check, ChevronDown, ChevronUp, Loader2, RefreshCw, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ChevronUp, Loader2, RefreshCw, Trash2, Upload, CloudCog } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -50,6 +51,11 @@ export default function BrokerIntegrationPage() {
     updateMutation, 
     deleteMutation 
   } = useBrokerIntegrations();
+  
+  const {
+    syncTradesWithBroker,
+    isSyncing
+  } = useBrokerSync();
   
   const [selectedBrokerId, setSelectedBrokerId] = useState<number | null>(null);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -428,61 +434,93 @@ export default function BrokerIntegrationPage() {
                         <div className="text-center py-8">
                           <Check className="mx-auto h-12 w-12 text-muted-foreground mb-3" />
                           <p className="text-lg font-medium">No hay operaciones pendientes</p>
-                          <p className="text-muted-foreground">Todas las operaciones han sido procesadas o aún no se han importado</p>
+                          <p className="text-muted-foreground mb-4">Todas las operaciones han sido procesadas o aún no se han importado</p>
+                          <Button 
+                            variant="default"
+                            size="sm"
+                            onClick={() => {
+                              const integration = integrations.find(i => i.id === selectedBrokerId);
+                              if (integration) {
+                                syncTradesWithBroker(integration);
+                              }
+                            }}
+                            disabled={isSyncing}
+                          >
+                            <CloudCog className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
+                            {isSyncing ? 'Sincronizando...' : 'Sincronizar con Broker'}
+                          </Button>
                         </div>
                       ) : (
-                        <div className="border rounded-md">
-                          <Table>
-                            <TableHeader>
-                              <TableRow>
-                                <TableHead>Símbolo</TableHead>
-                                <TableHead>Dirección</TableHead>
-                                <TableHead>Precio Entrada</TableHead>
-                                <TableHead>Precio Salida</TableHead>
-                                <TableHead>Cantidad</TableHead>
-                                <TableHead>Fecha</TableHead>
-                                <TableHead>Acciones</TableHead>
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {pendingTrades.map((trade) => (
-                                <TableRow key={trade.id}>
-                                  <TableCell className="font-medium">{trade.symbol}</TableCell>
-                                  <TableCell>
-                                    <Badge variant={trade.direction === 'long' ? 'default' : 'destructive'}>
-                                      {trade.direction === 'long' ? 'Compra' : 'Venta'}
-                                    </Badge>
-                                  </TableCell>
-                                  <TableCell>{Number(trade.entryPrice).toFixed(2)}</TableCell>
-                                  <TableCell>{trade.exitPrice ? Number(trade.exitPrice).toFixed(2) : '-'}</TableCell>
-                                  <TableCell>{Number(trade.quantity).toFixed(2)}</TableCell>
-                                  <TableCell>{format(new Date(trade.executionDate), 'dd/MM/yyyy')}</TableCell>
-                                  <TableCell>
-                                    <div className="flex space-x-2">
-                                      <Button 
-                                        variant="outline" 
-                                        size="sm"
-                                        onClick={() => {
-                                          setSelectedTradeId(trade.id);
-                                          setIsProcessDialogOpen(true);
-                                        }}
-                                      >
-                                        <Upload className="h-4 w-4 mr-1" />
-                                        Procesar
-                                      </Button>
-                                      <Button 
-                                        variant="ghost" 
-                                        size="icon"
-                                        onClick={() => handleDeleteImportedTrade(trade.id)}
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                    </div>
-                                  </TableCell>
+                        <div className="space-y-4">
+                          <div className="border rounded-md">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Símbolo</TableHead>
+                                  <TableHead>Dirección</TableHead>
+                                  <TableHead>Precio Entrada</TableHead>
+                                  <TableHead>Precio Salida</TableHead>
+                                  <TableHead>Cantidad</TableHead>
+                                  <TableHead>Fecha</TableHead>
+                                  <TableHead>Acciones</TableHead>
                                 </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
+                              </TableHeader>
+                              <TableBody>
+                                {pendingTrades.map((trade) => (
+                                  <TableRow key={trade.id}>
+                                    <TableCell className="font-medium">{trade.symbol}</TableCell>
+                                    <TableCell>
+                                      <Badge variant={trade.direction === 'long' ? 'default' : 'destructive'}>
+                                        {trade.direction === 'long' ? 'Compra' : 'Venta'}
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell>{Number(trade.entryPrice).toFixed(2)}</TableCell>
+                                    <TableCell>{trade.exitPrice ? Number(trade.exitPrice).toFixed(2) : '-'}</TableCell>
+                                    <TableCell>{Number(trade.quantity).toFixed(2)}</TableCell>
+                                    <TableCell>{format(new Date(trade.executionDate), 'dd/MM/yyyy')}</TableCell>
+                                    <TableCell>
+                                      <div className="flex space-x-2">
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm"
+                                          onClick={() => {
+                                            setSelectedTradeId(trade.id);
+                                            setIsProcessDialogOpen(true);
+                                          }}
+                                        >
+                                          <Upload className="h-4 w-4 mr-1" />
+                                          Procesar
+                                        </Button>
+                                        <Button 
+                                          variant="ghost" 
+                                          size="icon"
+                                          onClick={() => handleDeleteImportedTrade(trade.id)}
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      </div>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                          
+                          <div className="flex justify-center mt-4">
+                            <Button 
+                              variant="outline"
+                              onClick={() => {
+                                const integration = integrations.find(i => i.id === selectedBrokerId);
+                                if (integration) {
+                                  syncTradesWithBroker(integration);
+                                }
+                              }}
+                              disabled={isSyncing}
+                            >
+                              <CloudCog className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
+                              {isSyncing ? 'Sincronizando...' : 'Sincronizar más operaciones'}
+                            </Button>
+                          </div>
                         </div>
                       )}
                     </CardContent>
