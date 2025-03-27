@@ -5,7 +5,7 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
-  email: text("email").notNull().unique(),
+  email: text("email"),
   password: text("password").notNull(),
   firstName: text("first_name"),
   lastName: text("last_name"),
@@ -27,7 +27,7 @@ export const insertUserSchema = createInsertSchema(users)
     lastName: true,
   })
   .extend({
-    email: z.string().email("Invalid email format"),
+    email: z.string().email("Invalid email format").optional(),
     password: z.string().min(8, "Password must be at least 8 characters long")
   });
 
@@ -88,7 +88,19 @@ export const trades = pgTable("trades", {
   timeframe: text("timeframe"), // chart timeframe used
   entryReason: text("entry_reason"), // reason for entry
   exitReason: text("exit_reason"), // reason for exit
-  psychologicalState: text("psychological_state"), // trader's state of mind
+  
+  // Seguimiento emocional avanzado
+  psychologicalState: text("psychological_state"), // estado mental general (calmado, ansioso, etc.)
+  emotionalIntensity: integer("emotional_intensity"), // intensidad de 1-10
+  stressLevel: integer("stress_level"), // nivel de estrés de 1-10
+  confidence: integer("confidence"), // nivel de confianza de 1-10
+  focusLevel: integer("focus_level"), // nivel de concentración de 1-10
+  impulsivity: integer("impulsivity"), // nivel de impulsividad de 1-10
+  fearLevel: integer("fear_level"), // nivel de miedo de 1-10
+  greedLevel: integer("greed_level"), // nivel de codicia de 1-10
+  emotionalTrigger: text("emotional_trigger"), // qué desencadenó la reacción emocional
+  emotionalNotes: text("emotional_notes"), // notas específicas sobre el estado emocional
+  
   conviction: text("conviction"), // high, medium, low
   execution: text("execution"), // rating of execution quality
   ruleAdherence: text("rule_adherence"), // yes/no or rating
@@ -130,6 +142,15 @@ export const tradeFormSchema = tradeSchema.extend({
   timeframe: z.string().optional(),
   entryReason: z.string().optional(),
   exitReason: z.string().optional(),
+  emotionalIntensity: z.coerce.number().min(1).max(10).optional(),
+  stressLevel: z.coerce.number().min(1).max(10).optional(),
+  confidence: z.coerce.number().min(1).max(10).optional(),
+  focusLevel: z.coerce.number().min(1).max(10).optional(),
+  impulsivity: z.coerce.number().min(1).max(10).optional(),
+  fearLevel: z.coerce.number().min(1).max(10).optional(),
+  greedLevel: z.coerce.number().min(1).max(10).optional(),
+  emotionalTrigger: z.string().optional(),
+  emotionalNotes: z.string().optional(),
   psychologicalState: z.string().optional(),
   conviction: z.string().optional(),
   execution: z.string().optional(),
@@ -156,6 +177,15 @@ export const tradeUpdateSchema = tradeSchema.partial().extend({
   timeframe: z.string().optional(),
   entryReason: z.string().optional(),
   exitReason: z.string().optional(),
+  emotionalIntensity: z.coerce.number().min(1).max(10).optional(),
+  stressLevel: z.coerce.number().min(1).max(10).optional(),
+  confidence: z.coerce.number().min(1).max(10).optional(),
+  focusLevel: z.coerce.number().min(1).max(10).optional(),
+  impulsivity: z.coerce.number().min(1).max(10).optional(),
+  fearLevel: z.coerce.number().min(1).max(10).optional(),
+  greedLevel: z.coerce.number().min(1).max(10).optional(),
+  emotionalTrigger: z.string().optional(),
+  emotionalNotes: z.string().optional(),
   psychologicalState: z.string().optional(),
   conviction: z.string().optional(),
   execution: z.string().optional(),

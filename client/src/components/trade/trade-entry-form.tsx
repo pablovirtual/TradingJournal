@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/card";
 import { fileUpload } from "@/lib/file-upload";
 import { useRiskCalculator } from "@/hooks/use-risk-calculator";
+import { EmotionalTrackingSection } from "@/components/trades/emotional-tracking-section";
 
 interface TradeEntryFormProps {
   onComplete?: () => void;
