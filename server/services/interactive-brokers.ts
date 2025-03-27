@@ -40,9 +40,11 @@ export class InteractiveBrokersService {
       
       // Actualizar token si es necesario
       if (response.accessToken) {
+        const tokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // token válido por 24 horas
+        
         await this.storage.updateBrokerIntegration(integration.id, {
           accessToken: response.accessToken,
-          tokenExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000) // token válido por 24 horas 
+          tokenExpiry: tokenExpiry
         });
       }
       
@@ -118,8 +120,10 @@ export class InteractiveBrokersService {
       }
       
       // Actualizar la última fecha de sincronización
+      const syncDate = new Date();
+      
       await this.storage.updateBrokerIntegration(integration.id, {
-        lastSyncDate: new Date()
+        lastSyncDate: syncDate
       });
       
       return results;
