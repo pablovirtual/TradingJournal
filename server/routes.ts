@@ -5,7 +5,11 @@ import {
   tradeSchema, 
   tradeUpdateSchema, 
   tradingGoalSchema, 
-  tradingGoalUpdateSchema 
+  tradingGoalUpdateSchema,
+  brokerIntegrationSchema,
+  brokerIntegrationUpdateSchema,
+  importedTradeSchema,
+  importedTradeUpdateSchema
 } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -499,6 +503,326 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } else {
       res.status(500).json({ message: "Failed to delete goal" });
+    }
+  });
+  
+  // Broker Integration routes
+  apiRouter.get('/broker-integrations', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+      
+      const integrations = await storage.getBrokerIntegrations(userId);
+      res.json(integrations);
+    } catch (error) {
+      console.error("Error fetching broker integrations:", error);
+      res.status(500).json({ message: "Failed to fetch broker integrations" });
+    }
+  });
+  
+  apiRouter.get('/broker-integrations/:id', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid integration ID" });
+      }
+      
+      const integration = await storage.getBrokerIntegration(id);
+      
+      if (!integration) {
+        return res.status(404).json({ message: "Broker integration not found" });
+      }
+      
+      // Verificar que el usuario sea el dueño de la integración
+      if (integration.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Unauthorized access to this integration" });
+      }
+      
+      res.json(integration);
+    } catch (error) {
+      console.error("Error fetching broker integration:", error);
+      res.status(500).json({ message: "Failed to fetch broker integration" });
+    }
+  });
+  
+  apiRouter.post('/broker-integrations', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+      
+      // Verificar si ya existe una integración para este broker
+      const existingIntegration = await storage.getBrokerIntegrationByName(userId, req.body.brokerName);
+      
+      if (existingIntegration) {
+        return res.status(409).json({ 
+          message: `Ya existe una integración para ${req.body.brokerName}`,
+          integration: existingIntegration
+        });
+      }
+      
+      // Validar los datos con el esquema Zod
+      const validatedData = brokerIntegrationSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const integration = await storage.createBrokerIntegration(validatedData);
+      res.status(201).json(integration);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          message: "Datos de integración inválidos", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error creating broker integration:", error);
+      res.status(500).json({ message: "Failed to create broker integration" });
+    }
+  });
+  
+  apiRouter.put('/broker-integrations/:id', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid integration ID" });
+      }
+      
+      const existingIntegration = await storage.getBrokerIntegration(id);
+      
+      if (!existingIntegration) {
+        return res.status(404).json({ message: "Broker integration not found" });
+      }
+      
+      // Verificar que el usuario sea el dueño de la integración
+      if (existingIntegration.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Unauthorized access to this integration" });
+      }
+      
+      // Validar los datos con el esquema Zod
+      const validatedData = brokerIntegrationUpdateSchema.parse(req.body);
+      
+      const updatedIntegration = await storage.updateBrokerIntegration(id, validatedData);
+      res.json(updatedIntegration);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          message: "Datos de integración inválidos", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error updating broker integration:", error);
+      res.status(500).json({ message: "Failed to update broker integration" });
+    }
+  });
+  
+  apiRouter.delete('/broker-integrations/:id', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid integration ID" });
+      }
+      
+      const integration = await storage.getBrokerIntegration(id);
+      
+      if (!integration) {
+        return res.status(404).json({ message: "Broker integration not found" });
+      }
+      
+      // Verificar que el usuario sea el dueño de la integración
+      if (integration.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Unauthorized access to this integration" });
+      }
+      
+      const deleted = await storage.deleteBrokerIntegration(id);
+      
+      if (deleted) {
+        res.status(204).send();
+      } else {
+        res.status(500).json({ message: "Failed to delete broker integration" });
+      }
+    } catch (error) {
+      console.error("Error deleting broker integration:", error);
+      res.status(500).json({ message: "Failed to delete broker integration" });
+    }
+  });
+  
+  // Imported Trades routes
+  apiRouter.get('/imported-trades', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+      
+      const brokerIntegrationId = req.query.brokerIntegrationId 
+        ? parseInt(req.query.brokerIntegrationId as string) 
+        : undefined;
+      
+      const importedTrades = await storage.getImportedTrades(userId, brokerIntegrationId);
+      res.json(importedTrades);
+    } catch (error) {
+      console.error("Error fetching imported trades:", error);
+      res.status(500).json({ message: "Failed to fetch imported trades" });
+    }
+  });
+  
+  apiRouter.post('/imported-trades', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+      
+      // Verificar que la integración exista y pertenezca al usuario
+      const brokerIntegrationId = parseInt(req.body.brokerIntegrationId);
+      
+      if (isNaN(brokerIntegrationId)) {
+        return res.status(400).json({ message: "Invalid broker integration ID" });
+      }
+      
+      const integration = await storage.getBrokerIntegration(brokerIntegrationId);
+      
+      if (!integration || integration.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized access to this integration" });
+      }
+      
+      // Verificar si ya existe un trade con el mismo ID externo
+      const existingTrade = await storage.getImportedTradeByExternalId(
+        brokerIntegrationId, 
+        req.body.externalId
+      );
+      
+      if (existingTrade) {
+        return res.status(409).json({ 
+          message: "Este trade ya ha sido importado",
+          trade: existingTrade
+        });
+      }
+      
+      // Validar los datos con el esquema Zod
+      const validatedData = importedTradeSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const importedTrade = await storage.createImportedTrade(validatedData);
+      res.status(201).json(importedTrade);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          message: "Datos de trade importado inválidos", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error creating imported trade:", error);
+      res.status(500).json({ message: "Failed to create imported trade" });
+    }
+  });
+  
+  apiRouter.put('/imported-trades/:id/process', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid imported trade ID" });
+      }
+      
+      const importedTrade = await storage.getImportedTrade(id);
+      
+      if (!importedTrade) {
+        return res.status(404).json({ message: "Imported trade not found" });
+      }
+      
+      // Verificar que el usuario sea el dueño del trade importado
+      if (importedTrade.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Unauthorized access to this imported trade" });
+      }
+      
+      // Verificar si el trade ya ha sido procesado
+      if (importedTrade.processed) {
+        return res.status(409).json({
+          message: "Este trade importado ya ha sido procesado",
+          tradeId: importedTrade.tradeId
+        });
+      }
+      
+      // Crear un nuevo trade a partir del trade importado
+      const newTrade = {
+        userId: importedTrade.userId,
+        symbol: importedTrade.symbol,
+        direction: importedTrade.direction,
+        entryPrice: importedTrade.entryPrice,
+        exitPrice: importedTrade.exitPrice,
+        stopLoss: req.body.stopLoss || "0", // Datos adicionales que se necesitan para un trade completo
+        takeProfit: req.body.takeProfit || "0", // Datos adicionales que se necesitan para un trade completo
+        positionSize: importedTrade.quantity,
+        tradeDate: importedTrade.executionDate,
+        closeDate: importedTrade.closedDate,
+        profitLoss: importedTrade.profitLoss,
+        notes: req.body.notes || `Imported from ${importedTrade.brokerIntegrationId}`,
+        status: importedTrade.closedDate ? "closed" : "open",
+        isWin: importedTrade.profitLoss ? Number(importedTrade.profitLoss) > 0 : undefined
+      };
+      
+      // Crear el trade
+      const trade = await storage.createTrade(newTrade);
+      
+      // Marcar el trade importado como procesado
+      await storage.markImportedTradeAsProcessed(id, trade.id);
+      
+      res.json({
+        message: "Trade procesado exitosamente",
+        trade: trade
+      });
+    } catch (error) {
+      console.error("Error processing imported trade:", error);
+      res.status(500).json({ message: "Failed to process imported trade" });
+    }
+  });
+  
+  apiRouter.delete('/imported-trades/:id', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid imported trade ID" });
+      }
+      
+      const importedTrade = await storage.getImportedTrade(id);
+      
+      if (!importedTrade) {
+        return res.status(404).json({ message: "Imported trade not found" });
+      }
+      
+      // Verificar que el usuario sea el dueño del trade importado
+      if (importedTrade.userId !== req.user?.id) {
+        return res.status(403).json({ message: "Unauthorized access to this imported trade" });
+      }
+      
+      const deleted = await storage.deleteImportedTrade(id);
+      
+      if (deleted) {
+        res.status(204).send();
+      } else {
+        res.status(500).json({ message: "Failed to delete imported trade" });
+      }
+    } catch (error) {
+      console.error("Error deleting imported trade:", error);
+      res.status(500).json({ message: "Failed to delete imported trade" });
     }
   });
   

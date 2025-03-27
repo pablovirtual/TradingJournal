@@ -14,7 +14,15 @@ import {
   tradingGoals,
   type TradingGoal,
   type InsertTradingGoal,
-  type UpdateTradingGoal
+  type UpdateTradingGoal,
+  brokerIntegrations,
+  type BrokerIntegration,
+  type InsertBrokerIntegration,
+  type UpdateBrokerIntegration,
+  importedTrades,
+  type ImportedTrade,
+  type InsertImportedTrade,
+  type UpdateImportedTrade
 } from "@shared/schema";
 import { IStorage } from "../storage";
 import session from "express-session";
@@ -296,6 +304,164 @@ export class PgStorage implements IStorage {
   
   async deleteTradingGoal(id: number): Promise<boolean> {
     const result = await db.delete(tradingGoals).where(eq(tradingGoals.id, id)).returning();
+    return result.length > 0;
+  }
+  
+  // Broker Integration methods
+  async getBrokerIntegrations(userId: number): Promise<BrokerIntegration[]> {
+    return db.select().from(brokerIntegrations).where(eq(brokerIntegrations.userId, userId));
+  }
+  
+  async getBrokerIntegration(id: number): Promise<BrokerIntegration | undefined> {
+    const [integration] = await db.select().from(brokerIntegrations).where(eq(brokerIntegrations.id, id));
+    return integration;
+  }
+  
+  async getBrokerIntegrationByName(userId: number, brokerName: string): Promise<BrokerIntegration | undefined> {
+    const [integration] = await db
+      .select()
+      .from(brokerIntegrations)
+      .where(
+        and(
+          eq(brokerIntegrations.userId, userId),
+          eq(brokerIntegrations.brokerName, brokerName)
+        )
+      );
+    return integration;
+  }
+  
+  async createBrokerIntegration(integration: InsertBrokerIntegration): Promise<BrokerIntegration> {
+    // Handle date fields properly
+    const integrationToInsert = {
+      ...integration,
+      tokenExpiry: integration.tokenExpiry instanceof Date 
+        ? integration.tokenExpiry.toISOString() 
+        : integration.tokenExpiry,
+      lastSyncDate: integration.lastSyncDate instanceof Date 
+        ? integration.lastSyncDate.toISOString() 
+        : integration.lastSyncDate
+    };
+    
+    const [newIntegration] = await db.insert(brokerIntegrations).values(integrationToInsert).returning();
+    return newIntegration;
+  }
+  
+  async updateBrokerIntegration(id: number, integration: UpdateBrokerIntegration): Promise<BrokerIntegration | undefined> {
+    const updateData: any = { ...integration, updatedAt: new Date() };
+    
+    // Handle date fields properly
+    if (updateData.tokenExpiry instanceof Date) updateData.tokenExpiry = updateData.tokenExpiry.toISOString();
+    if (updateData.lastSyncDate instanceof Date) updateData.lastSyncDate = updateData.lastSyncDate.toISOString();
+    
+    const [updatedIntegration] = await db
+      .update(brokerIntegrations)
+      .set(updateData)
+      .where(eq(brokerIntegrations.id, id))
+      .returning();
+    
+    return updatedIntegration;
+  }
+  
+  async deleteBrokerIntegration(id: number): Promise<boolean> {
+    const result = await db.delete(brokerIntegrations).where(eq(brokerIntegrations.id, id)).returning();
+    return result.length > 0;
+  }
+  
+  // Imported Trades methods
+  async getImportedTrades(userId: number, brokerIntegrationId?: number): Promise<ImportedTrade[]> {
+    if (brokerIntegrationId) {
+      return db
+        .select()
+        .from(importedTrades)
+        .where(
+          and(
+            eq(importedTrades.userId, userId),
+            eq(importedTrades.brokerIntegrationId, brokerIntegrationId)
+          )
+        );
+    }
+    return db.select().from(importedTrades).where(eq(importedTrades.userId, userId));
+  }
+  
+  async getImportedTrade(id: number): Promise<ImportedTrade | undefined> {
+    const [importedTrade] = await db.select().from(importedTrades).where(eq(importedTrades.id, id));
+    return importedTrade;
+  }
+  
+  async getImportedTradeByExternalId(brokerIntegrationId: number, externalId: string): Promise<ImportedTrade | undefined> {
+    const [importedTrade] = await db
+      .select()
+      .from(importedTrades)
+      .where(
+        and(
+          eq(importedTrades.brokerIntegrationId, brokerIntegrationId),
+          eq(importedTrades.externalId, externalId)
+        )
+      );
+    return importedTrade;
+  }
+  
+  async createImportedTrade(trade: InsertImportedTrade): Promise<ImportedTrade> {
+    // Handle numeric fields and dates properly
+    const tradeToInsert = {
+      ...trade,
+      entryPrice: trade.entryPrice.toString(),
+      exitPrice: trade.exitPrice ? trade.exitPrice.toString() : null,
+      quantity: trade.quantity.toString(),
+      profitLoss: trade.profitLoss ? trade.profitLoss.toString() : null,
+      commissions: trade.commissions ? trade.commissions.toString() : null,
+      fees: trade.fees ? trade.fees.toString() : null,
+      executionDate: trade.executionDate instanceof Date 
+        ? trade.executionDate.toISOString() 
+        : trade.executionDate,
+      closedDate: trade.closedDate instanceof Date 
+        ? trade.closedDate.toISOString() 
+        : trade.closedDate
+    };
+    
+    const [newImportedTrade] = await db.insert(importedTrades).values(tradeToInsert).returning();
+    return newImportedTrade;
+  }
+  
+  async updateImportedTrade(id: number, trade: UpdateImportedTrade): Promise<ImportedTrade | undefined> {
+    const updateData: any = { ...trade, updatedAt: new Date() };
+    
+    // Handle numeric fields and dates properly
+    if (updateData.entryPrice !== undefined) updateData.entryPrice = updateData.entryPrice.toString();
+    if (updateData.exitPrice !== undefined && updateData.exitPrice !== null) updateData.exitPrice = updateData.exitPrice.toString();
+    if (updateData.quantity !== undefined) updateData.quantity = updateData.quantity.toString();
+    if (updateData.profitLoss !== undefined && updateData.profitLoss !== null) updateData.profitLoss = updateData.profitLoss.toString();
+    if (updateData.commissions !== undefined && updateData.commissions !== null) updateData.commissions = updateData.commissions.toString();
+    if (updateData.fees !== undefined && updateData.fees !== null) updateData.fees = updateData.fees.toString();
+    
+    if (updateData.executionDate instanceof Date) updateData.executionDate = updateData.executionDate.toISOString();
+    if (updateData.closedDate instanceof Date) updateData.closedDate = updateData.closedDate.toISOString();
+    
+    const [updatedImportedTrade] = await db
+      .update(importedTrades)
+      .set(updateData)
+      .where(eq(importedTrades.id, id))
+      .returning();
+    
+    return updatedImportedTrade;
+  }
+  
+  async markImportedTradeAsProcessed(id: number, tradeId: number): Promise<boolean> {
+    const result = await db
+      .update(importedTrades)
+      .set({
+        processed: true,
+        tradeId,
+        updatedAt: new Date()
+      })
+      .where(eq(importedTrades.id, id))
+      .returning();
+    
+    return result.length > 0;
+  }
+  
+  async deleteImportedTrade(id: number): Promise<boolean> {
+    const result = await db.delete(importedTrades).where(eq(importedTrades.id, id)).returning();
     return result.length > 0;
   }
 }

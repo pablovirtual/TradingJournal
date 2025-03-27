@@ -10,6 +10,7 @@ import PatternAnalysis from "@/pages/pattern-analysis";
 import TradingGoals from "@/pages/trading-goals";
 import Settings from "@/pages/settings";
 import Reports from "@/pages/reports";
+import BrokerIntegration from "@/pages/broker-integration";
 import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 import MainLayout from "@/components/layout/main-layout";
@@ -66,6 +67,12 @@ function Router() {
       <ProtectedRoute path="/reports" component={() => (
         <MainLayout>
           <Reports />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/broker-integration" component={() => (
+        <MainLayout>
+          <BrokerIntegration />
         </MainLayout>
       )} />
       

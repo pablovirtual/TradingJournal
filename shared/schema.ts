@@ -233,3 +233,98 @@ export const tradingGoalUpdateSchema = tradingGoalSchema.partial().extend({
 });
 
 export type UpdateTradingGoal = z.infer<typeof tradingGoalUpdateSchema>;
+
+// Broker integrations schema
+export const brokerIntegrations = pgTable("broker_integrations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  brokerName: text("broker_name").notNull(), // "interactive_brokers", "td_ameritrade", "tradingview", etc.
+  isActive: boolean("is_active").notNull().default(true),
+  apiKey: text("api_key"),
+  apiSecret: text("api_secret"),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiry: timestamp("token_expiry"),
+  accountId: text("account_id"), 
+  accountName: text("account_name"),
+  syncEnabled: boolean("sync_enabled").notNull().default(false),
+  lastSyncDate: timestamp("last_sync_date"),
+  settings: json("settings").$type<Record<string, any>>(), // Additional settings specific to each broker
+  metadata: json("metadata").$type<Record<string, any>>(), // Store any metadata related to the broker
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const brokerIntegrationSchema = createInsertSchema(brokerIntegrations).omit({
+  id: true,
+  accessToken: true,
+  refreshToken: true,
+  tokenExpiry: true,
+  lastSyncDate: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const brokerIntegrationFormSchema = brokerIntegrationSchema.extend({
+  apiKey: z.string().optional(),
+  apiSecret: z.string().optional(),
+  accountId: z.string().optional(),
+});
+
+export type InsertBrokerIntegration = z.infer<typeof brokerIntegrationSchema>;
+export type BrokerIntegration = typeof brokerIntegrations.$inferSelect;
+export type BrokerIntegrationFormData = z.infer<typeof brokerIntegrationFormSchema>;
+
+export const brokerIntegrationUpdateSchema = brokerIntegrationSchema.partial().extend({
+  accessToken: z.string().optional(),
+  refreshToken: z.string().optional(),
+  tokenExpiry: z.coerce.date().optional(),
+  lastSyncDate: z.coerce.date().optional(),
+  isActive: z.boolean().optional(),
+  syncEnabled: z.boolean().optional(),
+  settings: z.record(z.any()).optional(),
+  metadata: z.record(z.any()).optional(),
+});
+
+export type UpdateBrokerIntegration = z.infer<typeof brokerIntegrationUpdateSchema>;
+
+// Imported trades schema (for storing trades imported from brokers)
+export const importedTrades = pgTable("imported_trades", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  brokerIntegrationId: integer("broker_integration_id").references(() => brokerIntegrations.id).notNull(),
+  externalId: text("external_id").notNull(), // The trade ID from the broker's system
+  symbol: text("symbol").notNull(),
+  direction: text("direction").notNull(), // "long" or "short"
+  entryPrice: numeric("entry_price").notNull(),
+  exitPrice: numeric("exit_price"),
+  quantity: numeric("quantity").notNull(),
+  executionDate: timestamp("execution_date").notNull(),
+  closedDate: timestamp("closed_date"),
+  profitLoss: numeric("profit_loss"),
+  commissions: numeric("commissions"),
+  fees: numeric("fees"),
+  rawData: json("raw_data").$type<Record<string, any>>(), // Store the raw data from the broker
+  processed: boolean("processed").notNull().default(false), // Flag to indicate if this import has been processed into a trade
+  tradeId: integer("trade_id").references(() => trades.id), // Link to the created trade, if any
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const importedTradeSchema = createInsertSchema(importedTrades).omit({
+  id: true,
+  processed: true,
+  tradeId: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertImportedTrade = z.infer<typeof importedTradeSchema>;
+export type ImportedTrade = typeof importedTrades.$inferSelect;
+
+export const importedTradeUpdateSchema = importedTradeSchema.partial().extend({
+  processed: z.boolean().optional(),
+  tradeId: z.number().optional(),
+});
+
+export type UpdateImportedTrade = z.infer<typeof importedTradeUpdateSchema>;

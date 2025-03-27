@@ -12,7 +12,8 @@ import {
   TrendingUp, 
   Target,
   LogOut,
-  FileText
+  FileText,
+  Link2
 } from "lucide-react";
 
 interface SidebarProps {
@@ -59,6 +60,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       href: "/trading-goals",
       label: "Trading Goals",
       icon: <Target className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/broker-integration",
+      label: "Broker Integration",
+      icon: <Link2 className="mr-3 h-5 w-5" />,
     },
     {
       href: "/reports",

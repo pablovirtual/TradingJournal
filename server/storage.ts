@@ -49,6 +49,23 @@ export interface IStorage {
   createTradingGoal(goal: InsertTradingGoal): Promise<TradingGoal>;
   updateTradingGoal(id: number, goal: UpdateTradingGoal): Promise<TradingGoal | undefined>;
   deleteTradingGoal(id: number): Promise<boolean>;
+  
+  // Broker Integration methods
+  getBrokerIntegrations(userId: number): Promise<BrokerIntegration[]>;
+  getBrokerIntegration(id: number): Promise<BrokerIntegration | undefined>;
+  getBrokerIntegrationByName(userId: number, brokerName: string): Promise<BrokerIntegration | undefined>;
+  createBrokerIntegration(integration: InsertBrokerIntegration): Promise<BrokerIntegration>;
+  updateBrokerIntegration(id: number, integration: UpdateBrokerIntegration): Promise<BrokerIntegration | undefined>;
+  deleteBrokerIntegration(id: number): Promise<boolean>;
+  
+  // Imported Trades methods
+  getImportedTrades(userId: number, brokerIntegrationId?: number): Promise<ImportedTrade[]>;
+  getImportedTrade(id: number): Promise<ImportedTrade | undefined>;
+  getImportedTradeByExternalId(brokerIntegrationId: number, externalId: string): Promise<ImportedTrade | undefined>;
+  createImportedTrade(trade: InsertImportedTrade): Promise<ImportedTrade>;
+  updateImportedTrade(id: number, trade: UpdateImportedTrade): Promise<ImportedTrade | undefined>;
+  markImportedTradeAsProcessed(id: number, tradeId: number): Promise<boolean>;
+  deleteImportedTrade(id: number): Promise<boolean>;
 }
 
 // Use PostgreSQL storage implementation
