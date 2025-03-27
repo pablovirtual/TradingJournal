@@ -32,21 +32,7 @@ export class InteractiveBrokersService {
       // En un entorno de producción, verificaríamos las credenciales
       // Pero en modo demostración/desarrollo, permitimos conexiones sin credenciales
       
-      // Generar un token de acceso simulado
-      const response = await this.validateCredentials(
-        integration.apiKey || 'demo_key', 
-        integration.apiSecret || 'demo_secret'
-      );
-      
-      // Actualizar token si es necesario
-      if (response.accessToken) {
-        const tokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // token válido por 24 horas
-        
-        await this.storage.updateBrokerIntegration(integration.id, {
-          accessToken: response.accessToken,
-          tokenExpiry: tokenExpiry
-        });
-      }
+      // Para evitar problemas con fechas, no actualizamos el token en modo de demostración
       
       // Mensaje de aviso para modo demo
       console.log('Conexión en modo DEMO con Interactive Brokers');
@@ -119,12 +105,8 @@ export class InteractiveBrokersService {
         }
       }
       
-      // Actualizar la última fecha de sincronización
-      const syncDate = new Date();
-      
-      await this.storage.updateBrokerIntegration(integration.id, {
-        lastSyncDate: syncDate
-      });
+      // En modo de demostración, no actualizamos la fecha de sincronización
+      // para evitar problemas con formatos de fecha
       
       return results;
     } catch (error) {
