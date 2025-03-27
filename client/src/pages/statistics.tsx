@@ -120,11 +120,11 @@ export default function Statistics() {
   // Win/Loss Pie Chart
   const winLossPie = [
     {
-      name: "Winning Trades",
+      name: "Operaciones Ganadoras",
       value: closedTrades.filter((t: Trade) => t.isWin).length
     },
     {
-      name: "Losing Trades",
+      name: "Operaciones Perdedoras",
       value: closedTrades.filter((t: Trade) => t.isWin === false).length
     }
   ];
@@ -133,8 +133,8 @@ export default function Statistics() {
     <div className="container mx-auto px-4 py-6 animate-in fade-in duration-300">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Statistics</h2>
-          <p className="text-muted-foreground">Analyze your trading performance and metrics</p>
+          <h2 className="text-2xl font-bold">Estadísticas</h2>
+          <p className="text-muted-foreground">Analiza tu rendimiento y métricas de trading</p>
         </div>
         <div className="mt-4 md:mt-0">
           <Button 
@@ -162,7 +162,7 @@ export default function Statistics() {
           // Cards de estadísticas reales
           <>
             <StatsCard 
-              title="Win Rate"
+              title="Tasa de Victorias"
               value={`${stats.winRate || 0}%`}
               icon="chart-line"
               colorClass="text-green-500 bg-green-100"
@@ -170,7 +170,7 @@ export default function Statistics() {
               style={{ animationDelay: '100ms' }}
             />
             <StatsCard 
-              title="Profit Factor"
+              title="Factor de Beneficio"
               value={(stats.profitFactor || 0).toString()}
               icon="dollar-sign"
               colorClass="text-blue-500 bg-blue-100"
@@ -178,7 +178,7 @@ export default function Statistics() {
               style={{ animationDelay: '200ms' }}
             />
             <StatsCard 
-              title="Avg. R:R Ratio"
+              title="Ratio R:R Promedio"
               value={(stats.avgRiskReward || 0).toString()}
               icon="balance-scale"
               colorClass="text-red-500 bg-red-100"
@@ -186,7 +186,7 @@ export default function Statistics() {
               style={{ animationDelay: '300ms' }}
             />
             <StatsCard 
-              title="Total P/L"
+              title="Ganancias/Pérdidas Totales"
               value={formatCurrency(stats.totalProfitLoss || 0)}
               icon="chart-pie"
               colorClass={stats.totalProfitLoss > 0 ? "text-green-500 bg-green-100" : "text-red-500 bg-red-100"}
@@ -200,9 +200,9 @@ export default function Statistics() {
       {/* Charts Tabs */}
       <Tabs defaultValue="performance" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="performance">Performance</TabsTrigger>
-          <TabsTrigger value="instruments">Instruments</TabsTrigger>
-          <TabsTrigger value="metrics">Metrics</TabsTrigger>
+          <TabsTrigger value="performance">Rendimiento</TabsTrigger>
+          <TabsTrigger value="instruments">Instrumentos</TabsTrigger>
+          <TabsTrigger value="metrics">Métricas</TabsTrigger>
         </TabsList>
         
         {/* Performance Tab */}
@@ -210,8 +210,8 @@ export default function Statistics() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="animate-in fade-in-50 slide-in-from-left-5 duration-300" style={{ animationDelay: '100ms' }}>
               <CardHeader>
-                <CardTitle>Daily Profit/Loss</CardTitle>
-                <CardDescription>Last 30 days performance</CardDescription>
+                <CardTitle>Ganancias/Pérdidas Diarias</CardTitle>
+                <CardDescription>Rendimiento de los últimos 30 días</CardDescription>
               </CardHeader>
               <CardContent className="h-80">
                 {isLoadingTrades ? (
@@ -232,8 +232,8 @@ export default function Statistics() {
             </Card>
             <Card className="animate-in fade-in-50 slide-in-from-right-5 duration-300" style={{ animationDelay: '200ms' }}>
               <CardHeader>
-                <CardTitle>Win/Loss Ratio</CardTitle>
-                <CardDescription>Distribution of winning and losing trades</CardDescription>
+                <CardTitle>Ratio Victorias/Derrotas</CardTitle>
+                <CardDescription>Distribución de operaciones ganadoras y perdedoras</CardDescription>
               </CardHeader>
               <CardContent className="h-80">
                 {isLoadingTrades ? (
@@ -254,8 +254,8 @@ export default function Statistics() {
           
           <Card className="animate-in fade-in-50 slide-in-from-bottom-5 duration-300" style={{ animationDelay: '300ms' }}>
             <CardHeader>
-              <CardTitle>Direction Performance</CardTitle>
-              <CardDescription>Win/loss count by trade direction</CardDescription>
+              <CardTitle>Rendimiento por Dirección</CardTitle>
+              <CardDescription>Victorias/derrotas por dirección de operación</CardDescription>
             </CardHeader>
             <CardContent className="h-80">
               {isLoadingTrades ? (
@@ -279,8 +279,8 @@ export default function Statistics() {
         <TabsContent value="instruments" className="space-y-6">
           <Card className="animate-in fade-in-50 slide-in-from-top-5 duration-300" style={{ animationDelay: '100ms' }}>
             <CardHeader>
-              <CardTitle>Symbol Performance</CardTitle>
-              <CardDescription>Profit/loss by instrument</CardDescription>
+              <CardTitle>Rendimiento por Símbolo</CardTitle>
+              <CardDescription>Ganancias/pérdidas por instrumento</CardDescription>
             </CardHeader>
             <CardContent className="h-96">
               {isLoadingTrades ? (
@@ -303,8 +303,8 @@ export default function Statistics() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="animate-in fade-in-50 slide-in-from-left-5 duration-300" style={{ animationDelay: '200ms' }}>
               <CardHeader>
-                <CardTitle>Best Performing Instruments</CardTitle>
-                <CardDescription>Top 5 profit generators</CardDescription>
+                <CardTitle>Mejores Instrumentos</CardTitle>
+                <CardDescription>Top 5 generadores de beneficio</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
@@ -328,8 +328,8 @@ export default function Statistics() {
             </Card>
             <Card className="animate-in fade-in-50 slide-in-from-right-5 duration-300" style={{ animationDelay: '200ms' }}>
               <CardHeader>
-                <CardTitle>Worst Performing Instruments</CardTitle>
-                <CardDescription>Top 5 loss makers</CardDescription>
+                <CardTitle>Peores Instrumentos</CardTitle>
+                <CardDescription>Top 5 generadores de pérdidas</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
@@ -359,8 +359,8 @@ export default function Statistics() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="animate-in fade-in-50 slide-in-from-left-5 duration-300" style={{ animationDelay: '100ms' }}>
               <CardHeader>
-                <CardTitle>Risk/Reward Ratios</CardTitle>
-                <CardDescription>Distribution of R:R across trades</CardDescription>
+                <CardTitle>Ratios Riesgo/Recompensa</CardTitle>
+                <CardDescription>Distribución de R:R en las operaciones</CardDescription>
               </CardHeader>
               <CardContent className="h-80">
                 {isLoadingTrades ? (
@@ -380,8 +380,8 @@ export default function Statistics() {
             </Card>
             <Card className="animate-in fade-in-50 slide-in-from-right-5 duration-300" style={{ animationDelay: '200ms' }}>
               <CardHeader>
-                <CardTitle>Trading Metrics</CardTitle>
-                <CardDescription>Key performance indicators</CardDescription>
+                <CardTitle>Métricas de Trading</CardTitle>
+                <CardDescription>Indicadores clave de rendimiento</CardDescription>
               </CardHeader>
               <CardContent>
                 {isLoadingStats ? (
@@ -392,23 +392,23 @@ export default function Statistics() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Win Rate</p>
+                        <p className="text-xs text-muted-foreground">Tasa de Victorias</p>
                         <p className="text-lg font-semibold">{stats.winRate ? stats.winRate + "%" : "-"}</p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Profit Factor</p>
+                        <p className="text-xs text-muted-foreground">Factor de Beneficio</p>
                         <p className="text-lg font-semibold">{stats.profitFactor || "-"}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Avg. Win</p>
+                        <p className="text-xs text-muted-foreground">Ganancia Promedio</p>
                         <p className="text-lg font-semibold text-green-600">
                           {stats.avgWin ? formatCurrency(stats.avgWin) : "-"}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Avg. Loss</p>
+                        <p className="text-xs text-muted-foreground">Pérdida Promedio</p>
                         <p className="text-lg font-semibold text-red-600">
                           {stats.avgLoss ? formatCurrency(stats.avgLoss) : "-"}
                         </p>
@@ -416,13 +416,13 @@ export default function Statistics() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Max Drawdown</p>
+                        <p className="text-xs text-muted-foreground">Drawdown Máximo</p>
                         <p className="text-lg font-semibold text-red-600">
                           {stats.maxDrawdown ? formatPercentage(stats.maxDrawdown) : "-"}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Sharpe Ratio</p>
+                        <p className="text-xs text-muted-foreground">Ratio de Sharpe</p>
                         <p className="text-lg font-semibold">
                           {stats.sharpeRatio || "-"}
                         </p>
@@ -430,13 +430,13 @@ export default function Statistics() {
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Avg. R:R Ratio</p>
+                        <p className="text-xs text-muted-foreground">Ratio R:R Promedio</p>
                         <p className="text-lg font-semibold text-blue-600">
                           {stats.avgRiskReward || "-"}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
-                        <p className="text-xs text-muted-foreground">Total Trades</p>
+                        <p className="text-xs text-muted-foreground">Total de Operaciones</p>
                         <p className="text-lg font-semibold">
                           {stats.totalTrades || 0}
                         </p>
