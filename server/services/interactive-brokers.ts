@@ -85,6 +85,8 @@ export class InteractiveBrokersService {
         
         if (!existingTrade) {
           // Convertir formato de IBKR a nuestro formato
+          const executionDate = new Date();
+          
           const importedTrade: InsertImportedTrade = {
             userId: integration.userId,
             brokerIntegrationId: integration.id,
@@ -94,7 +96,7 @@ export class InteractiveBrokersService {
             quantity: String(trade.quantity),
             entryPrice: String(trade.price),
             direction: trade.side === 'BUY' ? 'long' : 'short',
-            executionDate: new Date(trade.dateTime),
+            executionDate: executionDate,
             commissions: String(trade.commission),
             fees: "0" // IBKR no proporciona fees separados en este ejemplo
           };
