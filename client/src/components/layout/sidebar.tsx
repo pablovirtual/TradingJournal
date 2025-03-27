@@ -59,7 +59,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     },
     {
       href: "/emotional-analysis",
-      label: "Emotional Analysis",
+      label: "Análisis Emocional",
       icon: <Brain className="mr-3 h-5 w-5" />,
     },
     {
