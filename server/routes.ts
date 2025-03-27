@@ -97,16 +97,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   apiRouter.post('/trades', upload.single('image'), async (req: Request, res: Response) => {
     try {
+      // Obtener y verificar que tengamos datos en el cuerpo de la solicitud
+      if (!req.body.tradeData) {
+        return res.status(400).json({ message: "Missing trade data" });
+      }
+      
+      console.log("Received trade data:", req.body.tradeData);
+      
+      // Obtener la URL de la imagen si se subió una
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : undefined;
-      const tradeData = JSON.parse(req.body.tradeData || '{}');
       
-      // Validate trade data
-      const validatedData = tradeSchema.parse({
+      // Parsear los datos del trade del cuerpo de la solicitud
+      let tradeData;
+      try {
+        tradeData = JSON.parse(req.body.tradeData);
+      } catch (parseError) {
+        console.error("Error parsing trade data:", parseError);
+        return res.status(400).json({ message: "Invalid JSON in trade data" });
+      }
+      
+      console.log("Parsed trade data:", tradeData);
+      
+      // Preparar los datos para validación y asegurar que todos los campos numéricos sean números
+      const dataToValidate = {
         ...tradeData,
-        imageUrl
-      });
+        imageUrl,
+        entryPrice: tradeData.entryPrice ? String(tradeData.entryPrice) : undefined,
+        stopLoss: tradeData.stopLoss ? String(tradeData.stopLoss) : undefined,
+        takeProfit: tradeData.takeProfit ? String(tradeData.takeProfit) : undefined,
+        positionSize: tradeData.positionSize ? String(tradeData.positionSize) : undefined,
+        rsi: tradeData.rsi ? String(tradeData.rsi) : undefined,
+        ac: tradeData.ac ? String(tradeData.ac) : undefined,
+        dominantCycles: tradeData.dominantCycles ? String(tradeData.dominantCycles) : undefined,
+        support: tradeData.support ? String(tradeData.support) : undefined,
+        resistance: tradeData.resistance ? String(tradeData.resistance) : undefined,
+        duration: tradeData.duration ? String(tradeData.duration) : undefined,
+        riskRewardRatio: tradeData.riskRewardRatio ? String(tradeData.riskRewardRatio) : undefined,
+      };
       
-      // Calculate risk/reward ratio
+      console.log("Data to validate:", dataToValidate);
+      
+      // Validar los datos del trade usando el esquema
+      const validatedData = tradeSchema.parse(dataToValidate);
+      
+      console.log("Validated data:", validatedData);
+      
+      // Calcular el ratio de riesgo/recompensa si se proporcionan los precios necesarios
       if (validatedData.entryPrice && validatedData.takeProfit && validatedData.stopLoss) {
         const direction = validatedData.direction;
         const entryPrice = Number(validatedData.entryPrice);
@@ -124,18 +160,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         if (riskAmount > 0 && rewardAmount > 0) {
-          validatedData.riskRewardRatio = Number((rewardAmount / riskAmount).toFixed(2));
+          validatedData.riskRewardRatio = String((rewardAmount / riskAmount).toFixed(2));
         }
       }
       
+      // Crear el trade en el almacenamiento
       const trade = await storage.createTrade(validatedData);
       res.status(201).json(trade);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid trade data", errors: error.errors });
+        console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          message: "Datos del trade inválidos", 
+          errors: error.errors 
+        });
       }
       console.error("Error creating trade:", error);
-      res.status(500).json({ message: "Failed to create trade" });
+      res.status(500).json({ message: "Error al crear el trade" });
     }
   });
   
@@ -153,16 +194,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Trade not found" });
       }
       
+      // Obtener y verificar que tengamos datos en el cuerpo de la solicitud
+      if (!req.body.tradeData) {
+        return res.status(400).json({ message: "Missing trade data" });
+      }
+      
+      console.log("Received update trade data:", req.body.tradeData);
+      
+      // Obtener la URL de la imagen si se subió una
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : undefined;
-      const tradeData = JSON.parse(req.body.tradeData || '{}');
       
-      // Validate update data
-      const validatedData = tradeUpdateSchema.parse({
+      // Parsear los datos del trade del cuerpo de la solicitud
+      let tradeData;
+      try {
+        tradeData = JSON.parse(req.body.tradeData);
+      } catch (parseError) {
+        console.error("Error parsing trade data:", parseError);
+        return res.status(400).json({ message: "Invalid JSON in trade data" });
+      }
+      
+      // Preparar los datos para validación - convertir valores numéricos a string
+      const dataToValidate = {
         ...tradeData,
-        ...(imageUrl && { imageUrl })
-      });
+        ...(imageUrl && { imageUrl }),
+        entryPrice: tradeData.entryPrice ? String(tradeData.entryPrice) : undefined,
+        stopLoss: tradeData.stopLoss ? String(tradeData.stopLoss) : undefined,
+        takeProfit: tradeData.takeProfit ? String(tradeData.takeProfit) : undefined,
+        positionSize: tradeData.positionSize ? String(tradeData.positionSize) : undefined,
+        exitPrice: tradeData.exitPrice ? String(tradeData.exitPrice) : undefined,
+        rsi: tradeData.rsi ? String(tradeData.rsi) : undefined,
+        ac: tradeData.ac ? String(tradeData.ac) : undefined,
+        dominantCycles: tradeData.dominantCycles ? String(tradeData.dominantCycles) : undefined,
+        support: tradeData.support ? String(tradeData.support) : undefined,
+        resistance: tradeData.resistance ? String(tradeData.resistance) : undefined,
+        duration: tradeData.duration ? String(tradeData.duration) : undefined,
+        riskRewardRatio: tradeData.riskRewardRatio ? String(tradeData.riskRewardRatio) : undefined,
+        profitLoss: tradeData.profitLoss ? String(tradeData.profitLoss) : undefined,
+        profitLossPercentage: tradeData.profitLossPercentage ? String(tradeData.profitLossPercentage) : undefined,
+      };
       
-      // If trade is being closed, calculate P/L
+      console.log("Data to validate for update:", dataToValidate);
+      
+      // Validar los datos del trade usando el esquema
+      const validatedData = tradeUpdateSchema.parse(dataToValidate);
+      
+      console.log("Validated update data:", validatedData);
+      
+      // Si el trade se está cerrando, calcular P/L
       if (validatedData.status === "closed" && validatedData.exitPrice) {
         const direction = existingTrade.direction;
         const entryPrice = Number(existingTrade.entryPrice);
@@ -177,20 +255,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           profitLoss = (entryPrice - exitPrice) * positionSize;
         }
         
-        validatedData.profitLoss = profitLoss;
-        validatedData.profitLossPercentage = Number((profitLoss / (entryPrice * positionSize) * 100).toFixed(2));
+        // Convertir el P/L a string para almacenamiento
+        validatedData.profitLoss = String(profitLoss.toFixed(2));
+        validatedData.profitLossPercentage = String((profitLoss / (entryPrice * positionSize) * 100).toFixed(2));
         validatedData.isWin = profitLoss > 0;
-        validatedData.closeDate = validatedData.closeDate || new Date();
+        validatedData.closeDate = new Date().toISOString();
       }
       
       const updatedTrade = await storage.updateTrade(id, validatedData);
       res.json(updatedTrade);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid trade data", errors: error.errors });
+        console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          message: "Datos del trade inválidos", 
+          errors: error.errors 
+        });
       }
       console.error("Error updating trade:", error);
-      res.status(500).json({ message: "Failed to update trade" });
+      res.status(500).json({ message: "Error al actualizar el trade" });
     }
   });
   

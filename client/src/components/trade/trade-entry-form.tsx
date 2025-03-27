@@ -92,37 +92,70 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
   // Create trade mutation
   const createTradeMutation = useMutation({
     mutationFn: async (data: TradeFormData) => {
-      const formData = new FormData();
-      
-      if (imageFile) {
-        formData.append("image", imageFile);
+      try {
+        const formData = new FormData();
+        
+        if (imageFile) {
+          formData.append("image", imageFile);
+        }
+        
+        // Include calculated R:R ratio and ensure all required fields are present
+        const tradeData = {
+          ...data,
+          riskRewardRatio,
+          // Asegurarse de tener todos los campos numéricos como strings
+          entryPrice: String(data.entryPrice),
+          stopLoss: String(data.stopLoss),
+          takeProfit: String(data.takeProfit),
+          positionSize: String(data.positionSize),
+          userId: 1,
+          tradeDate: data.tradeDate.toISOString()
+        };
+        
+        console.log("Datos a enviar:", tradeData);
+        formData.append("tradeData", JSON.stringify(tradeData));
+        
+        const response = await fileUpload("/api/trades", formData);
+        return response;
+      } catch (error) {
+        console.error("Error en mutación de creación:", error);
+        throw error;
       }
-      
-      // Include calculated R:R ratio
-      const tradeData = {
-        ...data,
-        riskRewardRatio
-      };
-      
-      formData.append("tradeData", JSON.stringify(tradeData));
-      
-      return await fileUpload("/api/trades", formData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
       toast({
-        title: "Trade created",
-        description: "Your trade has been saved successfully",
+        title: "Trade creado",
+        description: "Tu operación ha sido guardada correctamente",
       });
       form.reset();
       setImageFile(null);
       setImagePreview(null);
       if (onComplete) onComplete();
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      // Tratar de extraer el mensaje de error más detallado si existe
+      let errorMessage = String(error);
+      
+      try {
+        if (error.message && error.message.includes("{")) {
+          const errorData = JSON.parse(error.message.substring(error.message.indexOf("{")));
+          if (errorData.message) {
+            errorMessage = errorData.message;
+            
+            // Si hay errores de validación específicos, mostrarlos
+            if (errorData.errors && errorData.errors.length > 0) {
+              errorMessage += ": " + errorData.errors.map((e: any) => e.message).join(", ");
+            }
+          }
+        }
+      } catch (parseError) {
+        console.error("Error parseando mensaje de error:", parseError);
+      }
+      
       toast({
         title: "Error",
-        description: `Failed to create trade: ${error}`,
+        description: `Error al crear la operación: ${errorMessage}`,
         variant: "destructive",
       });
     },
