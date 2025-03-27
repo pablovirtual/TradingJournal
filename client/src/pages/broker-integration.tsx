@@ -159,7 +159,7 @@ export default function BrokerIntegrationPage() {
           <DialogTrigger asChild>
             <Button>Agregar Broker</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Agregar Nueva Integración</DialogTitle>
               <DialogDescription>
@@ -235,7 +235,7 @@ export default function BrokerIntegrationPage() {
                     <FormItem>
                       <FormLabel>Nombre de Cuenta</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nombre descriptivo para esta cuenta" {...field} />
+                        <Input placeholder="Nombre descriptivo para esta cuenta" {...field} value={field.value || ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -284,7 +284,7 @@ export default function BrokerIntegrationPage() {
                   )}
                 />
                 
-                <DialogFooter>
+                <DialogFooter className="mt-6">
                   <Button type="submit" disabled={createMutation.isPending}>
                     {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Guardar
@@ -585,7 +585,7 @@ export default function BrokerIntegrationPage() {
       
       {/* Dialog para procesar un trade importado */}
       <Dialog open={isProcessDialogOpen} onOpenChange={setIsProcessDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Procesar Operación</DialogTitle>
             <DialogDescription>
@@ -643,7 +643,7 @@ export default function BrokerIntegrationPage() {
                 )}
               />
               
-              <DialogFooter>
+              <DialogFooter className="mt-6">
                 <Button type="submit" disabled={processTradeMutation.isPending}>
                   {processTradeMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Procesar
