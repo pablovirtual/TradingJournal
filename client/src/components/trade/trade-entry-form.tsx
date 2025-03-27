@@ -839,14 +839,14 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="timeframe"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Timeframe</FormLabel>
+                      <FormLabel>Marco Temporal</FormLabel>
                       <Select
                         value={field.value || ""}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Timeframe used" />
+                            <SelectValue placeholder="Marco temporal utilizado" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -870,7 +870,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="duration"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Duration (minutes)</FormLabel>
+                      <FormLabel>Duración (minutos)</FormLabel>
                       <FormControl>
                         <Input type="number" placeholder="Trade duration" {...field} />
                       </FormControl>
@@ -887,20 +887,20 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="conviction"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Conviction Level</FormLabel>
+                      <FormLabel>Nivel de Convicción</FormLabel>
                       <Select
                         value={field.value || ""}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Conviction level" />
+                            <SelectValue placeholder="Nivel de convicción" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="high">High</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="high">Alta</SelectItem>
+                          <SelectItem value="medium">Media</SelectItem>
+                          <SelectItem value="low">Baja</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -913,25 +913,25 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="psychologicalState"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Psychological State</FormLabel>
+                      <FormLabel>Estado Psicológico</FormLabel>
                       <Select
                         value={field.value || ""}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Your state of mind" />
+                            <SelectValue placeholder="Tu estado mental" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="calm">Calm</SelectItem>
-                          <SelectItem value="focused">Focused</SelectItem>
-                          <SelectItem value="anxious">Anxious</SelectItem>
-                          <SelectItem value="fearful">Fearful</SelectItem>
-                          <SelectItem value="greedy">Greedy</SelectItem>
-                          <SelectItem value="impulsive">Impulsive</SelectItem>
-                          <SelectItem value="confident">Confident</SelectItem>
-                          <SelectItem value="tired">Tired</SelectItem>
+                          <SelectItem value="calm">Calmado</SelectItem>
+                          <SelectItem value="focused">Concentrado</SelectItem>
+                          <SelectItem value="anxious">Ansioso</SelectItem>
+                          <SelectItem value="fearful">Temeroso</SelectItem>
+                          <SelectItem value="greedy">Codicioso</SelectItem>
+                          <SelectItem value="impulsive">Impulsivo</SelectItem>
+                          <SelectItem value="confident">Confiado</SelectItem>
+                          <SelectItem value="tired">Cansado</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -947,9 +947,9 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="entryReason"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Entry Reason</FormLabel>
+                    <FormLabel>Razón de Entrada</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Why did you enter this trade?" {...field} className="h-20 resize-none" />
+                      <Textarea placeholder="¿Por qué entraste en esta operación?" {...field} className="h-20 resize-none" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -961,9 +961,9 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 name="exitReason"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Exit Reason</FormLabel>
+                    <FormLabel>Razón de Salida</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Why did you exit or plan to exit this trade?" {...field} className="h-20 resize-none" />
+                      <Textarea placeholder="¿Por qué saliste o planeas salir de esta operación?" {...field} className="h-20 resize-none" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -977,20 +977,20 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Trade Status</FormLabel>
+                  <FormLabel>Estado de la Operación</FormLabel>
                   <Select 
                     defaultValue={field.value}
                     onValueChange={field.onChange}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder="Seleccionar estado" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="open">Open</SelectItem>
-                      <SelectItem value="closed">Closed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                      <SelectItem value="open">Abierta</SelectItem>
+                      <SelectItem value="closed">Cerrada</SelectItem>
+                      <SelectItem value="cancelled">Cancelada</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -1001,7 +1001,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
             {/* Campos de cierre de operación - se muestran solo cuando el estado es "closed" */}
             {status === "closed" && (
               <div className="space-y-4 border border-neutral-200 rounded-md p-4 mt-4">
-                <h3 className="text-sm font-medium">Trade Close Details</h3>
+                <h3 className="text-sm font-medium">Detalles de Cierre de Operación</h3>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField
@@ -1009,7 +1009,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                     name="exitPrice"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Exit Price</FormLabel>
+                        <FormLabel>Precio de Salida</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.00001" placeholder="0.00" {...field} />
                         </FormControl>
@@ -1023,7 +1023,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                     name="closeDate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Close Date & Time</FormLabel>
+                        <FormLabel>Fecha y Hora de Cierre</FormLabel>
                         <FormControl>
                           <Input 
                             type="datetime-local" 
@@ -1046,10 +1046,10 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>Notas</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Trade notes, strategy applied, market conditions, etc." 
+                      placeholder="Notas de la operación, estrategia aplicada, condiciones del mercado, etc." 
                       className="h-20 resize-none"
                       {...field} 
                     />
@@ -1067,10 +1067,10 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => form.reset()}>
-                Reset
+                Reiniciar
               </Button>
               <Button type="submit" disabled={createTradeMutation.isPending}>
-                {createTradeMutation.isPending ? "Saving..." : "Save Trade"}
+                {createTradeMutation.isPending ? "Guardando..." : "Guardar Operación"}
               </Button>
             </div>
           </form>
