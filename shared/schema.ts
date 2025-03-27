@@ -129,6 +129,9 @@ export const tradeFormSchema = tradeSchema.extend({
   takeProfit: z.coerce.number().positive("Take profit must be positive"),
   positionSize: z.coerce.number().positive("Position size must be positive"),
   tradeDate: z.coerce.date(),
+  // Añadir campos para cerrar operaciones
+  exitPrice: z.coerce.number().positive("Exit price must be positive").optional(),
+  closeDate: z.coerce.date().optional(),
   rsi: z.coerce.number().min(0).max(100).optional(),
   ac: z.coerce.number().optional(),
   dominantCycles: z.coerce.number().optional(),

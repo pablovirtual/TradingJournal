@@ -42,6 +42,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
   const { toast } = useToast();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>(tradeData?.status || "open");
 
   // Get user settings for default values
   const { data: settings } = useQuery({
@@ -58,6 +59,8 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       stopLoss: parseFloat(tradeData.stopLoss) || undefined,
       takeProfit: parseFloat(tradeData.takeProfit) || undefined,
       positionSize: parseFloat(tradeData.positionSize) || undefined,
+      exitPrice: tradeData.exitPrice ? parseFloat(tradeData.exitPrice) : undefined,
+      closeDate: tradeData.closeDate ? new Date(tradeData.closeDate) : undefined,
       tradeDate: tradeData.tradeDate ? new Date(tradeData.tradeDate) : new Date(),
       notes: tradeData.notes || "",
       status: tradeData.status || "open",
@@ -99,6 +102,8 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       stopLoss: undefined,
       takeProfit: undefined,
       positionSize: undefined,
+      exitPrice: undefined,
+      closeDate: undefined,
       tradeDate: new Date(),
       notes: "",
       status: "open",
@@ -141,6 +146,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
 
   // Calculate risk/reward ratio
   const { entryPrice, stopLoss, takeProfit, direction } = form.watch();
+  const formStatus = form.watch("status");
   const { calculateRiskReward } = useRiskCalculator();
   const riskRewardRatio = calculateRiskReward(
     direction, 
@@ -155,6 +161,12 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       setImagePreview(tradeData.imageUrl);
     }
   }, [isEditing, tradeData]);
+  
+  // Actualizar el estado local cuando cambie el valor del status en el formulario
+  useEffect(() => {
+    const currentStatus = form.watch("status");
+    setStatus(currentStatus || "open");
+  }, [form]);
 
   // Create trade mutation
   const createTradeMutation = useMutation({
@@ -264,6 +276,33 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
           userId: 1,
           tradeDate: data.tradeDate.toISOString()
         };
+        
+        // Añadir campos de salida si existen
+        if (data.exitPrice) {
+          updatedTradeData.exitPrice = String(data.exitPrice);
+        }
+        
+        if (data.closeDate) {
+          updatedTradeData.closeDate = data.closeDate.toISOString();
+        }
+        
+        // Calcular P/L si tanto el precio de entrada como de salida están presentes
+        if (data.exitPrice && data.entryPrice && data.positionSize) {
+          const entryPrice = Number(data.entryPrice);
+          const exitPrice = Number(data.exitPrice);
+          const positionSize = Number(data.positionSize);
+          
+          if (data.direction === "long") {
+            updatedTradeData.profitLoss = String((exitPrice - entryPrice) * positionSize);
+            updatedTradeData.profitLossPercentage = String(((exitPrice - entryPrice) / entryPrice) * 100);
+          } else { // short
+            updatedTradeData.profitLoss = String((entryPrice - exitPrice) * positionSize);
+            updatedTradeData.profitLossPercentage = String(((entryPrice - exitPrice) / entryPrice) * 100);
+          }
+          
+          // Determinar si la operación es ganadora
+          updatedTradeData.isWin = Number(updatedTradeData.profitLoss) > 0;
+        }
         
         console.log("Actualizando datos:", updatedTradeData);
         formData.append("tradeData", JSON.stringify(updatedTradeData));
@@ -416,7 +455,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <FormField
                 control={form.control}
                 name="positionSize"
@@ -430,13 +469,42 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Trade Status</FormLabel>
+                    <Select 
+                      defaultValue={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        setStatus(value);
+                      }}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="open">Open</SelectItem>
+                        <SelectItem value="closed">Closed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               
               <FormField
                 control={form.control}
                 name="tradeDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date & Time</FormLabel>
+                    <FormLabel>Entry Date & Time</FormLabel>
                     <FormControl>
                       <Input 
                         type="datetime-local" 
@@ -833,6 +901,76 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                 )}
               />
             </div>
+
+            {/* Estado de la operación */}
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Trade Status</FormLabel>
+                  <Select 
+                    defaultValue={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="open">Open</SelectItem>
+                      <SelectItem value="closed">Closed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Campos de cierre de operación - se muestran solo cuando el estado es "closed" */}
+            {status === "closed" && (
+              <div className="space-y-4 border border-neutral-200 rounded-md p-4 mt-4">
+                <h3 className="text-sm font-medium">Trade Close Details</h3>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="exitPrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Exit Price</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.00001" placeholder="0.00" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="closeDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Close Date & Time</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="datetime-local" 
+                            value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
+                            onChange={(e) => {
+                              field.onChange(e.target.value ? new Date(e.target.value) : null);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+            )}
 
             <FormField
               control={form.control}
