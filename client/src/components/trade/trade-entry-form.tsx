@@ -191,6 +191,50 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
           tradeDate: data.tradeDate.toISOString()
         };
         
+        // Si el estado es "closed", asegurarnos de que tenga exitPrice y closeDate
+        if (data.status === "closed") {
+          // Verificar si falta exitPrice y añadir uno por defecto si es necesario
+          if (!data.exitPrice) {
+            console.warn("Trade marked as closed but missing exitPrice. Using entryPrice as fallback.");
+            tradeData.exitPrice = String(data.entryPrice);
+          } else {
+            tradeData.exitPrice = String(data.exitPrice);
+          }
+          
+          // Verificar si falta closeDate y añadir uno por defecto si es necesario
+          if (!data.closeDate) {
+            console.warn("Trade marked as closed but missing closeDate. Using current date as fallback.");
+            tradeData.closeDate = new Date().toISOString();
+          } else {
+            tradeData.closeDate = data.closeDate.toISOString();
+          }
+          
+          // Calcular P/L si tanto el precio de entrada como de salida están presentes
+          const entryPrice = Number(data.entryPrice);
+          const exitPrice = Number(tradeData.exitPrice);
+          const positionSize = Number(data.positionSize);
+          
+          if (data.direction === "long") {
+            tradeData.profitLoss = String((exitPrice - entryPrice) * positionSize);
+            tradeData.profitLossPercentage = String(((exitPrice - entryPrice) / entryPrice) * 100);
+          } else { // short
+            tradeData.profitLoss = String((entryPrice - exitPrice) * positionSize);
+            tradeData.profitLossPercentage = String(((entryPrice - exitPrice) / entryPrice) * 100);
+          }
+          
+          // Determinar si la operación es ganadora
+          tradeData.isWin = Number(tradeData.profitLoss) > 0;
+        } else {
+          // Para operaciones que no están cerradas, añadir campos de salida solo si existen
+          if (data.exitPrice) {
+            tradeData.exitPrice = String(data.exitPrice);
+          }
+          
+          if (data.closeDate) {
+            tradeData.closeDate = data.closeDate.toISOString();
+          }
+        }
+        
         console.log("Datos a enviar:", tradeData);
         formData.append("tradeData", JSON.stringify(tradeData));
         
@@ -277,19 +321,38 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
           tradeDate: data.tradeDate.toISOString()
         };
         
-        // Añadir campos de salida si existen
-        if (data.exitPrice) {
-          updatedTradeData.exitPrice = String(data.exitPrice);
-        }
-        
-        if (data.closeDate) {
-          updatedTradeData.closeDate = data.closeDate.toISOString();
+        // Si el estado es "closed", asegurarnos de que tenga exitPrice y closeDate
+        if (data.status === "closed") {
+          // Verificar si falta exitPrice y añadir uno por defecto si es necesario
+          if (!data.exitPrice) {
+            console.warn("Trade marked as closed but missing exitPrice. Using entryPrice as fallback.");
+            updatedTradeData.exitPrice = String(data.entryPrice);
+          } else {
+            updatedTradeData.exitPrice = String(data.exitPrice);
+          }
+          
+          // Verificar si falta closeDate y añadir uno por defecto si es necesario
+          if (!data.closeDate) {
+            console.warn("Trade marked as closed but missing closeDate. Using current date as fallback.");
+            updatedTradeData.closeDate = new Date().toISOString();
+          } else {
+            updatedTradeData.closeDate = data.closeDate.toISOString();
+          }
+        } else {
+          // Para operaciones que no están cerradas, añadir campos de salida solo si existen
+          if (data.exitPrice) {
+            updatedTradeData.exitPrice = String(data.exitPrice);
+          }
+          
+          if (data.closeDate) {
+            updatedTradeData.closeDate = data.closeDate.toISOString();
+          }
         }
         
         // Calcular P/L si tanto el precio de entrada como de salida están presentes
-        if (data.exitPrice && data.entryPrice && data.positionSize) {
+        if (updatedTradeData.exitPrice && data.entryPrice && data.positionSize) {
           const entryPrice = Number(data.entryPrice);
-          const exitPrice = Number(data.exitPrice);
+          const exitPrice = Number(updatedTradeData.exitPrice);
           const positionSize = Number(data.positionSize);
           
           if (data.direction === "long") {
