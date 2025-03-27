@@ -74,7 +74,19 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
       timeframe: "",
       entryReason: "",
       exitReason: "",
+      
+      // Emotional tracking fields
       psychologicalState: "",
+      emotionalIntensity: 5,
+      stressLevel: 5,
+      confidence: 5,
+      focusLevel: 5,
+      impulsivity: 5,
+      fearLevel: 5,
+      greedLevel: 5,
+      emotionalTrigger: "",
+      emotionalNotes: "",
+      
       conviction: "",
       lessonLearned: "",
     },
@@ -712,6 +724,12 @@ export default function TradeEntryForm({ onComplete }: TradeEntryFormProps) {
                   <FormMessage />
                 </FormItem>
               )}
+            />
+
+            {/* Sección de Seguimiento Emocional */}
+            <EmotionalTrackingSection 
+              form={form} 
+              className="mt-8"
             />
 
             <div className="flex justify-end gap-2">
