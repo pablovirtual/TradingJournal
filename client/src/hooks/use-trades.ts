@@ -15,10 +15,18 @@ export function useTrades(userId: number = 1) {
   // Create trade mutation
   const createTrade = useMutation({
     mutationFn: async (formData: FormData) => {
-      const response = await apiRequest("POST", "/api/trades", undefined, {
-        headers: {},
-        body: formData
+      // En lugar de usar apiRequest directamente, usamos fetch para manejar FormData
+      const response = await fetch("/api/trades", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`${response.status}: ${text || response.statusText}`);
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -41,13 +49,23 @@ export function useTrades(userId: number = 1) {
   const updateTrade = useMutation({
     mutationFn: async ({ id, data, formData }: { id: number; data?: UpdateTrade; formData?: FormData }) => {
       if (formData) {
-        const response = await apiRequest("PUT", `/api/trades/${id}`, undefined, {
-          headers: {},
-          body: formData
+        // Para FormData, usamos fetch directamente
+        const response = await fetch(`/api/trades/${id}`, {
+          method: "PUT",
+          body: formData,
+          credentials: "include",
         });
+        
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(`${response.status}: ${text || response.statusText}`);
+        }
+        
         return response.json();
       } else if (data) {
-        return apiRequest("PUT", `/api/trades/${id}`, data);
+        // Para datos JSON, usamos apiRequest
+        const response = await apiRequest("PUT", `/api/trades/${id}`, data);
+        return await response.json();
       }
     },
     onSuccess: () => {
@@ -69,21 +87,47 @@ export function useTrades(userId: number = 1) {
   // Delete trade mutation
   const deleteTrade = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/trades/${id}`);
+      try {
+        // Ignoramos el código 404 para no lanzar error si la operación ya fue eliminada
+        const response = await apiRequest("DELETE", `/api/trades/${id}`, undefined, [404]);
+        
+        // Si el código es 404, consideramos que ya fue eliminado (no es un error real)
+        if (response.status === 404) {
+          // Invalidamos las consultas para actualizar la UI
+          queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
+          
+          // Mostramos un mensaje informativo en lugar de error
+          toast({
+            title: "Información",
+            description: "La operación ya ha sido eliminada o no existe",
+          });
+          
+          // No lanzamos error, simplemente retornamos
+          return;
+        }
+        
+        return response;
+      } catch (error) {
+        // Para otros errores, los propagamos para que los maneje onError
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
       toast({
-        title: "Trade deleted",
-        description: "The trade has been successfully deleted",
+        title: "Operación eliminada",
+        description: "La operación ha sido eliminada correctamente",
       });
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: `Failed to delete trade: ${error}`,
-        variant: "destructive",
-      });
+      // Solo mostramos errores que no sean 404
+      if (!String(error).includes("404")) {
+        toast({
+          title: "Error",
+          description: `No se pudo eliminar la operación: ${error}`,
+          variant: "destructive",
+        });
+      }
     },
   });
 

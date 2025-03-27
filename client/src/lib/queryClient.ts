@@ -1,7 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-async function throwIfResNotOk(res: Response) {
-  if (!res.ok) {
+async function throwIfResNotOk(res: Response, ignoreStatusCodes: number[] = []) {
+  if (!res.ok && !ignoreStatusCodes.includes(res.status)) {
     const text = (await res.text()) || res.statusText;
     throw new Error(`${res.status}: ${text}`);
   }
@@ -11,6 +11,7 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
+  ignoreStatusCodes: number[] = [],
 ): Promise<Response> {
   const res = await fetch(url, {
     method,
@@ -19,7 +20,7 @@ export async function apiRequest(
     credentials: "include",
   });
 
-  await throwIfResNotOk(res);
+  await throwIfResNotOk(res, ignoreStatusCodes);
   return res;
 }
 

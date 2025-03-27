@@ -25,36 +25,72 @@ export function useTradingGoals(userId: number = 1) {
   // Mutation to create a new goal
   const createGoalMutation = useMutation({
     mutationFn: async (formData: InsertTradingGoal) => {
-      const response = await apiRequest('POST', '/api/goals', formData);
-      return response.json();
+      try {
+        const response = await apiRequest('POST', '/api/goals', formData);
+        return response.json();
+      } catch (error) {
+        console.error("Error creando objetivo:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
       queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
     },
+    onError: (error) => {
+      console.error("Error en la mutación de creación de objetivo:", error);
+    }
   });
 
   // Mutation to update an existing goal
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: UpdateTradingGoal }) => {
-      const response = await apiRequest('PUT', `/api/goals/${id}`, data);
-      return response.json();
+      try {
+        const response = await apiRequest('PUT', `/api/goals/${id}`, data);
+        return response.json();
+      } catch (error) {
+        // Capturamos y registramos el error para mejor diagnóstico
+        console.error("Error actualizando objetivo:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
       queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
     },
+    onError: (error) => {
+      console.error("Error en la mutación de actualización de objetivo:", error);
+    }
   });
 
   // Mutation to delete a goal
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest('DELETE', `/api/goals/${id}`);
-      return response.json();
+      try {
+        // Ignoramos el código 404 para no lanzar error si el objetivo ya fue eliminado
+        const response = await apiRequest('DELETE', `/api/goals/${id}`, undefined, [404]);
+        
+        // Si el código es 404, consideramos que ya fue eliminado (no es un error real)
+        if (response.status === 404) {
+          // Invalidamos las consultas para actualizar la UI
+          queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
+          
+          return { message: "El objetivo ya ha sido eliminado o no existe" };
+        }
+        
+        return response.json();
+      } catch (error) {
+        // Para otros errores, los propagamos
+        console.error("Error eliminando objetivo:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
       queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
+    },
+    onError: (error) => {
+      console.error("Error en la mutación de eliminación de objetivo:", error);
     },
   });
 
