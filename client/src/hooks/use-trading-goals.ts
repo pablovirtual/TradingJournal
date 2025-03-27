@@ -15,19 +15,18 @@ export function useTradingGoals(userId: number = 1) {
     refetch
   } = useQuery({
     queryKey: ['/api/goals', { userId }],
-    queryFn: () => apiRequest(`/api/goals?userId=${userId}`),
+    queryFn: async () => {
+      const response = await apiRequest('GET', `/api/goals?userId=${userId}`);
+      const data = await response.json();
+      return data;
+    },
   });
 
   // Mutation to create a new goal
   const createGoalMutation = useMutation({
     mutationFn: async (formData: InsertTradingGoal) => {
-      return apiRequest('/api/goals', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await apiRequest('POST', '/api/goals', formData);
+      return response.json();
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
@@ -38,13 +37,8 @@ export function useTradingGoals(userId: number = 1) {
   // Mutation to update an existing goal
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: UpdateTradingGoal }) => {
-      return apiRequest(`/api/goals/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest('PUT', `/api/goals/${id}`, data);
+      return response.json();
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
@@ -55,9 +49,8 @@ export function useTradingGoals(userId: number = 1) {
   // Mutation to delete a goal
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/goals/${id}`, {
-        method: 'DELETE',
-      });
+      const response = await apiRequest('DELETE', `/api/goals/${id}`);
+      return response.json();
     },
     onSuccess: () => {
       // Invalidate the goals query cache to refresh the data
