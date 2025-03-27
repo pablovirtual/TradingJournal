@@ -2,88 +2,127 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import Dashboard from "@/pages/dashboard";
-import RiskCalculator from "@/pages/risk-calculator";
-import TradeJournal from "@/pages/trade-journal";
-import Statistics from "@/pages/statistics";
-import PatternAnalysis from "@/pages/pattern-analysis";
-import EmotionalAnalysis from "@/pages/emotional-analysis";
-import TradingGoals from "@/pages/trading-goals";
-import Settings from "@/pages/settings";
-import Reports from "@/pages/reports";
-import BrokerIntegration from "@/pages/broker-integration";
-import AuthPage from "@/pages/auth-page";
-import NotFound from "@/pages/not-found";
+import { lazy, Suspense } from "react";
+import { LoadingPage } from "@/components/ui/loading-page";
 import MainLayout from "@/components/layout/main-layout";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthProvider } from "./hooks/use-auth";
 
+// Importación de páginas con lazy loading
+const Dashboard = lazy(() => import("@/pages/dashboard-new"));
+const RiskCalculator = lazy(() => import("@/pages/risk-calculator"));
+const TradeJournal = lazy(() => import("@/pages/trade-journal"));
+const Statistics = lazy(() => import("@/pages/statistics"));
+const PatternAnalysis = lazy(() => import("@/pages/pattern-analysis"));
+const EmotionalAnalysis = lazy(() => import("@/pages/emotional-analysis"));
+const TradingGoals = lazy(() => import("@/pages/trading-goals"));
+const Settings = lazy(() => import("@/pages/settings"));
+const Reports = lazy(() => import("@/pages/reports"));
+const BrokerIntegration = lazy(() => import("@/pages/broker-integration"));
+const AuthPage = lazy(() => import("@/pages/auth-page"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+
+// Componente de carga para usar con Suspense
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
+
 function Router() {
   return (
     <Switch>
-      <Route path="/auth" component={AuthPage} />
+      <Route path="/auth" component={() => (
+        <Suspense fallback={<PageLoader />}>
+          <AuthPage />
+        </Suspense>
+      )} />
       
       <ProtectedRoute path="/" component={() => (
         <MainLayout>
-          <Dashboard />
+          <Suspense fallback={<PageLoader />}>
+            <Dashboard />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/risk-calculator" component={() => (
         <MainLayout>
-          <RiskCalculator />
+          <Suspense fallback={<PageLoader />}>
+            <RiskCalculator />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/trade-journal" component={() => (
         <MainLayout>
-          <TradeJournal />
+          <Suspense fallback={<PageLoader />}>
+            <TradeJournal />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/statistics" component={() => (
         <MainLayout>
-          <Statistics />
+          <Suspense fallback={<PageLoader />}>
+            <Statistics />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/pattern-analysis" component={() => (
         <MainLayout>
-          <PatternAnalysis />
+          <Suspense fallback={<PageLoader />}>
+            <PatternAnalysis />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/emotional-analysis" component={() => (
         <MainLayout>
-          <EmotionalAnalysis />
+          <Suspense fallback={<PageLoader />}>
+            <EmotionalAnalysis />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/trading-goals" component={() => (
         <MainLayout>
-          <TradingGoals />
+          <Suspense fallback={<PageLoader />}>
+            <TradingGoals />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/settings" component={() => (
         <MainLayout>
-          <Settings />
+          <Suspense fallback={<PageLoader />}>
+            <Settings />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/reports" component={() => (
         <MainLayout>
-          <Reports />
+          <Suspense fallback={<PageLoader />}>
+            <Reports />
+          </Suspense>
         </MainLayout>
       )} />
       
       <ProtectedRoute path="/broker-integration" component={() => (
         <MainLayout>
-          <BrokerIntegration />
+          <Suspense fallback={<PageLoader />}>
+            <BrokerIntegration />
+          </Suspense>
         </MainLayout>
       )} />
       
-      <Route component={NotFound} />
+      <Route component={() => (
+        <Suspense fallback={<PageLoader />}>
+          <NotFound />
+        </Suspense>
+      )} />
     </Switch>
   );
 }

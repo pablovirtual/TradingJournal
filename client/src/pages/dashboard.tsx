@@ -19,6 +19,7 @@ import RecentTrades from "@/components/dashboard/recent-trades";
 import RiskCalculator from "@/components/trade/risk-calculator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatsCardSkeleton, ChartSkeleton, TableSkeleton } from "@/components/ui/skeletons";
+import { motion } from "framer-motion";
 
 export default function Dashboard() {
   const [showNewTradeForm, setShowNewTradeForm] = useState(false);
@@ -120,9 +121,39 @@ export default function Dashboard() {
     setTimeout(() => setIsRefreshing(false), 600); // Asegurar animación mínima
   };
 
+  // Configuración de animaciones
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { 
+        duration: 0.3,
+        when: "beforeChildren",
+        staggerChildren: 0.1
+      }
+    }
+  };
+  
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: { 
+      y: 0, 
+      opacity: 1,
+      transition: { duration: 0.3 }
+    }
+  };
+
   return (
-    <div className="container mx-auto px-4 py-6 animate-in fade-in duration-300">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+    <motion.div 
+      className="container mx-auto px-4 py-6"
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
+      <motion.div 
+        className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6"
+        variants={itemVariants}
+      >
         <div>
           <h2 className="text-2xl font-bold">Dashboard</h2>
           <p className="text-muted-foreground">Overview of your trading performance</p>
