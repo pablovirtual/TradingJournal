@@ -238,11 +238,10 @@ export default function EmotionalAnalysisPage() {
   );
 
   return (
-    <Layout>
-      <div className="container py-6 space-y-6">
-        <PageTitle title="Análisis Emocional" description="Analiza cómo tus emociones afectan a tus resultados de trading" />
-        
-        <div className="flex flex-col md:flex-row gap-4 mb-4">
+    <div className="container py-6 space-y-6">
+      <PageTitle title="Análisis Emocional" description="Analiza cómo tus emociones afectan a tus resultados de trading" />
+      
+      <div className="flex flex-col md:flex-row gap-4 mb-4">
           <Select value={timeFilter} onValueChange={setTimeFilter}>
             <SelectTrigger className="w-full md:w-[180px]">
               <SelectValue placeholder="Periodo de tiempo" />
@@ -507,6 +506,5 @@ export default function EmotionalAnalysisPage() {
           </Card>
         )}
       </div>
-    </Layout>
   );
 }

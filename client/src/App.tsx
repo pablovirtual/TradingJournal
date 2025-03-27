@@ -79,11 +79,9 @@ function Router() {
       )} />
       
       <ProtectedRoute path="/emotional-analysis" component={() => (
-        <MainLayout>
           <Suspense fallback={<PageLoader />}>
             <EmotionalAnalysis />
           </Suspense>
-        </MainLayout>
       )} />
       
       <ProtectedRoute path="/trading-goals" component={() => (
