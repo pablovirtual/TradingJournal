@@ -11,14 +11,29 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
-  ignoreStatusCodes: number[] = [],
+  options: {
+    ignoreStatusCodes?: number[];
+    asFormData?: boolean;
+  } = {},
 ): Promise<Response> {
-  const res = await fetch(url, {
+  const { ignoreStatusCodes = [], asFormData = false } = options;
+  
+  const fetchConfig: RequestInit = {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
-  });
+  };
+  
+  if (data) {
+    if (asFormData) {
+      // FormData will set its own headers with appropriate boundary
+      fetchConfig.body = data as FormData;
+    } else {
+      fetchConfig.headers = { "Content-Type": "application/json" };
+      fetchConfig.body = JSON.stringify(data);
+    }
+  }
+
+  const res = await fetch(url, fetchConfig);
 
   await throwIfResNotOk(res, ignoreStatusCodes);
   return res;

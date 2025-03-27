@@ -7,6 +7,7 @@ import RiskCalculator from "@/pages/risk-calculator";
 import TradeJournal from "@/pages/trade-journal";
 import Statistics from "@/pages/statistics";
 import PatternAnalysis from "@/pages/pattern-analysis";
+import EmotionalAnalysis from "@/pages/emotional-analysis";
 import TradingGoals from "@/pages/trading-goals";
 import Settings from "@/pages/settings";
 import Reports from "@/pages/reports";
@@ -49,6 +50,12 @@ function Router() {
       <ProtectedRoute path="/pattern-analysis" component={() => (
         <MainLayout>
           <PatternAnalysis />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/emotional-analysis" component={() => (
+        <MainLayout>
+          <EmotionalAnalysis />
         </MainLayout>
       )} />
       

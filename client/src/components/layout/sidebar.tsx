@@ -13,7 +13,8 @@ import {
   Target,
   LogOut,
   FileText,
-  Link2
+  Link2,
+  Brain
 } from "lucide-react";
 
 interface SidebarProps {
@@ -55,6 +56,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       href: "/pattern-analysis",
       label: "Pattern Analysis",
       icon: <TrendingUp className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/emotional-analysis",
+      label: "Emotional Analysis",
+      icon: <Brain className="mr-3 h-5 w-5" />,
     },
     {
       href: "/trading-goals",
