@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, numeric, timestamp, json, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, numeric, timestamp, json, boolean, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -147,3 +147,50 @@ export const settingsSchema = createInsertSchema(settings).omit({
 
 export type InsertSettings = z.infer<typeof settingsSchema>;
 export type Settings = typeof settings.$inferSelect;
+
+// Trading Goals schema
+export const tradingGoals = pgTable("trading_goals", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  targetValue: numeric("target_value").notNull(),
+  currentValue: numeric("current_value").notNull().default("0"),
+  goalType: text("goal_type").notNull(), // "profit", "win_rate", "trade_count", "profit_percentage", etc.
+  timeframeType: text("timeframe_type").notNull(), // "daily", "weekly", "monthly", "quarterly", "yearly", "custom"
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  status: text("status").notNull().default("active"), // "active", "achieved", "missed", "cancelled"
+  reminderFrequency: text("reminder_frequency"), // "daily", "weekly", "never", etc.
+  isPublic: boolean("is_public").notNull().default(false),
+  completedDate: date("completed_date"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const tradingGoalSchema = createInsertSchema(tradingGoals).omit({
+  id: true,
+  currentValue: true,
+  completedDate: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const tradingGoalFormSchema = tradingGoalSchema.extend({
+  targetValue: z.coerce.number().positive("Target value must be positive"),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+});
+
+export type InsertTradingGoal = z.infer<typeof tradingGoalSchema>;
+export type TradingGoal = typeof tradingGoals.$inferSelect;
+export type TradingGoalFormData = z.infer<typeof tradingGoalFormSchema>;
+
+export const tradingGoalUpdateSchema = tradingGoalSchema.partial().extend({
+  currentValue: z.coerce.number().min(0).optional(),
+  status: z.enum(["active", "achieved", "missed", "cancelled"]).optional(),
+  completedDate: z.coerce.date().optional(),
+});
+
+export type UpdateTradingGoal = z.infer<typeof tradingGoalUpdateSchema>;

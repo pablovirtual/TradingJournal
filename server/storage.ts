@@ -8,7 +8,11 @@ import {
   type UpdateTrade,
   settings,
   type Settings,
-  type InsertSettings 
+  type InsertSettings,
+  tradingGoals,
+  type TradingGoal,
+  type InsertTradingGoal,
+  type UpdateTradingGoal
 } from "@shared/schema";
 
 // modify the interface with any CRUD methods
@@ -30,23 +34,34 @@ export interface IStorage {
   getSettings(userId: number): Promise<Settings | undefined>;
   createSettings(settings: InsertSettings): Promise<Settings>;
   updateSettings(userId: number, settings: Partial<InsertSettings>): Promise<Settings | undefined>;
+  
+  // Trading Goal methods
+  getTradingGoals(userId?: number): Promise<TradingGoal[]>;
+  getTradingGoal(id: number): Promise<TradingGoal | undefined>;
+  createTradingGoal(goal: InsertTradingGoal): Promise<TradingGoal>;
+  updateTradingGoal(id: number, goal: UpdateTradingGoal): Promise<TradingGoal | undefined>;
+  deleteTradingGoal(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private trades: Map<number, Trade>;
   private userSettings: Map<number, Settings>;
+  private tradingGoals: Map<number, TradingGoal>;
   private currentUserId: number;
   private currentTradeId: number;
   private currentSettingsId: number;
+  private currentGoalId: number;
 
   constructor() {
     this.users = new Map();
     this.trades = new Map();
     this.userSettings = new Map();
+    this.tradingGoals = new Map();
     this.currentUserId = 1;
     this.currentTradeId = 1;
     this.currentSettingsId = 1;
+    this.currentGoalId = 1;
     
     // Create default user and settings for demo purposes
     const defaultUser: User = {
@@ -181,6 +196,61 @@ export class MemStorage implements IStorage {
       const id = this.currentTradeId++;
       this.trades.set(id, { ...trade, id });
     });
+    
+    // Create some sample trading goals for the demo user
+    const sampleGoals: Omit<TradingGoal, "id" | "currentValue" | "completedDate" | "createdAt" | "updatedAt">[] = [
+      {
+        userId: defaultUser.id,
+        title: "Monthly Profit Target",
+        description: "Achieve $1000 in profit for the current month",
+        targetValue: 1000,
+        goalType: "profit",
+        timeframeType: "monthly",
+        startDate: new Date(2023, 9, 1), // October 1, 2023
+        endDate: new Date(2023, 9, 31), // October 31, 2023
+        status: "active",
+        reminderFrequency: "weekly",
+        isPublic: false
+      },
+      {
+        userId: defaultUser.id,
+        title: "Improve Win Rate",
+        description: "Achieve a 70% win rate over the next quarter",
+        targetValue: 70,
+        goalType: "win_rate",
+        timeframeType: "quarterly",
+        startDate: new Date(2023, 9, 1), // October 1, 2023
+        endDate: new Date(2023, 11, 31), // December 31, 2023
+        status: "active",
+        reminderFrequency: "weekly",
+        isPublic: true
+      },
+      {
+        userId: defaultUser.id,
+        title: "Increase Account Size",
+        description: "Grow account by 5% this month through trading",
+        targetValue: 5,
+        goalType: "profit_percentage",
+        timeframeType: "monthly",
+        startDate: new Date(2023, 9, 1), // October 1, 2023
+        endDate: new Date(2023, 9, 31), // October 31, 2023
+        status: "active",
+        reminderFrequency: "daily",
+        isPublic: false
+      }
+    ];
+    
+    sampleGoals.forEach(goal => {
+      const id = this.currentGoalId++;
+      const now = new Date();
+      this.tradingGoals.set(id, { 
+        ...goal, 
+        id, 
+        currentValue: 0,
+        createdAt: now,
+        updatedAt: now
+      });
+    });
   }
 
   // User methods
@@ -272,6 +342,61 @@ export class MemStorage implements IStorage {
     };
     this.userSettings.set(userId, updatedSettings);
     return updatedSettings;
+  }
+
+  // Trading Goal methods
+  async getTradingGoals(userId?: number): Promise<TradingGoal[]> {
+    const goals = Array.from(this.tradingGoals.values());
+    return userId ? goals.filter(goal => goal.userId === userId) : goals;
+  }
+  
+  async getTradingGoal(id: number): Promise<TradingGoal | undefined> {
+    return this.tradingGoals.get(id);
+  }
+  
+  async createTradingGoal(insertGoal: InsertTradingGoal): Promise<TradingGoal> {
+    const id = this.currentGoalId++;
+    const now = new Date();
+    const goal: TradingGoal = { 
+      ...insertGoal, 
+      id, 
+      currentValue: 0,
+      status: "active",
+      createdAt: now, 
+      updatedAt: now 
+    };
+    this.tradingGoals.set(id, goal);
+    return goal;
+  }
+  
+  async updateTradingGoal(id: number, updateData: UpdateTradingGoal): Promise<TradingGoal | undefined> {
+    const goal = this.tradingGoals.get(id);
+    
+    if (!goal) {
+      return undefined;
+    }
+    
+    const updatedGoal: TradingGoal = { 
+      ...goal, 
+      ...updateData, 
+      updatedAt: new Date() 
+    };
+    
+    // Check if goal is achieved
+    if (updateData.currentValue !== undefined && 
+        (goal.goalType === "profit" || goal.goalType === "profit_percentage" || goal.goalType === "win_rate" || goal.goalType === "trade_count")) {
+      if (updateData.currentValue >= goal.targetValue && goal.status === "active") {
+        updatedGoal.status = "achieved";
+        updatedGoal.completedDate = new Date();
+      }
+    }
+    
+    this.tradingGoals.set(id, updatedGoal);
+    return updatedGoal;
+  }
+  
+  async deleteTradingGoal(id: number): Promise<boolean> {
+    return this.tradingGoals.delete(id);
   }
 }
 

@@ -2,7 +2,15 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Home, Calculator, BookOpen, BarChart2, Settings, TrendingUp } from "lucide-react";
+import { 
+  Home, 
+  Calculator, 
+  BookOpen, 
+  BarChart2, 
+  Settings, 
+  TrendingUp, 
+  Target
+} from "lucide-react";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -37,6 +45,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       href: "/pattern-analysis",
       label: "Pattern Analysis",
       icon: <TrendingUp className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/trading-goals",
+      label: "Trading Goals",
+      icon: <Target className="mr-3 h-5 w-5" />,
     },
     {
       href: "/settings",

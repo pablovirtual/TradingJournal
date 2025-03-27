@@ -1,7 +1,12 @@
 import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { tradeSchema, tradeUpdateSchema } from "@shared/schema";
+import { 
+  tradeSchema, 
+  tradeUpdateSchema, 
+  tradingGoalSchema, 
+  tradingGoalUpdateSchema 
+} from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import { nanoid } from "nanoid";
@@ -323,6 +328,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+  
+  // Trading Goals routes
+  apiRouter.get('/goals', async (req: Request, res: Response) => {
+    const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+    const goals = await storage.getTradingGoals(userId);
+    res.json(goals);
+  });
+  
+  apiRouter.get('/goals/:id', async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid goal ID" });
+    }
+    
+    const goal = await storage.getTradingGoal(id);
+    
+    if (!goal) {
+      return res.status(404).json({ message: "Goal not found" });
+    }
+    
+    res.json(goal);
+  });
+  
+  apiRouter.post('/goals', async (req: Request, res: Response) => {
+    try {
+      // Validate goal data
+      const validatedData = tradingGoalSchema.parse(req.body);
+      
+      const goal = await storage.createTradingGoal(validatedData);
+      res.status(201).json(goal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid goal data", errors: error.errors });
+      }
+      console.error("Error creating goal:", error);
+      res.status(500).json({ message: "Failed to create goal" });
+    }
+  });
+  
+  apiRouter.put('/goals/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid goal ID" });
+      }
+      
+      const existingGoal = await storage.getTradingGoal(id);
+      
+      if (!existingGoal) {
+        return res.status(404).json({ message: "Goal not found" });
+      }
+      
+      // Validate update data
+      const validatedData = tradingGoalUpdateSchema.parse(req.body);
+      
+      const updatedGoal = await storage.updateTradingGoal(id, validatedData);
+      res.json(updatedGoal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid goal data", errors: error.errors });
+      }
+      console.error("Error updating goal:", error);
+      res.status(500).json({ message: "Failed to update goal" });
+    }
+  });
+  
+  apiRouter.delete('/goals/:id', async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id);
+    
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid goal ID" });
+    }
+    
+    const goal = await storage.getTradingGoal(id);
+    
+    if (!goal) {
+      return res.status(404).json({ message: "Goal not found" });
+    }
+    
+    const deleted = await storage.deleteTradingGoal(id);
+    
+    if (deleted) {
+      res.status(204).send();
+    } else {
+      res.status(500).json({ message: "Failed to delete goal" });
     }
   });
   
