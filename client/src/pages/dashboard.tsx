@@ -156,7 +156,7 @@ export default function Dashboard() {
 
       {/* New Trade Form Dialog */}
       <Dialog open={showNewTradeForm} onOpenChange={(open) => setShowNewTradeForm(open)}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Trade</DialogTitle>
           </DialogHeader>
