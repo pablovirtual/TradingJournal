@@ -33,6 +33,5 @@ export class BrokerServiceFactory {
     
     // Si llegamos aquí, el broker no está soportado
     throw new Error(`Broker no soportado: ${integration.brokerName}. Los brokers soportados son: Interactive Brokers (IBKR)`);
-    }
   }
 }
