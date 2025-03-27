@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { Trade } from "@shared/schema";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import { useMemo } from "react";
 
 interface TradeDetailsModalProps {
   isOpen: boolean;
@@ -12,9 +13,16 @@ interface TradeDetailsModalProps {
 }
 
 export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetailsModalProps) {
+  // Procesamos los valores para asegurar el correcto manejo de tipos
+  const profitLoss = useMemo(() => trade.profitLoss ? Number(trade.profitLoss) : null, [trade.profitLoss]);
+  const isProfitable = profitLoss !== null && profitLoss > 0;
+  const isLoss = profitLoss !== null && profitLoss < 0;
+  
+  // URL segura para la imagen
+  const safeImageUrl = trade.imageUrl || "";
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Trade Details</DialogTitle>
         </DialogHeader>
@@ -78,8 +86,10 @@ export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetai
               
               <div className="flex">
                 <div className="w-1/3 text-muted-foreground">P/L:</div>
-                <div className={`w-2/3 font-mono font-medium ${trade.profitLoss && trade.profitLoss > 0 ? "text-green-600" : trade.profitLoss && trade.profitLoss < 0 ? "text-red-600" : ""}`}>
-                  {trade.profitLoss ? formatCurrency(trade.profitLoss) : "-"}
+                <div className={`w-2/3 font-mono font-medium ${
+                  isProfitable ? "text-green-600" : isLoss ? "text-red-600" : ""
+                }`}>
+                  {profitLoss !== null ? formatCurrency(profitLoss) : "-"}
                 </div>
               </div>
               
@@ -143,12 +153,14 @@ export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetai
           
           <div>
             <h4 className="text-lg font-medium mb-4">Chart Screenshot</h4>
-            {trade.imageUrl ? (
-              <div className="rounded-md overflow-hidden max-h-64 flex items-center justify-center">
+            {safeImageUrl ? (
+              <div className="rounded-md overflow-hidden flex items-center justify-center">
                 <img 
-                  src={trade.imageUrl} 
+                  src={safeImageUrl} 
                   alt="Chart Screenshot" 
-                  className="max-w-full object-contain"
+                  className="w-full h-auto object-contain cursor-pointer hover:opacity-90"
+                  onClick={() => window.open(safeImageUrl, '_blank')}
+                  title="Click para ver en tamaño completo"
                 />
               </div>
             ) : (
