@@ -9,6 +9,7 @@ import Statistics from "@/pages/statistics";
 import PatternAnalysis from "@/pages/pattern-analysis";
 import TradingGoals from "@/pages/trading-goals";
 import Settings from "@/pages/settings";
+import Reports from "@/pages/reports";
 import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
 import MainLayout from "@/components/layout/main-layout";
@@ -59,6 +60,12 @@ function Router() {
       <ProtectedRoute path="/settings" component={() => (
         <MainLayout>
           <Settings />
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/reports" component={() => (
+        <MainLayout>
+          <Reports />
         </MainLayout>
       )} />
       
