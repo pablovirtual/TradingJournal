@@ -1,0 +1,78 @@
+ rest-express@1.0.0 dev
+11:51:50 PM [express] serving on port 5000
+11:52:03 PM [express] GET /api/user 304 in 262ms :: {"id":2,"username":"pedro","email":"ferra911@live…
+11:52:07 PM [express] GET /api/settings/1 304 in 401ms :: {"id":1,"userId":1,"accountSize":"10000","d…
+11:52:07 PM [express] GET /api/stats/1 304 in 405ms :: {"winRate":25,"profitFactor":0.17,"avgRiskRewa…
+11:52:07 PM [express] GET /api/trades 304 in 408ms :: [{"id":7,"userId":1,"symbol":"KO","direction":"…
+11:52:54 PM [express] GET /api/user 304 in 266ms :: {"id":2,"username":"pedro","email":"ferra911@live…
+11:52:58 PM [express] GET /api/broker-integrations 304 in 392ms :: [{"id":1,"userId":2,"brokerName":"…
+11:54:43 PM [express] GET /api/imported-trades 304 in 5723ms :: []
+Conexión en modo DEMO con Interactive Brokers
+Error syncing trades from IBKR: TypeError: value.toISOString is not a function
+    at PgTimestamp.mapToDriverValue (/home/runner/workspace/node_modules/src/pg-core/columns/timestamp.ts:66:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:223:69)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:170:17)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:174:17)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:124:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at SQL.toQuery (/home/runner/workspace/node_modules/src/sql/sql.ts:123:17)
+    at PgDialect.sqlToQuery (/home/runner/workspace/node_modules/src/pg-core/dialect.ts:591:14)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:405:19)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at QueryPromise._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:400:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:422:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at QueryPromise.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:421:17)
+    at QueryPromise.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+Error in broker service: Error: Error al sincronizar operaciones de Interactive Brokers: value.toISOString is not a function
+    at InteractiveBrokersService.syncTrades (/home/runner/workspace/server/services/interactive-brokers.ts:116:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:689:32)
+11:54:55 PM [express] POST /api/broker-integrations/1/sync 500 in 804ms :: {"success":false,"message"…
+11:55:21 PM [express] GET /api/user 304 in 267ms :: {"id":2,"username":"pedro","email":"ferra911@live…
+11:55:25 PM [express] GET /api/settings/1 304 in 408ms :: {"id":1,"userId":1,"accountSize":"10000","d…
+11:55:25 PM [express] GET /api/stats/1 304 in 400ms :: {"winRate":25,"profitFactor":0.17,"avgRiskRewa…
+11:55:25 PM [express] GET /api/trades 304 in 407ms :: [{"id":7,"userId":1,"symbol":"KO","direction":"…
+11:55:28 PM [express] GET /api/user 304 in 268ms :: {"id":2,"username":"pedro","email":"ferra911@live…
+11:55:31 PM [express] GET /api/trades 304 in 396ms :: [{"id":7,"userId":1,"symbol":"KO","direction":"…
+11:55:31 PM [express] GET /api/settings/1 304 in 399ms :: {"id":1,"userId":1,"accountSize":"10000","d…
+11:55:31 PM [express] GET /api/stats/1 200 in 397ms :: {"winRate":25,"profitFactor":0.17,"avgRiskRewa…
+11:56:12 PM [express] GET /api/broker-integrations 304 in 398ms :: [{"id":1,"userId":2,"brokerName":"…
+11:56:14 PM [express] GET /api/imported-trades 304 in 400ms :: []
+Conexión en modo DEMO con Interactive Brokers
+Error syncing trades from IBKR: TypeError: value.toISOString is not a function
+    at PgTimestamp.mapToDriverValue (/home/runner/workspace/node_modules/src/pg-core/columns/timestamp.ts:66:16)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:223:69)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:170:17)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:174:17)
+    at Array.map (<anonymous>)
+    at SQL.buildQueryFromSourceParams (/home/runner/workspace/node_modules/src/sql/sql.ts:148:30)
+    at <anonymous> (/home/runner/workspace/node_modules/src/sql/sql.ts:124:23)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at SQL.toQuery (/home/runner/workspace/node_modules/src/sql/sql.ts:123:17)
+    at PgDialect.sqlToQuery (/home/runner/workspace/node_modules/src/pg-core/dialect.ts:591:14)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:405:19)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at QueryPromise._prepare (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:400:17)
+    at <anonymous> (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:422:16)
+    at Object.startActiveSpan (/home/runner/workspace/node_modules/src/tracing.ts:27:11)
+    at QueryPromise.execute (/home/runner/workspace/node_modules/src/pg-core/query-builders/insert.ts:421:17)
+    at QueryPromise.then (/home/runner/workspace/node_modules/src/query-promise.ts:31:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+Error in broker service: Error: Error al sincronizar operaciones de Interactive Brokers: value.toISOString is not a function
+    at InteractiveBrokersService.syncTrades (/home/runner/workspace/server/services/interactive-brokers.ts:116:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:689:32)
+11:56:16 PM [express] POST /api/broker-integrations/1/sync 500 in 525ms :: {"success":false,"message"…
+11:56:57 PM [express] GET /api/trades 200 in 333ms :: [{"id":7,"userId":1,"symbol":"KO","direction":"…
