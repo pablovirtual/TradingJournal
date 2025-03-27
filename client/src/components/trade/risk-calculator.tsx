@@ -36,6 +36,7 @@ export default function RiskCalculator() {
     riskAmount: number;
     positionSize: number;
     potentialProfit: number;
+    potentialLoss: number; // Añadimos la potencial pérdida
     riskRewardRatio: number;
   } | null>(null);
 
@@ -68,6 +69,9 @@ export default function RiskCalculator() {
     
     const positionSize = calculatePositionSize(riskAmount, priceDifference, data.entryPrice);
     
+    // Calculamos la pérdida potencial (esto siempre es igual al monto de riesgo)
+    const potentialLoss = riskAmount;
+    
     let potentialProfit = 0;
     let riskRewardRatio = 0;
     
@@ -89,6 +93,7 @@ export default function RiskCalculator() {
       riskAmount,
       positionSize,
       potentialProfit,
+      potentialLoss, // Añadimos la pérdida potencial a los resultados
       riskRewardRatio,
     });
   }
@@ -205,10 +210,14 @@ export default function RiskCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Potential Profit</p>
-                <p className="text-lg font-semibold">{formatCurrency(results.potentialProfit)}</p>
+                <p className="text-lg font-semibold text-green-500">{formatCurrency(results.potentialProfit)}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Risk/Reward</p>
+                <p className="text-sm text-muted-foreground">Potential Loss</p>
+                <p className="text-lg font-semibold text-red-500">{formatCurrency(results.potentialLoss)}</p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-sm text-muted-foreground">Risk/Reward Ratio</p>
                 <p className="text-lg font-semibold">{results.riskRewardRatio.toFixed(2)}</p>
               </div>
             </div>
