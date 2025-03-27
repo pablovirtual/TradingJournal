@@ -47,7 +47,10 @@ export function useTrades(userId?: number) {
       return await response.json();
     },
     onSuccess: () => {
+      // Invalidar todas las queries relacionadas con trades y estadísticas
       queryClient.invalidateQueries({ queryKey: ['/api/trades'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trades?userId=1'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
       toast({
         title: 'Operación creada',
         description: 'La operación se ha registrado correctamente',
@@ -88,7 +91,10 @@ export function useTrades(userId?: number) {
       return await response.json();
     },
     onSuccess: () => {
+      // Invalidar todas las queries relacionadas con trades y estadísticas
       queryClient.invalidateQueries({ queryKey: ['/api/trades'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trades?userId=1'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
       toast({
         title: 'Operación actualizada',
         description: 'La operación se ha actualizado correctamente',
@@ -109,7 +115,10 @@ export function useTrades(userId?: number) {
       await apiRequest('DELETE', `/api/trades/${id}`);
     },
     onSuccess: () => {
+      // Invalidar todas las queries relacionadas con trades y estadísticas
       queryClient.invalidateQueries({ queryKey: ['/api/trades'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trades?userId=1'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
       toast({
         title: 'Operación eliminada',
         description: 'La operación se ha eliminado correctamente',

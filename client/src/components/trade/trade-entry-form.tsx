@@ -246,7 +246,10 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       }
     },
     onSuccess: () => {
+      // Invalidar todas las queries relacionadas con trades y estadísticas
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trades?userId=1"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
         title: "Trade creado",
         description: "Tu operación ha sido guardada correctamente",
@@ -379,7 +382,10 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       }
     },
     onSuccess: () => {
+      // Invalidar todas las queries relacionadas con trades y estadísticas
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trades?userId=1"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
         title: "Trade actualizado",
         description: "Tu operación ha sido actualizada correctamente",
