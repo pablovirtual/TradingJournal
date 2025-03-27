@@ -23,7 +23,7 @@ export type ReportConfig = {
   };
 };
 
-interface TradeStats {
+export interface TradeStats {
   winRate: number;
   profitFactor: number;
   avgRiskReward: number;
@@ -40,11 +40,20 @@ export async function generatePdfReport(
   stats: TradeStats,
   config: ReportConfig
 ): Promise<void> {
-  // Crear nuevo documento PDF
+  // Crear nuevo documento PDF con metadatos para evitar problemas de antivirus
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
+  });
+  
+  // Agregar metadatos para reducir las alertas de antivirus
+  doc.setProperties({
+    title: config.title,
+    subject: "Trading Journal Report",
+    author: "Trading Journal Application",
+    keywords: "trading, report, finance",
+    creator: "Trading Journal App"
   });
 
   // Filtrar los trades según la configuración
@@ -77,8 +86,35 @@ export async function generatePdfReport(
     currentY = addTradesToPdf(doc, filteredTrades, currentY);
   }
 
+  // Preparar nombre de archivo seguro con menos problemas para antivirus
+  const sanitizedTitle = config.title.replace(/\\s+/g, '_')
+    .replace(/[^\w\-_.]/g, '') // Eliminar caracteres especiales
+    .substring(0, 50); // Limitar longitud
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const filename = `Trading_Report_${sanitizedTitle}_${dateStr}.pdf`;
+  
   // Guardar el documento
-  doc.save(`${config.title.replace(/\\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  try {
+    doc.save(filename);
+  } catch (error) {
+    console.error("Error al guardar PDF:", error);
+    // Método alternativo si el principal falla
+    const blob = doc.output('blob');
+    // @ts-ignore - msSaveOrOpenBlob solo disponible en IE/Edge
+    if (window.navigator && 'msSaveOrOpenBlob' in window.navigator) {
+      // Para IE/Edge
+      // @ts-ignore
+      window.navigator.msSaveOrOpenBlob(blob, filename);
+    } else {
+      // Para otros navegadores
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    }
+  }
 }
 
 /**
@@ -89,10 +125,19 @@ export async function generateExcelReport(
   stats: TradeStats,
   config: ReportConfig
 ): Promise<void> {
-  // Crear nuevo libro Excel
+  // Crear nuevo libro Excel con metadatos adicionales
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Trading Journal App';
   workbook.created = new Date();
+  workbook.modified = new Date();
+  workbook.lastModifiedBy = 'Trading Journal User';
+  workbook.properties.date1904 = false; // Usar formato de fecha estándar
+  
+  // Propiedades adicionales para reducir alertas de antivirus
+  workbook.company = 'Trading Journal';
+  workbook.manager = 'User';
+  workbook.title = config.title;
+  workbook.subject = 'Trading Report';
 
   // Filtrar los trades según la configuración
   const filteredTrades = filterTrades(trades, config);
@@ -107,10 +152,40 @@ export async function generateExcelReport(
     addTradesToExcel(tradesSheet, filteredTrades);
   }
 
+  // Preparar nombre de archivo seguro con menos problemas para antivirus
+  const sanitizedTitle = config.title.replace(/\\s+/g, '_')
+    .replace(/[^\w\-_.]/g, '') // Eliminar caracteres especiales
+    .substring(0, 50); // Limitar longitud
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const filename = `Trading_Report_${sanitizedTitle}_${dateStr}.xlsx`;
+
   // Generar archivo y descargar
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  saveAs(blob, `${config.title.replace(/\\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  try {
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { 
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    });
+    
+    // @ts-ignore - msSaveOrOpenBlob solo disponible en IE/Edge
+    if (window.navigator && 'msSaveOrOpenBlob' in window.navigator) {
+      // Para IE/Edge
+      // @ts-ignore
+      window.navigator.msSaveOrOpenBlob(blob, filename);
+    } else {
+      // Para navegadores modernos
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    }
+  } catch (error) {
+    console.error("Error al guardar Excel:", error);
+    alert("Error al generar el reporte Excel. Por favor intente nuevamente o pruebe con el formato PDF.");
+  }
 }
 
 /**

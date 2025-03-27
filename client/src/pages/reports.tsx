@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { CalendarIcon, FileText, Download, FileSpreadsheet } from "lucide-react";
 import { format } from "date-fns";
-import { ReportConfig, generateReport } from "@/lib/report-service";
+import { ReportConfig, TradeStats, generateReport } from "@/lib/report-service";
 import { Trade } from "@shared/schema";
 
 export default function Reports() {
@@ -59,7 +59,7 @@ export default function Reports() {
 
   // Extract unique values from trades
   const uniqueSymbols = Array.from(new Set((trades as Trade[]).map(t => t.symbol)));
-  const uniqueSetupTypes = Array.from(new Set((trades as Trade[]).filter(t => t.setupType).map(t => t.setupType)));
+  const uniqueSetupTypes = Array.from(new Set((trades as Trade[]).filter(t => t.setupType).map(t => t.setupType || "")));
 
   const handleDateRangeChange = (type: "start" | "end", date?: Date) => {
     setDateRange(prev => ({
@@ -84,7 +84,7 @@ export default function Reports() {
         }
       };
 
-      await generateReport(trades as Trade[], stats, finalConfig);
+      await generateReport(trades as Trade[], stats as TradeStats, finalConfig);
     } catch (error) {
       console.error("Error generating report:", error);
       alert("Error generando el reporte: " + error);
