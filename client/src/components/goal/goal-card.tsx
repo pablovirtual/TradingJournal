@@ -61,8 +61,8 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
       setDeleting(true);
       await deleteGoal(goal.id);
       toast({
-        title: "Goal Deleted",
-        description: "The trading goal has been deleted successfully."
+        title: "Meta Eliminada",
+        description: "La meta de trading ha sido eliminada con éxito."
       });
       if (onDelete) {
         onDelete(goal.id);
@@ -71,7 +71,7 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
       console.error("Error deleting goal:", error);
       toast({
         title: "Error",
-        description: "There was a problem deleting the goal. Please try again.",
+        description: "Hubo un problema al eliminar la meta. Por favor, inténtelo de nuevo.",
         variant: "destructive"
       });
     } finally {
@@ -115,25 +115,25 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
       case "active":
         return (
           <Badge variant="outline" className="text-blue-500 border-blue-500">
-            Active
+            Activa
           </Badge>
         );
       case "achieved":
         return (
           <Badge variant="outline" className="text-green-500 border-green-500">
-            Achieved
+            Lograda
           </Badge>
         );
       case "missed":
         return (
           <Badge variant="outline" className="text-red-500 border-red-500">
-            Missed
+            No Lograda
           </Badge>
         );
       case "cancelled":
         return (
           <Badge variant="outline" className="text-gray-500 border-gray-500">
-            Cancelled
+            Cancelada
           </Badge>
         );
       default:
@@ -148,28 +148,28 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
         return (
           <Badge variant="secondary" className="flex items-center gap-1">
             <BarChart3 className="h-3 w-3" />
-            Profit
+            Beneficio
           </Badge>
         );
       case "profit_percentage":
         return (
           <Badge variant="secondary" className="flex items-center gap-1">
             <BarChart3 className="h-3 w-3" />
-            Growth %
+            % Crecimiento
           </Badge>
         );
       case "win_rate":
         return (
           <Badge variant="secondary" className="flex items-center gap-1">
             <Award className="h-3 w-3" />
-            Win Rate
+            Tasa de Victorias
           </Badge>
         );
       case "trade_count":
         return (
           <Badge variant="secondary" className="flex items-center gap-1">
             <BarChart3 className="h-3 w-3" />
-            Trades
+            Operaciones
           </Badge>
         );
       default:
@@ -185,7 +185,7 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
             <div>
               <CardTitle className="text-xl font-bold">{goal.title}</CardTitle>
               <CardDescription className="mt-1">
-                {goal.description || "No description provided"}
+                {goal.description || "No se proporcionó descripción"}
               </CardDescription>
             </div>
             <DropdownMenu>
@@ -197,14 +197,14 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
                   <Edit className="mr-2 h-4 w-4" />
-                  Edit
+                  Editar
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={() => setIsDeleteDialogOpen(true)}
                   className="text-red-500 focus:text-red-500"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
+                  Eliminar
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -217,7 +217,7 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
         <CardContent className="pb-2">
           <div className="mb-3">
             <div className="flex justify-between mb-1">
-              <div className="font-medium">Progress</div>
+              <div className="font-medium">Progreso</div>
               <div>
                 {formatGoalValue(goal.currentValue, goal.goalType)} / 
                 {formatGoalValue(goal.targetValue, goal.goalType)}
@@ -225,7 +225,7 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
             </div>
             <Progress value={progress} className="h-2" />
             <div className="text-xs text-right mt-1 text-muted-foreground">
-              {progress}% Complete
+              {progress}% Completado
             </div>
           </div>
           <div className="text-sm grid grid-cols-2 gap-x-4 gap-y-2 mt-4">
@@ -255,12 +255,12 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
           {goal.status === "active" && progress < 100 && (
             <Button variant="outline" className="w-full" 
               onClick={() => setIsEditDialogOpen(true)}>
-              Update Progress
+              Actualizar Progreso
             </Button>
           )}
           {goal.status === "achieved" && (
             <div className="w-full text-center text-sm text-green-500 font-medium">
-              Goal achieved on {goal.completedDate ? 
+              Meta lograda el {goal.completedDate ? 
                 format(new Date(goal.completedDate), "MMMM d, yyyy") : 
                 "N/A"}
             </div>
@@ -294,19 +294,19 @@ export default function GoalCard({ goal, onEdit, onDelete }: GoalCardProps) {
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this trading goal. This action cannot be undone.
+              Esta acción eliminará permanentemente esta meta de trading. Esta acción no se puede deshacer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-red-500 hover:bg-red-600"
             >
-              {deleting ? "Deleting..." : "Delete"}
+              {deleting ? "Eliminando..." : "Eliminar"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
