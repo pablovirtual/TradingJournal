@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   Home, 
   Calculator, 
@@ -9,7 +10,8 @@ import {
   BarChart2, 
   Settings, 
   TrendingUp, 
-  Target
+  Target,
+  LogOut
 } from "lucide-react";
 
 interface SidebarProps {
@@ -19,6 +21,12 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [location] = useLocation();
+  const { logoutMutation } = useAuth();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+    if (onClose) onClose();
+  };
 
   const navItems = [
     {
@@ -90,6 +98,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               </Button>
             </Link>
           ))}
+          
+          {/* Botón para cerrar sesión */}
+          <div className="mt-8 border-t border-gray-200 pt-4">
+            <Button
+              variant="ghost"
+              className="flex items-center w-full justify-start px-4 py-3 rounded-md text-red-500 hover:bg-red-50"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-3 h-5 w-5" />
+              <span>Cerrar Sesión</span>
+            </Button>
+          </div>
         </nav>
       </ScrollArea>
     </div>

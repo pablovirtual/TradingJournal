@@ -245,9 +245,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           profitLoss = (entryPrice - exitPrice) * positionSize;
         }
         
-        // Convertir el P/L a string para almacenamiento
-        validatedData.profitLoss = String(profitLoss.toFixed(2));
-        validatedData.profitLossPercentage = String((profitLoss / (entryPrice * positionSize) * 100).toFixed(2));
+        // Convertir el P/L a número con 2 decimales
+        validatedData.profitLoss = Number(profitLoss.toFixed(2));
+        validatedData.profitLossPercentage = Number(((profitLoss / (entryPrice * positionSize)) * 100).toFixed(2));
         validatedData.isWin = profitLoss > 0;
         validatedData.closeDate = new Date(); // Usar un objeto Date en lugar de string
       }
@@ -374,29 +374,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const winRate = (winningTrades.length / closedTrades.length) * 100;
       
-      const totalProfit = winningTrades.reduce((sum, trade) => 
-        sum + (trade.profitLoss || 0), 0);
+      const totalProfit = winningTrades.reduce((sum: number, trade) => {
+        const profitValue = trade.profitLoss != null ? Number(trade.profitLoss) : 0;
+        return sum + profitValue;
+      }, 0);
       
-      const totalLoss = Math.abs(losingTrades.reduce((sum, trade) => 
-        sum + (trade.profitLoss || 0), 0));
+      const totalLoss = Math.abs(losingTrades.reduce((sum: number, trade) => {
+        const profitValue = trade.profitLoss != null ? Number(trade.profitLoss) : 0;
+        return sum + profitValue;
+      }, 0));
       
-      const profitFactor = totalLoss === 0 ? totalProfit : totalProfit / totalLoss;
+      // Asegurarse de que las variables sean numéricas
+      const profitFactor = totalLoss === 0 ? Number(totalProfit) : Number(totalProfit) / Number(totalLoss);
       
-      const avgRiskReward = closedTrades.reduce((sum, trade) => 
-        sum + (trade.riskRewardRatio || 0), 0) / closedTrades.length;
+      const avgRiskReward = closedTrades.reduce((sum: number, trade) => {
+        const rrValue = trade.riskRewardRatio != null ? Number(trade.riskRewardRatio) : 0;
+        return sum + rrValue;
+      }, 0) / closedTrades.length;
       
-      const totalProfitLoss = closedTrades.reduce((sum, trade) => 
-        sum + (trade.profitLoss || 0), 0);
+      const totalProfitLoss = closedTrades.reduce((sum: number, trade) => {
+        const plValue = trade.profitLoss != null ? Number(trade.profitLoss) : 0;
+        return sum + plValue;
+      }, 0);
       
       const averageProfitLoss = totalProfitLoss / closedTrades.length;
       
       res.json({
         winRate: Number(winRate.toFixed(2)),
-        profitFactor: Number(profitFactor.toFixed(2)),
-        avgRiskReward: Number(avgRiskReward.toFixed(2)),
+        profitFactor: isNaN(profitFactor) ? 0 : Number(profitFactor.toFixed(2)),
+        avgRiskReward: isNaN(avgRiskReward) ? 0 : Number(avgRiskReward.toFixed(2)),
         totalTrades: closedTrades.length,
-        averageProfitLoss: Number(averageProfitLoss.toFixed(2)),
-        totalProfitLoss: Number(totalProfitLoss.toFixed(2))
+        averageProfitLoss: isNaN(averageProfitLoss) ? 0 : Number(averageProfitLoss.toFixed(2)),
+        totalProfitLoss: isNaN(totalProfitLoss) ? 0 : Number(totalProfitLoss.toFixed(2))
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
