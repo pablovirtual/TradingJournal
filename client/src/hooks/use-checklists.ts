@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, api } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 // Tipos para listas de verificación
 export interface ChecklistItem {
@@ -72,33 +73,69 @@ export interface ChecklistInstanceFormData {
 
 // Hooks para listas de verificación
 export function useChecklists(type?: string) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklists', type],
     queryFn: async () => {
-      const url = type ? `/api/checklists?type=${type}` : '/api/checklists';
-      const response = await apiRequest.get(url);
-      return response.data as Checklist[];
+      try {
+        const url = type ? `/api/checklists?type=${type}` : '/api/checklists';
+        const response = await api.get(url);
+        return await response.json() as Checklist[];
+      } catch (error) {
+        console.error("Error al obtener listas de verificación:", error);
+        toast({
+          title: "Error",
+          description: `No se pudieron cargar las listas de verificación: ${error}`,
+          variant: "destructive",
+        });
+        return [];
+      }
     }
   });
 }
 
 export function useChecklist(id: number) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklists', id],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/checklists/${id}`);
-      return response.data as Checklist;
+      try {
+        const response = await api.get(`/api/checklists/${id}`);
+        return await response.json() as Checklist;
+      } catch (error) {
+        console.error(`Error al obtener lista de verificación ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo cargar la lista de verificación: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     enabled: !!id
   });
 }
 
 export function useDefaultChecklist(type: string) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklists/default', type],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/checklists/default/${type}`);
-      return response.data as Checklist;
+      try {
+        const response = await api.get(`/api/checklists/default/${type}`);
+        return await response.json() as Checklist;
+      } catch (error) {
+        console.error(`Error al obtener lista predeterminada de tipo ${type}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo cargar la lista predeterminada: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     enabled: !!type
   });
@@ -106,13 +143,26 @@ export function useDefaultChecklist(type: string) {
 
 export function useCreateChecklist() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (data: ChecklistFormData) => {
-      const response = await apiRequest.post('/api/checklists', data);
-      return response.data;
+      try {
+        console.log("[use-checklists] Creando nueva lista:", data);
+        const response = await api.post('/api/checklists', data);
+        return await response.json();
+      } catch (error) {
+        console.error("Error al crear lista de verificación:", error);
+        toast({
+          title: "Error",
+          description: `No se pudo crear la lista de verificación: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: () => {
+      console.log("[use-checklists] Lista creada con éxito, invalidando consultas");
       queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
     }
   });
@@ -120,11 +170,22 @@ export function useCreateChecklist() {
 
 export function useUpdateChecklist() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<ChecklistFormData> }) => {
-      const response = await apiRequest.put(`/api/checklists/${id}`, data);
-      return response.data;
+      try {
+        const response = await api.put(`/api/checklists/${id}`, data);
+        return await response.json();
+      } catch (error) {
+        console.error(`Error al actualizar lista ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo actualizar la lista: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
@@ -135,11 +196,22 @@ export function useUpdateChecklist() {
 
 export function useDeleteChecklist() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest.delete(`/api/checklists/${id}`);
-      return response.data;
+      try {
+        const response = await api.delete(`/api/checklists/${id}`);
+        return response;
+      } catch (error) {
+        console.error(`Error al eliminar lista ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo eliminar la lista: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
@@ -149,11 +221,23 @@ export function useDeleteChecklist() {
 
 // Hooks para elementos de listas de verificación
 export function useChecklistItems(checklistId: number) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklists', checklistId, 'items'],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/checklists/${checklistId}/items`);
-      return response.data as ChecklistItem[];
+      try {
+        const response = await api.get(`/api/checklists/${checklistId}/items`);
+        return await response.json() as ChecklistItem[];
+      } catch (error) {
+        console.error(`Error al obtener elementos de lista ${checklistId}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudieron cargar los elementos: ${error}`,
+          variant: "destructive",
+        });
+        return [];
+      }
     },
     enabled: !!checklistId
   });
@@ -161,11 +245,22 @@ export function useChecklistItems(checklistId: number) {
 
 export function useCreateChecklistItem() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ checklistId, data }: { checklistId: number, data: ChecklistItemFormData }) => {
-      const response = await apiRequest.post(`/api/checklists/${checklistId}/items`, data);
-      return response.data;
+      try {
+        const response = await api.post(`/api/checklists/${checklistId}/items`, data);
+        return await response.json();
+      } catch (error) {
+        console.error(`Error al crear elemento en lista ${checklistId}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo crear el elemento: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklists', variables.checklistId, 'items'] });
@@ -176,11 +271,22 @@ export function useCreateChecklistItem() {
 
 export function useUpdateChecklistItem() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<ChecklistItemFormData> }) => {
-      const response = await apiRequest.put(`/api/checklist-items/${id}`, data);
-      return response.data;
+      try {
+        const response = await api.put(`/api/checklist-items/${id}`, data);
+        return await response.json();
+      } catch (error) {
+        console.error(`Error al actualizar elemento ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo actualizar el elemento: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (data) => {
       const checklistId = data.checklistId;
@@ -192,37 +298,72 @@ export function useUpdateChecklistItem() {
 
 export function useDeleteChecklistItem() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ id, checklistId }: { id: number, checklistId: number }) => {
-      const response = await apiRequest.delete(`/api/checklist-items/${id}`);
-      queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId, 'items'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId] });
-      return response.data;
+      try {
+        const response = await api.delete(`/api/checklist-items/${id}`);
+        queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId, 'items'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId] });
+        return response;
+      } catch (error) {
+        console.error(`Error al eliminar elemento ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo eliminar el elemento: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     }
   });
 }
 
 // Hooks para instancias de listas de verificación
 export function useChecklistInstances(tradeId?: number) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklist-instances', tradeId],
     queryFn: async () => {
-      const url = tradeId 
-        ? `/api/checklist-instances?tradeId=${tradeId}` 
-        : '/api/checklist-instances';
-      const response = await apiRequest.get(url);
-      return response.data as ChecklistInstance[];
+      try {
+        const url = tradeId 
+          ? `/api/checklist-instances?tradeId=${tradeId}` 
+          : '/api/checklist-instances';
+        const response = await api.get(url);
+        return await response.json() as ChecklistInstance[];
+      } catch (error) {
+        console.error("Error al obtener instancias de listas:", error);
+        toast({
+          title: "Error",
+          description: `No se pudieron cargar las instancias: ${error}`,
+          variant: "destructive",
+        });
+        return [];
+      }
     }
   });
 }
 
 export function useChecklistInstance(id: number) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklist-instances', id],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/checklist-instances/${id}`);
-      return response.data as ChecklistInstance;
+      try {
+        const response = await api.get(`/api/checklist-instances/${id}`);
+        return await response.json() as ChecklistInstance;
+      } catch (error) {
+        console.error(`Error al obtener instancia ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo cargar la instancia: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     enabled: !!id
   });
@@ -230,11 +371,22 @@ export function useChecklistInstance(id: number) {
 
 export function useCreateChecklistInstance() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (data: ChecklistInstanceFormData) => {
-      const response = await apiRequest.post('/api/checklist-instances', data);
-      return response.data;
+      try {
+        const response = await api.post('/api/checklist-instances', data);
+        return await response.json();
+      } catch (error) {
+        console.error("Error al crear instancia de lista:", error);
+        toast({
+          title: "Error",
+          description: `No se pudo crear la instancia: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklist-instances'] });
@@ -249,11 +401,22 @@ export function useCreateChecklistInstance() {
 
 export function useUpdateChecklistInstance() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<ChecklistInstanceFormData> & { status?: string } }) => {
-      const response = await apiRequest.put(`/api/checklist-instances/${id}`, data);
-      return response.data;
+      try {
+        const response = await api.put(`/api/checklist-instances/${id}`, data);
+        return await response.json();
+      } catch (error) {
+        console.error(`Error al actualizar instancia ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo actualizar la instancia: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklist-instances'] });
@@ -264,11 +427,22 @@ export function useUpdateChecklistInstance() {
 
 export function useDeleteChecklistInstance() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest.delete(`/api/checklist-instances/${id}`);
-      return response.data;
+      try {
+        const response = await api.delete(`/api/checklist-instances/${id}`);
+        return response;
+      } catch (error) {
+        console.error(`Error al eliminar instancia ${id}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo eliminar la instancia: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/checklist-instances'] });
@@ -277,11 +451,23 @@ export function useDeleteChecklistInstance() {
 }
 
 export function useChecklistItemStates(instanceId: number) {
+  const { toast } = useToast();
+  
   return useQuery({
     queryKey: ['/api/checklist-instances', instanceId, 'item-states'],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/checklist-instances/${instanceId}/item-states`);
-      return response.data as ChecklistItemState[];
+      try {
+        const response = await api.get(`/api/checklist-instances/${instanceId}/item-states`);
+        return await response.json() as ChecklistItemState[];
+      } catch (error) {
+        console.error(`Error al obtener estados de elementos para instancia ${instanceId}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudieron cargar los estados: ${error}`,
+          variant: "destructive",
+        });
+        return [];
+      }
     },
     enabled: !!instanceId
   });
@@ -289,6 +475,7 @@ export function useChecklistItemStates(instanceId: number) {
 
 export function useUpdateChecklistItemState() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ 
@@ -300,11 +487,21 @@ export function useUpdateChecklistItemState() {
       itemId: number, 
       checked: boolean 
     }) => {
-      const response = await apiRequest.put(
-        `/api/checklist-item-states/${instanceId}/${itemId}`, 
-        { checked }
-      );
-      return response.data;
+      try {
+        const response = await api.put(
+          `/api/checklist-item-states/${instanceId}/${itemId}`, 
+          { checked }
+        );
+        return await response.json();
+      } catch (error) {
+        console.error(`Error al actualizar estado del elemento en instancia ${instanceId}:`, error);
+        toast({
+          title: "Error",
+          description: `No se pudo actualizar el estado: ${error}`,
+          variant: "destructive",
+        });
+        throw error;
+      }
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ 
