@@ -21,6 +21,9 @@ const Reports = lazy(() => import("@/pages/reports"));
 const BrokerIntegration = lazy(() => import("@/pages/broker-integration"));
 const CustomMetrics = lazy(() => import("@/pages/custom-metrics"));
 const CustomDashboards = lazy(() => import("@/pages/custom-dashboards"));
+const Reminders = lazy(() => import("@/pages/reminders"));
+const Checklists = lazy(() => import("@/pages/checklists"));
+const QuickNotes = lazy(() => import("@/pages/quick-notes"));
 const AuthPage = lazy(() => import("@/pages/auth-page"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
@@ -132,6 +135,30 @@ function Router() {
         <MainLayout>
           <Suspense fallback={<PageLoader />}>
             <CustomDashboards />
+          </Suspense>
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/reminders" component={() => (
+        <MainLayout>
+          <Suspense fallback={<PageLoader />}>
+            <Reminders />
+          </Suspense>
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/checklists" component={() => (
+        <MainLayout>
+          <Suspense fallback={<PageLoader />}>
+            <Checklists />
+          </Suspense>
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/quick-notes" component={() => (
+        <MainLayout>
+          <Suspense fallback={<PageLoader />}>
+            <QuickNotes />
           </Suspense>
         </MainLayout>
       )} />

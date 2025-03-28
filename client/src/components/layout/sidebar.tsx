@@ -16,7 +16,10 @@ import {
   Link2,
   Brain,
   LineChart,
-  LayoutDashboard
+  LayoutDashboard,
+  Bell,
+  CheckSquare,
+  StickyNote
 } from "lucide-react";
 
 interface SidebarProps {
@@ -73,6 +76,21 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       href: "/custom-dashboards",
       label: "Dashboards",
       icon: <LayoutDashboard className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/reminders",
+      label: "Recordatorios",
+      icon: <Bell className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/checklists",
+      label: "Listas de Verificación",
+      icon: <CheckSquare className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/quick-notes",
+      label: "Notas Rápidas",
+      icon: <StickyNote className="mr-3 h-5 w-5" />,
     },
     {
       href: "/trading-goals",
