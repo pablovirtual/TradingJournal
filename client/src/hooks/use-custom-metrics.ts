@@ -81,9 +81,18 @@ export function useUpdateCustomMetric(id: number) {
       });
     },
     onError: (error: any) => {
+      let errorMessage = "No se pudo actualizar la métrica personalizada.";
+      
+      // Mensaje personalizado para el caso de métrica no encontrada
+      if (error.message && error.message.includes("404")) {
+        errorMessage = "La métrica que intentas editar ya no existe. Puede que haya sido eliminada.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Error",
-        description: error.message || "No se pudo actualizar la métrica personalizada.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
@@ -94,7 +103,10 @@ export function useUpdateCustomMetric(id: number) {
 export function useDeleteCustomMetric() {
   return useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/metrics/${id}`, { method: 'DELETE' }).then(res => res.json()),
+      apiRequest(`/api/metrics/${id}`, { 
+        method: 'DELETE',
+        // Para la operación DELETE con código 204, no hay respuesta JSON, por lo que no hay need to .then(res => res.json())
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       toast({
@@ -103,9 +115,18 @@ export function useDeleteCustomMetric() {
       });
     },
     onError: (error: any) => {
+      let errorMessage = "No se pudo eliminar la métrica personalizada.";
+      
+      // Mensaje personalizado para el caso de métrica no encontrada
+      if (error.message && error.message.includes("404")) {
+        errorMessage = "La métrica que intentas eliminar ya no existe. Puede que haya sido eliminada previamente.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Error",
-        description: error.message || "No se pudo eliminar la métrica personalizada.",
+        description: errorMessage,
         variant: "destructive",
       });
     }

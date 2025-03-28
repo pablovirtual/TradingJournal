@@ -8,6 +8,15 @@ export function useDashboards() {
   return useQuery({
     queryKey: ['/api/dashboards'],
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      // Si la respuesta es un array, la envolvemos en un objeto con propiedad 'data'
+      if (Array.isArray(data)) {
+        return { data };
+      }
+      // Si ya tiene la estructura esperada o es otra cosa, la devolvemos tal cual
+      return data;
+    }
   });
 }
 
@@ -16,6 +25,13 @@ export function useDefaultDashboard() {
   return useQuery({
     queryKey: ['/api/dashboards/default'],
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      if (data && typeof data === 'object' && !('data' in data)) {
+        return { data };
+      }
+      return data;
+    }
   });
 }
 
@@ -25,6 +41,13 @@ export function useDashboard(id: number) {
     queryKey: ['/api/dashboards', id],
     enabled: !!id,
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      if (data && typeof data === 'object' && !('data' in data)) {
+        return { data };
+      }
+      return data;
+    }
   });
 }
 
@@ -77,7 +100,7 @@ export function useUpdateDashboard(id: number) {
 export function useDeleteDashboard() {
   return useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/dashboards/${id}`, { method: 'DELETE' }).then(res => res.json()),
+      apiRequest(`/api/dashboards/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards'] });
       toast({
@@ -86,9 +109,18 @@ export function useDeleteDashboard() {
       });
     },
     onError: (error: any) => {
+      let errorMessage = "No se pudo eliminar el dashboard.";
+      
+      // Mensaje personalizado para el caso de dashboard no encontrado
+      if (error.message && error.message.includes("404")) {
+        errorMessage = "El dashboard que intentas eliminar ya no existe. Puede que haya sido eliminado previamente.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Error",
-        description: error.message || "No se pudo eliminar el dashboard.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
@@ -101,6 +133,15 @@ export function useDashboardWidgets(dashboardId: number) {
     queryKey: ['/api/dashboards', dashboardId, 'widgets'],
     enabled: !!dashboardId,
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      // Si la respuesta es un array, la envolvemos en un objeto con propiedad 'data'
+      if (Array.isArray(data)) {
+        return { data };
+      }
+      // Si ya tiene la estructura esperada o es otra cosa, la devolvemos tal cual
+      return data;
+    }
   });
 }
 
@@ -110,6 +151,13 @@ export function useDashboardWidget(id: number) {
     queryKey: ['/api/widgets', id],
     enabled: !!id,
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      if (data && typeof data === 'object' && !('data' in data)) {
+        return { data };
+      }
+      return data;
+    }
   });
 }
 
@@ -162,7 +210,7 @@ export function useUpdateDashboardWidget(id: number, dashboardId: number) {
 export function useDeleteDashboardWidget(id: number, dashboardId: number) {
   return useMutation({
     mutationFn: () => 
-      apiRequest(`/api/widgets/${id}`, { method: 'DELETE' }).then(res => res.json()),
+      apiRequest(`/api/widgets/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards', dashboardId, 'widgets'] });
       toast({
@@ -171,9 +219,18 @@ export function useDeleteDashboardWidget(id: number, dashboardId: number) {
       });
     },
     onError: (error: any) => {
+      let errorMessage = "No se pudo eliminar el widget.";
+      
+      // Mensaje personalizado para el caso de widget no encontrado
+      if (error.message && error.message.includes("404")) {
+        errorMessage = "El widget que intentas eliminar ya no existe. Puede que haya sido eliminado previamente.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Error",
-        description: error.message || "No se pudo eliminar el widget.",
+        description: errorMessage,
         variant: "destructive",
       });
     }

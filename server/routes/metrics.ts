@@ -232,8 +232,12 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(401).json({ message: "Unauthorized access" });
       }
       
+      console.log(`Fetching dashboards for user ID: ${userId}`);
       const dashboards = await storage.getDashboards(userId);
-      res.json(dashboards);
+      console.log(`Found ${dashboards.length} dashboards for user ${userId}`);
+      
+      // Enviamos los dashboards dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: dashboards });
     } catch (error) {
       console.error("Error fetching dashboards:", error);
       res.status(500).json({ message: "Error al obtener dashboards" });
@@ -255,7 +259,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(404).json({ message: "Dashboard por defecto no encontrado" });
       }
       
-      res.json(dashboard);
+      // Enviamos el dashboard dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: dashboard });
     } catch (error) {
       console.error("Error fetching default dashboard:", error);
       res.status(500).json({ message: "Error al obtener el dashboard por defecto" });
@@ -282,7 +287,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(403).json({ message: "No tienes permiso para ver este dashboard" });
       }
       
-      res.json(dashboard);
+      // Enviamos el dashboard dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: dashboard });
     } catch (error) {
       console.error("Error fetching dashboard:", error);
       res.status(500).json({ message: "Error al obtener el dashboard" });
@@ -402,8 +408,12 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(403).json({ message: "No tienes permiso para ver estos widgets" });
       }
       
+      console.log(`Fetching widgets for dashboard ID: ${dashboardId} (User: ${req.user?.id})`);
       const widgets = await storage.getDashboardWidgets(dashboardId);
-      res.json(widgets);
+      console.log(`Found ${widgets.length} widgets for dashboard ${dashboardId}`);
+      
+      // Enviamos los widgets dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: widgets });
     } catch (error) {
       console.error("Error fetching dashboard widgets:", error);
       res.status(500).json({ message: "Error al obtener los widgets del dashboard" });
@@ -432,7 +442,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(403).json({ message: "No tienes permiso para ver este widget" });
       }
       
-      res.json(widget);
+      // Enviamos el widget dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: widget });
     } catch (error) {
       console.error("Error fetching dashboard widget:", error);
       res.status(500).json({ message: "Error al obtener el widget" });
@@ -466,7 +477,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
       });
       
       const widget = await storage.createDashboardWidget(validatedData);
-      res.status(201).json(widget);
+      // Enviamos el widget dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.status(201).json({ data: widget });
     } catch (error) {
       if (error instanceof z.ZodError) {
         console.error("Zod validation error:", JSON.stringify(error.errors, null, 2));
@@ -503,7 +515,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
       }
       
       const updatedWidget = await storage.updateDashboardWidget(id, req.body);
-      res.json(updatedWidget);
+      // Enviamos el widget dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: updatedWidget });
     } catch (error) {
       console.error("Error updating dashboard widget:", error);
       res.status(500).json({ message: "Error al actualizar el widget" });
