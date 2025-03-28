@@ -41,7 +41,8 @@ export default function RemindersPage() {
   const [activeTab, setActiveTab] = useState('pending');
   
   // Consultas y mutaciones
-  const { data: reminders = [], isLoading, refetch } = useReminders();
+  const { data, isLoading, refetch } = useReminders();
+  const reminders = data?.data || []; // Accedemos a la propiedad data de la respuesta
   const createReminderMutation = useCreateReminder();
   const updateReminderMutation = useUpdateReminder();
   const deleteReminderMutation = useDeleteReminder();
