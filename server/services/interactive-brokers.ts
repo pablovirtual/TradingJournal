@@ -7,9 +7,15 @@ import { IBrokerService } from './broker-service-factory';
 export class InteractiveBrokersService implements IBrokerService {
   private storage: IStorage;
   private baseUrl: string = 'https://api.interactivebrokers.com/v1/api';
+  private queryId: string = '';
   
   constructor(storage: IStorage) {
     this.storage = storage;
+  }
+  
+  // Establecer el ID de consulta
+  setQueryId(queryId: string) {
+    this.queryId = queryId;
   }
   
   // Conectar con la API de Interactive Brokers
@@ -17,9 +23,9 @@ export class InteractiveBrokersService implements IBrokerService {
     try {
       console.log('Conectando con Interactive Brokers');
       
-      // Validar que tengamos las credenciales necesarias
-      if (!integration.apiKey || !integration.apiSecret) {
-        throw new Error('Se requieren credenciales (API Key y Secret) para conectar con Interactive Brokers');
+      // Validar que tengamos la API Key
+      if (!integration.apiKey) {
+        throw new Error('Se requiere API Key para conectar con Interactive Brokers');
       }
       
       // Intentar autenticación básica para verificar las credenciales
@@ -52,16 +58,29 @@ export class InteractiveBrokersService implements IBrokerService {
     try {
       console.log('Sincronizando operaciones desde Interactive Brokers');
       
-      // Validar que tengamos las credenciales necesarias
-      if (!integration.apiKey || !integration.apiSecret) {
-        throw new Error('Se requieren credenciales (API Key y Secret) para sincronizar con Interactive Brokers');
+      // Validar que tengamos la API Key
+      if (!integration.apiKey) {
+        throw new Error('Se requiere API Key para sincronizar con Interactive Brokers');
       }
       
+      // Obtener el ID de consulta (query ID) del metadata o settings del broker
+      const queryId = integration.accountId || 
+                      integration.settings?.queryId || 
+                      this.queryId || 
+                      '';
+                      
+      if (!queryId) {
+        console.log('No se especificó un ID de consulta, intentando continuar sin él');
+      } else {
+        console.log(`Usando ID de consulta: ${queryId}`);
+      }
+                      
       // Obtener historial de operaciones desde la API
       const response = await axios.get(`${this.baseUrl}/portfolio/trades`, {
         headers: {
           'Authorization': `Bearer ${integration.apiKey}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'X-Query-ID': queryId // Incluir el ID de consulta si existe
         },
         params: {
           // Últimos 30 días por defecto o usar dateRange de la integración

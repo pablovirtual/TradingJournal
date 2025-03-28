@@ -681,6 +681,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Esto evita problemas con los formatos de fecha al guardar en la base de datos
       console.log('Usando modo de demostración para sincronización de broker');
       
+      // Utilizar credenciales de las variables de entorno si existen
+      // O de lo contrario, usar las credenciales proporcionadas en la integración
+      const apiKey = process.env.IBKR_API_KEY || integration.apiKey;
+      const queryId = process.env.IBKR_QUERY_ID || integration.accountId;
+      
+      // Si tenemos API Key y Query ID, intentar usar la integración real
+      if (apiKey) {
+        // Actualizar la integración con las credenciales de las variables de entorno
+        if (process.env.IBKR_API_KEY && !integration.apiKey) {
+          integration.apiKey = process.env.IBKR_API_KEY;
+        }
+        if (process.env.IBKR_QUERY_ID && !integration.accountId) {
+          integration.accountId = process.env.IBKR_QUERY_ID;
+        }
+        try {
+          console.log('Intentando usar la integración real con Interactive Brokers');
+          
+          // Importar el factory de servicios
+          const { BrokerServiceFactory } = await import('./services/broker-service-factory');
+          const factory = new BrokerServiceFactory(storage);
+          
+          // Crear el servicio adecuado para este broker
+          const service = factory.createService(integration);
+          
+          // Sincronizar operaciones
+          const importedTrades = await service.syncTrades(integration);
+          
+          if (importedTrades && importedTrades.length > 0) {
+            res.json({ 
+              success: true, 
+              message: `Se han sincronizado ${importedTrades.length} operaciones de ${integration.brokerName}`,
+              importedTrades 
+            });
+            return;
+          } else {
+            console.log('No se encontraron operaciones con la integración real, usando modo de demostración');
+          }
+        } catch (error) {
+          console.error('Error al sincronizar con la API real:', error);
+          console.log('Fallando a modo de demostración debido a error en la API real');
+        }
+      }
+      
+      console.log('Usando modo de demostración para sincronización de broker');
+      
       // Crear operaciones de demostración
       const demoTrades = [
         {

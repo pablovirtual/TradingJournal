@@ -29,10 +29,22 @@ export class BrokerServiceFactory {
         brokerName === 'ib' ||
         brokerName === 'interactive_brokers') {
       
-      // Si tiene apiKey y apiSecret válidos, usar la versión real
-      if (integration.apiKey && integration.apiSecret) {
+      // Si tiene apiKey, usar la versión real
+      if (integration.apiKey) {
         console.log('Usando la integración REAL con Interactive Brokers');
-        return new InteractiveBrokersService(this.storage);
+        const service = new InteractiveBrokersService(this.storage);
+        
+        // Si hay un ID de consulta en los settings o en el accountId, establecerlo
+        const queryId = integration.accountId || 
+                        (integration.settings && integration.settings.queryId as string) || 
+                        '';
+                        
+        if (queryId) {
+          console.log(`Configurando ID de consulta: ${queryId}`);
+          service.setQueryId(queryId);
+        }
+        
+        return service;
       } else {
         // De lo contrario, usar la versión de demostración
         console.log('Usando la integración de DEMOSTRACIÓN con Interactive Brokers');
