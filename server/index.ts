@@ -36,15 +36,33 @@ app.use((req, res, next) => {
   next();
 });
 
+// Instalar una ruta básica de salud para que Replit pueda verificar
+// que la aplicación está funcionando, antes de inicializar todo
+app.get('/health', (_req, res) => {
+  res.status(200).send('OK');
+});
+
+// Iniciar el servidor inmediatamente para que Replit detecte que está funcionando
+const port = 5000;
+const server = app.listen({
+  port,
+  host: "0.0.0.0",
+  reusePort: true,
+}, () => {
+  log(`servidor básico iniciado en puerto ${port}`);
+});
+
 (async () => {
-  const server = await registerRoutes(app);
+  // Registrar rutas después de que el servidor ya esté escuchando
+  await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
+    console.error(`[ERROR] ${message}`, err);
     res.status(status).json({ message });
-    throw err;
+    // No lanzamos el error para evitar que el servidor se detenga
   });
 
   // importantly only setup vite in development and after
@@ -56,15 +74,16 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on port 5000
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  // El servidor ya está escuchando en el puerto 5000
+  log("Configuración del servidor completada");
+  
+  process.on('uncaughtException', (error) => {
+    console.error('Uncaught Exception:', error);
+    // No cerramos el proceso para mantenerlo vivo
+  });
+  
+  process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+    // No cerramos el proceso para mantenerlo vivo
   });
 })();

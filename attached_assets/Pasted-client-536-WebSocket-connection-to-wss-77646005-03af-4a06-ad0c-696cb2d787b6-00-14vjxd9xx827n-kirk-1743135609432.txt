@@ -1,0 +1,40 @@
+client:536 WebSocket connection to 'wss://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/?token=TBYtyqcdCGwA' failed: 
+setupWebSocket	@	client:536
+client:536 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=TBYtyqcdCGwA' is invalid.
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+
+custom-metrics.tsx:1 
+ Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+2
+chunk-VJA5E53X.js?v=ffc5d18b:903 Uncaught TypeError: Failed to fetch dynamically imported module: https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/src/pages/custom-metrics.tsx
+hook.js:608 The above error occurred in one of your React components:
+
+    at Lazy
+    at Suspense
+    at main
+    at div
+    at div
+    at MainLayout (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/src/components/layout/main-layout.tsx:23:38)
+    at component
+    at Route (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.d…/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ffc5d18b:323:16)
+    at ProtectedRoute (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/src/lib/protected-route.tsx:22:3)
+    at Switch (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.d…/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ffc5d18b:379:17)
+    at Router
+    at AuthProvider (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/src/hooks/use-auth.tsx:26:32)
+    at QueryClientProvider (https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.d…rkspace/node_modules/.vite/deps/@tanstack_react-query.js?v=ffc5d18b:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+overrideMethod	@	hook.js:608
+chunk-XQLYTHWV.js?v=ffc5d18b:19413 Uncaught TypeError: Failed to fetch dynamically imported module: https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/src/pages/custom-metrics.tsx
+favicon.ico:1 
+ Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+custom-metrics:1 
+ Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+4
+custom-metrics:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+﻿
+
