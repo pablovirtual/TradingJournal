@@ -8,15 +8,20 @@ async function throwIfResNotOk(res: Response, ignoreStatusCodes: number[] = []) 
 }
 
 export async function apiRequest(
-  method: string,
   url: string,
-  data?: unknown | undefined,
   options: {
+    method?: string;
+    data?: unknown;
     ignoreStatusCodes?: number[];
     asFormData?: boolean;
   } = {},
 ): Promise<Response> {
-  const { ignoreStatusCodes = [], asFormData = false } = options;
+  const { 
+    method = 'GET',
+    data,
+    ignoreStatusCodes = [], 
+    asFormData = false 
+  } = options;
   
   const fetchConfig: RequestInit = {
     method,

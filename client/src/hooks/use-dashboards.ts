@@ -32,7 +32,7 @@ export function useDashboard(id: number) {
 export function useCreateDashboard() {
   return useMutation({
     mutationFn: (data: InsertDashboard) => 
-      apiRequest('/api/dashboards', { method: 'POST', data }),
+      apiRequest('/api/dashboards', { method: 'POST', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards'] });
       toast({
@@ -54,7 +54,7 @@ export function useCreateDashboard() {
 export function useUpdateDashboard(id: number) {
   return useMutation({
     mutationFn: (data: UpdateDashboard) => 
-      apiRequest(`/api/dashboards/${id}`, { method: 'PUT', data }),
+      apiRequest(`/api/dashboards/${id}`, { method: 'PUT', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards', id] });
@@ -77,7 +77,7 @@ export function useUpdateDashboard(id: number) {
 export function useDeleteDashboard() {
   return useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/dashboards/${id}`, { method: 'DELETE' }),
+      apiRequest(`/api/dashboards/${id}`, { method: 'DELETE' }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards'] });
       toast({
@@ -117,7 +117,7 @@ export function useDashboardWidget(id: number) {
 export function useCreateDashboardWidget(dashboardId: number) {
   return useMutation({
     mutationFn: (data: InsertDashboardWidget) => 
-      apiRequest(`/api/dashboards/${dashboardId}/widgets`, { method: 'POST', data }),
+      apiRequest(`/api/dashboards/${dashboardId}/widgets`, { method: 'POST', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards', dashboardId, 'widgets'] });
       toast({
@@ -139,7 +139,7 @@ export function useCreateDashboardWidget(dashboardId: number) {
 export function useUpdateDashboardWidget(id: number, dashboardId: number) {
   return useMutation({
     mutationFn: (data: UpdateDashboardWidget) => 
-      apiRequest(`/api/widgets/${id}`, { method: 'PUT', data }),
+      apiRequest(`/api/widgets/${id}`, { method: 'PUT', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards', dashboardId, 'widgets'] });
       queryClient.invalidateQueries({ queryKey: ['/api/widgets', id] });
@@ -162,7 +162,7 @@ export function useUpdateDashboardWidget(id: number, dashboardId: number) {
 export function useDeleteDashboardWidget(id: number, dashboardId: number) {
   return useMutation({
     mutationFn: () => 
-      apiRequest(`/api/widgets/${id}`, { method: 'DELETE' }),
+      apiRequest(`/api/widgets/${id}`, { method: 'DELETE' }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/dashboards', dashboardId, 'widgets'] });
       toast({

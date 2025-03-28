@@ -40,7 +40,7 @@ export function useCalculateMetric(id: number, startDate?: string, endDate?: str
 export function useCreateCustomMetric() {
   return useMutation({
     mutationFn: (data: InsertCustomMetric) => 
-      apiRequest('/api/metrics', { method: 'POST', data }),
+      apiRequest('/api/metrics', { method: 'POST', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       toast({
@@ -62,7 +62,7 @@ export function useCreateCustomMetric() {
 export function useUpdateCustomMetric(id: number) {
   return useMutation({
     mutationFn: (data: UpdateCustomMetric) => 
-      apiRequest(`/api/metrics/${id}`, { method: 'PUT', data }),
+      apiRequest(`/api/metrics/${id}`, { method: 'PUT', data }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       queryClient.invalidateQueries({ queryKey: ['/api/metrics', id] });
@@ -85,7 +85,7 @@ export function useUpdateCustomMetric(id: number) {
 export function useDeleteCustomMetric() {
   return useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/metrics/${id}`, { method: 'DELETE' }),
+      apiRequest(`/api/metrics/${id}`, { method: 'DELETE' }).then(res => res.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       toast({

@@ -29,7 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { CustomMetricFormSchema, CustomMetricFormData } from "@/lib/validations";
+import { customMetricFormSchema } from "@/lib/validations";
+import { z } from "zod";
 import { useCreateCustomMetric, useUpdateCustomMetric } from "@/hooks/use-custom-metrics";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -48,8 +49,11 @@ export default function CustomMetricsPage() {
   const updateMutation = useUpdateCustomMetric(selectedMetric?.id || 0);
   const deleteMutation = useDeleteCustomMetric();
   
+  // Definimos el tipo para el formulario basado en el esquema Zod
+  type CustomMetricFormData = z.infer<typeof customMetricFormSchema>;
+  
   const form = useForm<CustomMetricFormData>({
-    resolver: zodResolver(CustomMetricFormSchema),
+    resolver: zodResolver(customMetricFormSchema),
     defaultValues: {
       name: "",
       description: "",
@@ -113,14 +117,17 @@ export default function CustomMetricsPage() {
   };
 
   // Componente para renderizar variables en la fórmula
-  const renderVariables = (variables: Record<string, string> = {}) => {
-    if (!variables || Object.keys(variables).length === 0) {
+  const renderVariables = (variables?: Record<string, string> | null) => {
+    // Convertir null a undefined y proporcionar un objeto vacío como valor predeterminado
+    const safeVariables = variables || {};
+    
+    if (Object.keys(safeVariables).length === 0) {
       return <span className="text-gray-400">No hay variables definidas</span>;
     }
 
     return (
       <div className="grid grid-cols-2 gap-2 text-sm">
-        {Object.entries(variables).map(([key, value]) => (
+        {Object.entries(safeVariables).map(([key, value]) => (
           <div key={key} className="flex gap-2">
             <span className="font-medium">{key}:</span>
             <span>{value}</span>
