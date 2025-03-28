@@ -1,7 +1,8 @@
 import { BrokerIntegration } from '../../shared/schema';
 import { IStorage } from '../storage';
-// Usar la versión de demostración en lugar de la versión normal
+// Importar tanto la versión real como la de demostración
 import { InteractiveBrokersDemoService } from './interactive-brokers-demo';
+import { InteractiveBrokersService } from './interactive-brokers';
 
 // Interfaz común para todos los servicios de broker
 export interface IBrokerService {
@@ -27,8 +28,16 @@ export class BrokerServiceFactory {
         brokerName === 'ibkr' || 
         brokerName === 'ib' ||
         brokerName === 'interactive_brokers') {
-      // Usar la versión de demostración simplificada para evitar problemas
-      return new InteractiveBrokersDemoService(this.storage);
+      
+      // Si tiene apiKey y apiSecret válidos, usar la versión real
+      if (integration.apiKey && integration.apiSecret) {
+        console.log('Usando la integración REAL con Interactive Brokers');
+        return new InteractiveBrokersService(this.storage);
+      } else {
+        // De lo contrario, usar la versión de demostración
+        console.log('Usando la integración de DEMOSTRACIÓN con Interactive Brokers');
+        return new InteractiveBrokersDemoService(this.storage);
+      }
     }
     
     // Aquí se pueden agregar más casos para otros brokers

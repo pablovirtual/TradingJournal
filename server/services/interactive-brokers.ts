@@ -1,167 +1,143 @@
 import axios from 'axios';
 import { BrokerIntegration, ImportedTrade, InsertImportedTrade } from '../../shared/schema';
 import { IStorage } from '../storage';
+import { IBrokerService } from './broker-service-factory';
 
-// Estructura para los trades importados de Interactive Brokers
-interface IBKRTrade {
-  symbol: string;
-  dateTime: string;
-  quantity: number;
-  price: number;
-  side: 'BUY' | 'SELL';
-  commission: number;
-  ibOrderId: string;
-  execId: string;
-  account: string;
-  description?: string;
-  [key: string]: any; // Permite propiedades adicionales para satisfacer Record<string, any>
-}
-
-export class InteractiveBrokersService {
+// Servicio para conectar con Interactive Brokers a través de su API
+export class InteractiveBrokersService implements IBrokerService {
   private storage: IStorage;
+  private baseUrl: string = 'https://api.interactivebrokers.com/v1/api';
   
   constructor(storage: IStorage) {
     this.storage = storage;
   }
   
-  /**
-   * Conecta con la API de IBKR usando las credenciales almacenadas
-   */
-  async connect(integration: BrokerIntegration) {
+  // Conectar con la API de Interactive Brokers
+  async connect(integration: BrokerIntegration): Promise<boolean> {
     try {
-      // En un entorno de producción, verificaríamos las credenciales
-      // Pero en modo demostración/desarrollo, permitimos conexiones sin credenciales
+      console.log('Conectando con Interactive Brokers');
       
-      // Para evitar problemas con fechas, no actualizamos el token en modo de demostración
-      
-      // Mensaje de aviso para modo demo
-      console.log('Conexión en modo DEMO con Interactive Brokers');
-      
-      return true;
-    } catch (error) {
-      console.error('Error connecting to IBKR:', error);
-      throw new Error(`Error al conectar con Interactive Brokers: ${error instanceof Error ? error.message : 'Error desconocido'}`);
-    }
-  }
-  
-  /**
-   * Valida las credenciales con IBKR
-   */
-  private async validateCredentials(apiKey: string, apiSecret: string) {
-    // En una implementación real, esta función haría una solicitud a la API de autenticación de IBKR
-    // Por ahora, simulamos una respuesta exitosa
-    return {
-      success: true,
-      accessToken: 'simulated_access_token_' + Date.now()
-    };
-  }
-  
-  /**
-   * Sincroniza operaciones recientes desde IBKR
-   */
-  async syncTrades(integration: BrokerIntegration) {
-    try {
-      // Verificar credenciales
-      if (!integration.accessToken) {
-        await this.connect(integration);
+      // Validar que tengamos las credenciales necesarias
+      if (!integration.apiKey || !integration.apiSecret) {
+        throw new Error('Se requieren credenciales (API Key y Secret) para conectar con Interactive Brokers');
       }
       
-      // Fecha desde la que importar operaciones (última sincronización o 30 días atrás)
-      const fromDate = integration.lastSyncDate 
-        ? new Date(integration.lastSyncDate)
-        : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      // Intentar autenticación básica para verificar las credenciales
+      const response = await axios.get(`${this.baseUrl}/portfolio/accounts`, {
+        headers: {
+          'Authorization': `Bearer ${integration.apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
       
-      // Obtener operaciones de IBKR
-      const trades = await this.fetchTrades(integration, fromDate);
+      // Si llegamos aquí, la conexión fue exitosa
+      return response.status === 200;
+    } catch (error) {
+      console.error('Error al conectar con Interactive Brokers:', error);
       
-      // Procesar y guardar cada operación
-      const results = [];
-      for (const trade of trades) {
-        // Verificar si ya existe esta operación
-        const existingTrade = await this.storage.getImportedTradeByExternalId(
-          integration.id, 
-          trade.execId
-        );
-        
-        if (!existingTrade) {
-          // Asegurarse de que es un objeto Date válido
-          let executionDate;
-          try {
-            executionDate = new Date(trade.dateTime);
-            // Verificar que es una fecha válida
-            if (isNaN(executionDate.getTime())) {
-              executionDate = new Date(); // Usar fecha actual como respaldo
-            }
-          } catch (e) {
-            executionDate = new Date(); // Usar fecha actual como respaldo
-          }
-          
-          const importedTrade: InsertImportedTrade = {
-            userId: integration.userId,
-            brokerIntegrationId: integration.id,
-            externalId: trade.execId,
-            rawData: trade as Record<string, any>,
-            symbol: trade.symbol,
-            quantity: String(trade.quantity),
-            entryPrice: String(trade.price),
-            direction: trade.side === 'BUY' ? 'long' : 'short',
-            executionDate: executionDate,
-            commissions: String(trade.commission),
-            fees: "0" // IBKR no proporciona fees separados en este ejemplo
-          };
-          
-          // Guardar en la base de datos
-          const savedTrade = await this.storage.createImportedTrade(importedTrade);
-          results.push(savedTrade);
+      if (axios.isAxiosError(error) && error.response) {
+        if (error.response.status === 401) {
+          throw new Error('Credenciales inválidas para Interactive Brokers');
+        } else {
+          throw new Error(`Error en la API de Interactive Brokers: ${error.response.data?.message || error.message}`);
         }
       }
       
-      // En modo de demostración, no actualizamos la fecha de sincronización
-      // para evitar problemas con formatos de fecha
+      throw new Error('No se pudo conectar con Interactive Brokers');
+    }
+  }
+  
+  // Sincronizar operaciones desde Interactive Brokers
+  async syncTrades(integration: BrokerIntegration): Promise<any[]> {
+    try {
+      console.log('Sincronizando operaciones desde Interactive Brokers');
       
+      // Validar que tengamos las credenciales necesarias
+      if (!integration.apiKey || !integration.apiSecret) {
+        throw new Error('Se requieren credenciales (API Key y Secret) para sincronizar con Interactive Brokers');
+      }
+      
+      // Obtener historial de operaciones desde la API
+      const response = await axios.get(`${this.baseUrl}/portfolio/trades`, {
+        headers: {
+          'Authorization': `Bearer ${integration.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        params: {
+          // Últimos 30 días por defecto o usar dateRange de la integración
+          days: integration.settings?.dateRange || 30
+        }
+      });
+      
+      if (!response.data || !Array.isArray(response.data)) {
+        throw new Error('Formato de respuesta inesperado de Interactive Brokers');
+      }
+      
+      // Importar operaciones una por una
+      const results: ImportedTrade[] = [];
+      
+      for (const trade of response.data) {
+        try {
+          // Verificar si ya existe esta operación
+          const existingTrade = await this.storage.getImportedTradeByExternalId(
+            integration.id, 
+            trade.execution_id || trade.id
+          );
+          
+          if (!existingTrade) {
+            // Mapear datos al formato de nuestra aplicación
+            const importedTrade: InsertImportedTrade = {
+              userId: integration.userId,
+              brokerIntegrationId: integration.id,
+              externalId: trade.execution_id || trade.id,
+              symbol: trade.symbol,
+              direction: trade.side?.toLowerCase() === 'buy' ? 'long' : 'short',
+              entryPrice: String(trade.price),
+              quantity: String(trade.quantity),
+              executionDate: new Date(trade.date || trade.execution_time),
+              commissions: String(trade.commission || 0),
+              fees: String(trade.fees || 0),
+              rawData: trade
+            };
+            
+            // Si hay precio de salida y fecha de cierre
+            if (trade.exit_price) {
+              importedTrade.exitPrice = String(trade.exit_price);
+            }
+            
+            if (trade.close_date) {
+              importedTrade.closedDate = new Date(trade.close_date);
+            }
+            
+            // Calcular P&L si está disponible
+            if (trade.profit_loss) {
+              importedTrade.profitLoss = String(trade.profit_loss);
+            }
+            
+            // Guardar en la base de datos
+            const savedTrade = await this.storage.createImportedTrade(importedTrade);
+            console.log('Operación importada correctamente:', savedTrade.symbol);
+            results.push(savedTrade);
+          }
+        } catch (err) {
+          console.error('Error al importar operación:', err);
+        }
+      }
+      
+      console.log(`Se importaron ${results.length} operaciones con éxito`);
       return results;
     } catch (error) {
-      console.error('Error syncing trades from IBKR:', error);
-      throw new Error(`Error al sincronizar operaciones de Interactive Brokers: ${error instanceof Error ? error.message : 'Error desconocido'}`);
-    }
-  }
-  
-  /**
-   * Obtiene operaciones desde la API de IBKR
-   */
-  private async fetchTrades(integration: BrokerIntegration, fromDate: Date): Promise<IBKRTrade[]> {
-    try {
-      // En una implementación real, esta función haría una solicitud a la API de IBKR
-      // Aquí devolvemos datos simulados para propósitos de ejemplo
-      return [
-        {
-          symbol: 'AAPL',
-          dateTime: new Date().toISOString(),
-          quantity: 10,
-          price: 188.47,
-          side: 'BUY',
-          commission: 1.0,
-          ibOrderId: 'order_' + Date.now(),
-          execId: 'exec_' + Date.now(),
-          account: integration.accountId || 'default',
-          description: 'Apple Inc.',
-        },
-        {
-          symbol: 'MSFT',
-          dateTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-          quantity: 5,
-          price: 415.32,
-          side: 'SELL',
-          commission: 1.0,
-          ibOrderId: 'order_' + (Date.now() - 1000),
-          execId: 'exec_' + (Date.now() - 1000),
-          account: integration.accountId || 'default',
-          description: 'Microsoft Corp.',
+      console.error('Error en la sincronización con Interactive Brokers:', error);
+      
+      if (axios.isAxiosError(error) && error.response) {
+        if (error.response.status === 401) {
+          throw new Error('Credenciales inválidas para Interactive Brokers');
+        } else {
+          throw new Error(`Error en la API de Interactive Brokers: ${error.response.data?.message || error.message}`);
         }
-      ];
-    } catch (error) {
-      console.error('Error fetching trades from IBKR:', error);
-      throw new Error(`Error al obtener operaciones de Interactive Brokers: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+      }
+      
+      throw new Error('Error al sincronizar operaciones de Interactive Brokers');
     }
   }
 }
