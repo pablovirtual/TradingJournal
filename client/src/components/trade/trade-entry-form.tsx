@@ -928,12 +928,12 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   name="duration"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Duración (minutos)</FormLabel>
+                      <FormLabel>Duración (días)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="Duración en minutos" {...field} />
+                        <Input type="number" placeholder="Duración en días" {...field} />
                       </FormControl>
                       <FormDescription className="text-xs">
-                        Duración aproximada de la operación en minutos
+                        Duración aproximada de la operación en días
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
