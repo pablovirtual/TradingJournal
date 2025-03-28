@@ -26,8 +26,9 @@ export function useQuickNotes(includeArchived: boolean = false) {
     queryKey: ['/api/quick-notes', includeArchived],
     queryFn: async () => {
       const url = `/api/quick-notes${includeArchived ? '?includeArchived=true' : ''}`;
-      const response = await apiRequest.get(url);
-      return response.data as QuickNote[];
+      const response = await apiRequest("GET", url);
+      const data = await response.json();
+      return data as QuickNote[];
     }
   });
 }
@@ -36,8 +37,9 @@ export function useQuickNote(id: number) {
   return useQuery({
     queryKey: ['/api/quick-notes', id],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/quick-notes/${id}`);
-      return response.data as QuickNote;
+      const response = await apiRequest("GET", `/api/quick-notes/${id}`);
+      const data = await response.json();
+      return data as QuickNote;
     },
     enabled: !!id
   });
@@ -47,8 +49,9 @@ export function useTradeQuickNotes(tradeId: number) {
   return useQuery({
     queryKey: ['/api/trades', tradeId, 'quick-notes'],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/trades/${tradeId}/quick-notes`);
-      return response.data as QuickNote[];
+      const response = await apiRequest("GET", `/api/trades/${tradeId}/quick-notes`);
+      const data = await response.json();
+      return data as QuickNote[];
     },
     enabled: !!tradeId
   });
@@ -59,11 +62,30 @@ export function useCreateQuickNote() {
   
   return useMutation({
     mutationFn: async (data: QuickNoteFormData) => {
-      const response = await apiRequest.post('/api/quick-notes', data);
-      return response.data;
+      const response = await apiRequest("POST", '/api/quick-notes', data);
+      const result = await response.json();
+      return result as QuickNote;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (newNote, variables) => {
+      // Actualizar directamente la caché para todas las consultas de notas
+      const includeArchivedValues = [true, false]; // Cubrir ambos casos
+      
+      includeArchivedValues.forEach(includeArchived => {
+        queryClient.setQueryData<QuickNote[] | undefined>(
+          ['/api/quick-notes', includeArchived],
+          (oldNotes) => {
+            // Si no hay notas previas, crear un nuevo array con la nueva nota
+            if (!oldNotes) return [newNote];
+            // Añadir la nueva nota al inicio del array para que aparezca primero
+            return [newNote, ...oldNotes];
+          }
+        );
+      });
+      
+      // También invalidar la caché para asegurar que todo esté sincronizado
       queryClient.invalidateQueries({ queryKey: ['/api/quick-notes'] });
+      
+      // Manejar notas relacionadas con operaciones
       if (variables.tradeId) {
         queryClient.invalidateQueries({ 
           queryKey: ['/api/trades', variables.tradeId, 'quick-notes'] 
@@ -84,12 +106,42 @@ export function useUpdateQuickNote() {
       id: number, 
       data: Partial<QuickNoteFormData> & { isArchived?: boolean } 
     }) => {
-      const response = await apiRequest.put(`/api/quick-notes/${id}`, data);
-      return response.data;
+      const response = await apiRequest("PUT", `/api/quick-notes/${id}`, data);
+      const result = await response.json();
+      return result as QuickNote;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (updatedNote, variables) => {
+      // Actualizar directamente la caché para la nota específica
+      queryClient.setQueryData<QuickNote>(
+        ['/api/quick-notes', variables.id],
+        updatedNote
+      );
+      
+      // Actualizar la nota en las listas de notas
+      const includeArchivedValues = [true, false]; // Cubrir ambos casos
+      
+      includeArchivedValues.forEach(includeArchived => {
+        queryClient.setQueryData<QuickNote[] | undefined>(
+          ['/api/quick-notes', includeArchived],
+          (oldNotes) => {
+            if (!oldNotes) return oldNotes;
+            return oldNotes.map(note => 
+              note.id === variables.id ? updatedNote : note
+            );
+          }
+        );
+      });
+      
+      // También invalidar la caché para asegurar que todo esté sincronizado
       queryClient.invalidateQueries({ queryKey: ['/api/quick-notes'] });
       queryClient.invalidateQueries({ queryKey: ['/api/quick-notes', variables.id] });
+      
+      // Si la nota está asociada a una operación, actualizar también esa caché
+      if (updatedNote.tradeId) {
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/trades', updatedNote.tradeId, 'quick-notes'] 
+        });
+      }
     }
   });
 }
@@ -99,11 +151,24 @@ export function useDeleteQuickNote() {
   
   return useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest.delete(`/api/quick-notes/${id}`);
-      return response.data;
+      await apiRequest("DELETE", `/api/quick-notes/${id}`);
+      return id; // Solo devolvemos el ID pues la respuesta puede ser vacía
     },
-    onSuccess: () => {
+    onSuccess: (id) => {
       queryClient.invalidateQueries({ queryKey: ['/api/quick-notes'] });
+      
+      // También eliminar la nota específica de la caché
+      const includeArchivedValues = [true, false];
+      
+      includeArchivedValues.forEach(includeArchived => {
+        queryClient.setQueryData<QuickNote[] | undefined>(
+          ['/api/quick-notes', includeArchived],
+          (oldNotes) => {
+            if (!oldNotes) return oldNotes;
+            return oldNotes.filter(note => note.id !== id);
+          }
+        );
+      });
     }
   });
 }
