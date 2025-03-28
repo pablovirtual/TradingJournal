@@ -805,20 +805,20 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center">
-                          <FormLabel className="w-36 text-muted-foreground">EMA Inclination:</FormLabel>
+                          <FormLabel className="w-36 text-muted-foreground">Inclinación EMA:</FormLabel>
                           <Select 
                             defaultValue={field.value}
                             onValueChange={field.onChange}
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select" />
+                                <SelectValue placeholder="Seleccionar" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="up">Upward</SelectItem>
-                              <SelectItem value="down">Downward</SelectItem>
-                              <SelectItem value="sideways">Sideways</SelectItem>
+                              <SelectItem value="up">Ascendente</SelectItem>
+                              <SelectItem value="down">Descendente</SelectItem>
+                              <SelectItem value="sideways">Lateral</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -845,19 +845,19 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Type of setup" />
+                            <SelectValue placeholder="Tipo de setup" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="breakout">Breakout</SelectItem>
-                          <SelectItem value="pullback">Pullback</SelectItem>
-                          <SelectItem value="reversal">Reversal</SelectItem>
-                          <SelectItem value="trend-following">Trend-Following</SelectItem>
-                          <SelectItem value="support-resistance">Support/Resistance</SelectItem>
-                          <SelectItem value="gap-fill">Gap Fill</SelectItem>
+                          <SelectItem value="breakout">Ruptura</SelectItem>
+                          <SelectItem value="pullback">Retroceso</SelectItem>
+                          <SelectItem value="reversal">Reversión</SelectItem>
+                          <SelectItem value="trend-following">Seguimiento de Tendencia</SelectItem>
+                          <SelectItem value="support-resistance">Soporte/Resistencia</SelectItem>
+                          <SelectItem value="gap-fill">Relleno de Hueco</SelectItem>
                           <SelectItem value="swing">Swing</SelectItem>
-                          <SelectItem value="scalp">Scalp</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="scalp">Scalping</SelectItem>
+                          <SelectItem value="other">Otro</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -877,14 +877,14 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Market condition" />
+                            <SelectValue placeholder="Condición del mercado" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="trending">Trending</SelectItem>
-                          <SelectItem value="ranging">Ranging</SelectItem>
-                          <SelectItem value="volatile">Volatile</SelectItem>
-                          <SelectItem value="calm">Calm</SelectItem>
+                          <SelectItem value="trending">Tendencia</SelectItem>
+                          <SelectItem value="ranging">Rango</SelectItem>
+                          <SelectItem value="volatile">Volátil</SelectItem>
+                          <SelectItem value="calm">Calmado</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -908,14 +908,14 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="1m">1 minute</SelectItem>
-                          <SelectItem value="5m">5 minutes</SelectItem>
-                          <SelectItem value="15m">15 minutes</SelectItem>
-                          <SelectItem value="30m">30 minutes</SelectItem>
-                          <SelectItem value="1h">1 hour</SelectItem>
-                          <SelectItem value="4h">4 hours</SelectItem>
-                          <SelectItem value="1d">Daily</SelectItem>
-                          <SelectItem value="1w">Weekly</SelectItem>
+                          <SelectItem value="1m">1 minuto</SelectItem>
+                          <SelectItem value="5m">5 minutos</SelectItem>
+                          <SelectItem value="15m">15 minutos</SelectItem>
+                          <SelectItem value="30m">30 minutos</SelectItem>
+                          <SelectItem value="1h">1 hora</SelectItem>
+                          <SelectItem value="4h">4 horas</SelectItem>
+                          <SelectItem value="1d">Diario</SelectItem>
+                          <SelectItem value="1w">Semanal</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -930,10 +930,10 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                     <FormItem>
                       <FormLabel>Duración (minutos)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="Trade duration" {...field} />
+                        <Input type="number" placeholder="Duración en minutos" {...field} />
                       </FormControl>
                       <FormDescription className="text-xs">
-                        Approximate duration of the trade in minutes
+                        Duración aproximada de la operación en minutos
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
