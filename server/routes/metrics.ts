@@ -29,8 +29,12 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(401).json({ message: "Unauthorized access" });
       }
       
+      console.log(`Fetching metrics for user ID: ${userId}`);
       const metrics = await storage.getCustomMetrics(userId);
-      res.json(metrics);
+      console.log(`Found ${metrics.length} metrics for user ${userId}:`, metrics.map(m => `${m.id}: ${m.name}`));
+      
+      // Enviamos las métricas dentro de un objeto con propiedad 'data' para mantener consistencia
+      res.json({ data: metrics });
     } catch (error) {
       console.error("Error fetching custom metrics:", error);
       res.status(500).json({ message: "Error al obtener métricas personalizadas" });
@@ -73,6 +77,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
         return res.status(401).json({ message: "Unauthorized access" });
       }
       
+      console.log(`Creating metric for user ID: ${userId}`, req.body);
+      
       // Validar los datos con el esquema Zod
       const validatedData = customMetricSchema.parse({
         ...req.body,
@@ -80,6 +86,8 @@ export function registerMetricsRoutes(router: Router, storage: IStorage): void {
       });
       
       const metric = await storage.createCustomMetric(validatedData);
+      console.log("Metric created successfully:", metric);
+      
       res.status(201).json(metric);
     } catch (error) {
       if (error instanceof z.ZodError) {

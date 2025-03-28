@@ -8,6 +8,15 @@ export function useCustomMetrics() {
   return useQuery({
     queryKey: ['/api/metrics'],
     retry: false,
+    select: (data) => {
+      // Aseguramos que la respuesta tenga la estructura esperada
+      // Si la respuesta es un array, la envolvemos en un objeto con propiedad 'data'
+      if (Array.isArray(data)) {
+        return { data };
+      }
+      // Si ya tiene la estructura esperada o es otra cosa, la devolvemos tal cual
+      return data;
+    }
   });
 }
 
