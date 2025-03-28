@@ -134,16 +134,30 @@ export default function RemindersPage() {
 
   // Marcar como completado
   const handleComplete = (id: number) => {
+    const now = new Date().toISOString(); // Usamos ISO string para la fecha
+    console.log('Completando recordatorio:', id, now);
+    
     updateReminderMutation.mutate(
       {
         id,
-        data: { status: 'completed', completedDate: new Date().toISOString() }
+        data: { 
+          status: 'completed', 
+          completedDate: now 
+        }
       },
       {
         onSuccess: () => {
           toast({
             title: "Recordatorio completado",
             description: "El recordatorio se marcó como completado"
+          });
+        },
+        onError: (error) => {
+          console.error('Error al completar recordatorio:', error);
+          toast({
+            title: "Error",
+            description: "No se pudo completar el recordatorio",
+            variant: "destructive",
           });
         }
       }

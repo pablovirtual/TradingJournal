@@ -507,7 +507,7 @@ export const reminderSchema = createInsertSchema(reminders).omit({
 });
 
 export const reminderFormSchema = reminderSchema.extend({
-  scheduledDate: z.coerce.date(),
+  scheduledDate: z.coerce.date().or(z.string().datetime()),
   recurringType: z.enum(["none", "daily", "weekly", "monthly", "custom"]).default("none"),
   priority: z.enum(["low", "medium", "high"]).default("medium"),
 });
@@ -519,7 +519,8 @@ export type ReminderFormData = z.infer<typeof reminderFormSchema>;
 export const reminderUpdateSchema = reminderSchema.partial().extend({
   status: z.enum(["pending", "completed", "dismissed"]).optional(),
   notificationSent: z.boolean().optional(),
-  completedDate: z.coerce.date().optional(),
+  scheduledDate: z.coerce.date().or(z.string().datetime()).optional(),
+  completedDate: z.coerce.date().or(z.string().datetime()).optional(),
 });
 
 export type UpdateReminder = z.infer<typeof reminderUpdateSchema>;

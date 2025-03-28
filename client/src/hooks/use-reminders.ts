@@ -82,9 +82,17 @@ export function useCreateReminder() {
   
   return useMutation({
     mutationFn: async (data: ReminderFormData) => {
+      // Asegurar que scheduledDate es una cadena ISO, no un objeto Date
+      const formattedData = {
+        ...data,
+        scheduledDate: data.scheduledDate ? new Date(data.scheduledDate).toISOString() : undefined
+      };
+      
+      console.log('Enviando datos de recordatorio:', formattedData);
+      
       const response = await apiRequest('/api/reminders', { 
         method: 'POST', 
-        data 
+        data: formattedData 
       });
       const responseData = await response.json();
       return responseData;
@@ -103,9 +111,18 @@ export function useUpdateReminder() {
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<ReminderFormData> }) => {
+      // Asegurar que scheduledDate es una cadena ISO, no un objeto Date
+      const formattedData = {
+        ...data,
+        scheduledDate: data.scheduledDate ? new Date(data.scheduledDate).toISOString() : undefined,
+        completedDate: data.completedDate ? new Date(data.completedDate).toISOString() : undefined
+      };
+      
+      console.log('Actualizando recordatorio:', id, formattedData);
+      
       const response = await apiRequest(`/api/reminders/${id}`, { 
         method: 'PUT', 
-        data 
+        data: formattedData 
       });
       const responseData = await response.json();
       return responseData;
