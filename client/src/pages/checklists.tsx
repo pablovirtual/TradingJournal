@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Separator } from '@/components/ui/separator';
@@ -309,8 +309,9 @@ export default function ChecklistsPage() {
                         </Badge>
                       )}
                     </div>
-                    <CardDescription>
-                      <div className="flex items-center mt-1">
+                    <CardDescription className="flex flex-col">
+                      Tipo:&nbsp;
+                      <span className="flex items-center mt-1">
                         <Badge variant="secondary">
                           {checklist.type === 'pre-trade' ? 'Pre-operación' :
                            checklist.type === 'during-trade' ? 'Durante operación' :
@@ -319,7 +320,7 @@ export default function ChecklistsPage() {
                         <span className="text-xs ml-2">
                           {checklist.items?.length || 0} ítems
                         </span>
-                      </div>
+                      </span>
                     </CardDescription>
                   </div>
                   
@@ -454,6 +455,11 @@ export default function ChecklistsPage() {
             <DialogTitle>
               {selectedChecklist ? "Editar Lista de Verificación" : "Nueva Lista de Verificación"}
             </DialogTitle>
+            <DialogDescription>
+              {selectedChecklist 
+                ? "Modifica los detalles de tu lista de verificación existente" 
+                : "Crea una nueva lista de verificación para tu flujo de trabajo"}
+            </DialogDescription>
           </DialogHeader>
           
           <Form {...checklistForm}>
@@ -566,6 +572,11 @@ export default function ChecklistsPage() {
             <DialogTitle>
               {editingItem ? "Editar Ítem" : "Nuevo Ítem"}
             </DialogTitle>
+            <DialogDescription>
+              {editingItem 
+                ? "Modifica los detalles de este ítem" 
+                : "Añade un nuevo ítem a tu lista de verificación"}
+            </DialogDescription>
           </DialogHeader>
           
           <Form {...itemForm}>

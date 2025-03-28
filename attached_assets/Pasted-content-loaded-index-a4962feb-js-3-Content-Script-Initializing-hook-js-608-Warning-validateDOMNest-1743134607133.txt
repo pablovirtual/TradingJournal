@@ -1,0 +1,121 @@
+content loaded
+index.a4962feb.js:3 Content Script: Initializing
+hook.js:608 Warning: validateDOMNesting(...): <div> cannot appear as a descendant of <p>. Error Component Stack
+    at div (<anonymous>)
+    at Badge (badge.tsx:30:18)
+    at div (<anonymous>)
+    at p (<anonymous>)
+    at _c7 (card.tsx:50:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at _c3 (card.tsx:23:6)
+    at div (<anonymous>)
+    at _c (card.tsx:8:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at ChecklistsPage (checklists.tsx:45:21)
+    at Suspense (<anonymous>)
+    at main (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at MainLayout (main-layout.tsx:11:38)
+    at component (<anonymous>)
+    at Route (wouter.js?v=ffc5d18b:323:16)
+    at ProtectedRoute (protected-route.tsx:6:3)
+    at Switch (wouter.js?v=ffc5d18b:379:17)
+    at Router (<anonymous>)
+    at AuthProvider (use-auth.tsx:27:32)
+    at QueryClientProvider (@tanstack_react-query.js?v=ffc5d18b:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+printWarning @ chunk-XQLYTHWV.js?v=ffc5d18b:521
+error @ chunk-XQLYTHWV.js?v=ffc5d18b:505
+validateDOMNesting @ chunk-XQLYTHWV.js?v=ffc5d18b:8256
+createInstance @ chunk-XQLYTHWV.js?v=ffc5d18b:8328
+completeWork @ chunk-XQLYTHWV.js?v=ffc5d18b:16290
+completeUnitOfWork @ chunk-XQLYTHWV.js?v=ffc5d18b:19224
+performUnitOfWork @ chunk-XQLYTHWV.js?v=ffc5d18b:19206
+workLoopSync @ chunk-XQLYTHWV.js?v=ffc5d18b:19137
+renderRootSync @ chunk-XQLYTHWV.js?v=ffc5d18b:19116
+performSyncWorkOnRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:18874
+flushSyncCallbacks @ chunk-XQLYTHWV.js?v=ffc5d18b:9119
+(anonymous) @ chunk-XQLYTHWV.js?v=ffc5d18b:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=ffc5d18b:555
+flush @ @tanstack_react-query.js?v=ffc5d18b:569
+batch @ @tanstack_react-query.js?v=ffc5d18b:587
+dispatch_fn @ @tanstack_react-query.js?v=ffc5d18b:996
+setData @ @tanstack_react-query.js?v=ffc5d18b:696
+onSuccess @ @tanstack_react-query.js?v=ffc5d18b:897
+resolve @ @tanstack_react-query.js?v=ffc5d18b:456
+Promise.then
+run @ @tanstack_react-query.js?v=ffc5d18b:498
+start @ @tanstack_react-query.js?v=ffc5d18b:536
+fetch @ @tanstack_react-query.js?v=ffc5d18b:926
+executeFetch_fn @ @tanstack_react-query.js?v=ffc5d18b:2211
+onSubscribe @ @tanstack_react-query.js?v=ffc5d18b:1898
+subscribe @ @tanstack_react-query.js?v=ffc5d18b:24
+(anonymous) @ @tanstack_react-query.js?v=ffc5d18b:3022
+subscribeToStore @ chunk-XQLYTHWV.js?v=ffc5d18b:11984
+commitHookEffectListMount @ chunk-XQLYTHWV.js?v=ffc5d18b:16915
+commitPassiveMountOnFiber @ chunk-XQLYTHWV.js?v=ffc5d18b:18156
+commitPassiveMountEffects_complete @ chunk-XQLYTHWV.js?v=ffc5d18b:18129
+commitPassiveMountEffects_begin @ chunk-XQLYTHWV.js?v=ffc5d18b:18119
+commitPassiveMountEffects @ chunk-XQLYTHWV.js?v=ffc5d18b:18109
+flushPassiveEffectsImpl @ chunk-XQLYTHWV.js?v=ffc5d18b:19490
+flushPassiveEffects @ chunk-XQLYTHWV.js?v=ffc5d18b:19447
+performSyncWorkOnRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:18868
+flushSyncCallbacks @ chunk-XQLYTHWV.js?v=ffc5d18b:9119
+commitRootImpl @ chunk-XQLYTHWV.js?v=ffc5d18b:19432
+commitRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:19277
+finishConcurrentRender @ chunk-XQLYTHWV.js?v=ffc5d18b:18805
+performConcurrentWorkOnRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:18718
+workLoop @ chunk-XQLYTHWV.js?v=ffc5d18b:197
+flushWork @ chunk-XQLYTHWV.js?v=ffc5d18b:176
+performWorkUntilDeadline @ chunk-XQLYTHWV.js?v=ffc5d18b:384Understand this errorAI
+hook.js:608 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}. Error Component Stack
+    at DescriptionWarning (chunk-ZBFA4N4L.js?v=ffc5d18b:328:29)
+    at chunk-ZBFA4N4L.js?v=ffc5d18b:232:13
+    at chunk-ZBFA4N4L.js?v=ffc5d18b:155:58
+    at Presence (chunk-WXVMPB6E.js?v=ffc5d18b:24:11)
+    at chunk-ZBFA4N4L.js?v=ffc5d18b:146:64
+    at chunk-GWNN5Q73.js?v=ffc5d18b:52:11
+    at chunk-GWNN5Q73.js?v=ffc5d18b:33:11
+    at chunk-JVRV33CZ.js?v=ffc5d18b:41:13
+    at chunk-PNGKERNM.js?v=ffc5d18b:258:22
+    at Presence (chunk-WXVMPB6E.js?v=ffc5d18b:24:11)
+    at Provider (chunk-OGFWO757.js?v=ffc5d18b:38:15)
+    at DialogPortal (chunk-ZBFA4N4L.js?v=ffc5d18b:109:11)
+    at _c3 (dialog.tsx:33:6)
+    at Provider (chunk-OGFWO757.js?v=ffc5d18b:38:15)
+    at Dialog (chunk-ZBFA4N4L.js?v=ffc5d18b:50:5)
+    at div (<anonymous>)
+    at ChecklistsPage (checklists.tsx:45:21)
+    at Suspense (<anonymous>)
+    at main (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at MainLayout (main-layout.tsx:11:38)
+    at component (<anonymous>)
+    at Route (wouter.js?v=ffc5d18b:323:16)
+    at ProtectedRoute (protected-route.tsx:6:3)
+    at Switch (wouter.js?v=ffc5d18b:379:17)
+    at Router (<anonymous>)
+    at AuthProvider (use-auth.tsx:27:32)
+    at QueryClientProvider (@tanstack_react-query.js?v=ffc5d18b:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+(anonymous) @ chunk-ZBFA4N4L.js?v=ffc5d18b:336
+commitHookEffectListMount @ chunk-XQLYTHWV.js?v=ffc5d18b:16915
+commitPassiveMountOnFiber @ chunk-XQLYTHWV.js?v=ffc5d18b:18156
+commitPassiveMountEffects_complete @ chunk-XQLYTHWV.js?v=ffc5d18b:18129
+commitPassiveMountEffects_begin @ chunk-XQLYTHWV.js?v=ffc5d18b:18119
+commitPassiveMountEffects @ chunk-XQLYTHWV.js?v=ffc5d18b:18109
+flushPassiveEffectsImpl @ chunk-XQLYTHWV.js?v=ffc5d18b:19490
+flushPassiveEffects @ chunk-XQLYTHWV.js?v=ffc5d18b:19447
+commitRootImpl @ chunk-XQLYTHWV.js?v=ffc5d18b:19416
+commitRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:19277
+performSyncWorkOnRoot @ chunk-XQLYTHWV.js?v=ffc5d18b:18895
+flushSyncCallbacks @ chunk-XQLYTHWV.js?v=ffc5d18b:9119
+(anonymous) @ chunk-XQLYTHWV.js?v=ffc5d18b:18627Understand this warningAI
