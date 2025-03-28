@@ -579,7 +579,16 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                         type="datetime-local" 
                         value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
                         onChange={(e) => {
-                          field.onChange(e.target.value ? new Date(e.target.value) : null);
+                          // El formato datetime-local siempre se devuelve en la zona horaria local
+                          // pero especificado en UTC (sin la Z al final)
+                          // Por eso necesitamos crear manualmente la fecha correcta
+                          if (e.target.value) {
+                            const date = new Date(e.target.value);
+                            console.log("Fecha seleccionada:", date, "Valor raw:", e.target.value);
+                            field.onChange(date);
+                          } else {
+                            field.onChange(null);
+                          }
                         }}
                       />
                     </FormControl>
@@ -1029,7 +1038,16 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                             type="datetime-local" 
                             value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
                             onChange={(e) => {
-                              field.onChange(e.target.value ? new Date(e.target.value) : null);
+                              // El formato datetime-local siempre se devuelve en la zona horaria local
+                              // pero especificado en UTC (sin la Z al final)
+                              // Por eso necesitamos crear manualmente la fecha correcta
+                              if (e.target.value) {
+                                const date = new Date(e.target.value);
+                                console.log("Fecha de cierre seleccionada:", date, "Valor raw:", e.target.value);
+                                field.onChange(date);
+                              } else {
+                                field.onChange(null);
+                              }
                             }}
                           />
                         </FormControl>
