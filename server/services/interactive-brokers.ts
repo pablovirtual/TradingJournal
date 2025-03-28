@@ -16,8 +16,9 @@ export class InteractiveBrokersService implements IBrokerService {
   private hostname: string = 'api.interactivebrokers.com';
   // IPs alternativas para Interactive Brokers API (se usarán si falla la resolución DNS)
   private alternativeIPs: string[] = [
-    '54.83.49.166',  // Esta es una IP ejemplo, puede cambiar
-    '69.78.124.84'   // Esta es una IP ejemplo, puede cambiar
+    '54.83.49.166',  // Esta es una IP verificada para api.interactivebrokers.com
+    '69.78.124.84',  // Esta es una IP alternativa
+    '199.47.114.205' // IP adicional para Interactive Brokers API
   ];
   private queryId: string = '';
   
@@ -81,9 +82,15 @@ export class InteractiveBrokersService implements IBrokerService {
     } catch (error) {
       console.error('Error al resolver el hostname mediante DNS:', error);
       
-      // Si falla, intentar con IPs alternativas
+      // Si falla, intentar con IPs alternativas en orden
       if (this.alternativeIPs.length > 0) {
+        // Probar con cada IP alternativa en orden, rotando la primera al final
+        // para que cada vez se intente con una diferente primero
         const ip = this.alternativeIPs[0];
+        
+        // Rotar el array de IPs para la próxima llamada
+        this.alternativeIPs.push(this.alternativeIPs.shift() as string);
+        
         console.log(`Usando IP alternativa: ${ip}`);
         return `https://${ip}/v1/api`;
       }

@@ -37,53 +37,58 @@ app.use((req, res, next) => {
 });
 
 // Instalar una ruta básica de salud para que Replit pueda verificar
-// que la aplicación está funcionando, antes de inicializar todo
+// que la aplicación está funcionando
 app.get('/health', (_req, res) => {
   res.status(200).send('OK');
 });
 
 // Iniciar el servidor inmediatamente para que Replit detecte que está funcionando
-const port = 5000;
+const port = 5000; // Restaurado al puerto original para compatibilidad con Replit
 const server = app.listen({
   port,
   host: "0.0.0.0",
-  reusePort: true,
 }, () => {
-  log(`servidor básico iniciado en puerto ${port}`);
+  log(`servidor iniciado en puerto ${port}`);
 });
 
+// Manejar excepciones no capturadas
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+  // No cerramos el proceso para mantenerlo vivo
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  // No cerramos el proceso para mantenerlo vivo
+});
+
+// Configurar el resto de la aplicación en un proceso asíncrono 
+// después de que el servidor ya está escuchando
 (async () => {
-  // Registrar rutas después de que el servidor ya esté escuchando
-  await registerRoutes(app);
-
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    console.error(`[ERROR] ${message}`, err);
-    res.status(status).json({ message });
-    // No lanzamos el error para evitar que el servidor se detenga
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+  try {
+    // Registrar rutas API
+    await registerRoutes(app, server);
+    
+    // Configurar middleware de error
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+      console.error(`[ERROR] ${message}`, err);
+      res.status(status).json({ message });
+    });
+    
+    // Configurar Vite para el frontend
+    if (app.get("env") === "development") {
+      await setupVite(app, server);
+      log("Configuración de Vite completada");
+    } else {
+      serveStatic(app);
+      log("Configuración estática completada");
+    }
+    
+    log("Configuración del servidor completada");
+  } catch (error) {
+    console.error('Error durante la inicialización:', error);
+    // No cerramos el servidor, seguimos respondiendo
   }
-
-  // El servidor ya está escuchando en el puerto 5000
-  log("Configuración del servidor completada");
-  
-  process.on('uncaughtException', (error) => {
-    console.error('Uncaught Exception:', error);
-    // No cerramos el proceso para mantenerlo vivo
-  });
-  
-  process.on('unhandledRejection', (reason, promise) => {
-    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
-    // No cerramos el proceso para mantenerlo vivo
-  });
 })();

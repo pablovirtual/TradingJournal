@@ -53,9 +53,12 @@ const upload = multer({
   }
 });
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express, existingServer?: Server): Promise<Server> {
   // Set up authentication middleware and routes
   const { requireAuth } = setupAuth(app);
+  
+  // Use the existing server if provided, or create a new one
+  const server = existingServer || createServer(app);
   
   // Create API routes
   const apiRouter = express.Router();
@@ -689,9 +692,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const queryId = process.env.IBKR_QUERY_ID || integration.accountId;
       
       // Verificar si estamos en un entorno con restricciones de red (como Replit)
-      const entornoRestringido = true; // Por defecto asumimos que estamos en un entorno con restricciones
-      
-      // En entornos de producción, cambiaríamos esto a false
+      // Esta variable se puede modificar según el entorno de despliegue
+      // En Replit, sabemos que hay restricciones de red que impiden conectar con ciertos servicios
+      const entornoRestringido = process.env.DISABLE_NETWORK_RESTRICTIONS === 'true' ? false : true;
       
       // Si estamos en entorno normal y tenemos API Key, intentamos integración real
       if (!entornoRestringido && apiKey) {
@@ -1034,9 +1037,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register API routes
   app.use('/api', apiRouter);
-
-  // Crear y retornar el servidor HTTP
-  const httpServer = createServer(app);
-
-  return httpServer;
+  
+  // Devolver el servidor
+  return server;
 }
