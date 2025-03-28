@@ -646,13 +646,19 @@ export class PgStorage implements IStorage {
   }
 
   async createReminder(reminder: InsertReminder): Promise<Reminder> {
-    // Manejar fechas apropiadamente
+    // Asegurarse de que scheduledDate sea un objeto Date
     const reminderToInsert = {
       ...reminder,
-      scheduledDate: reminder.scheduledDate instanceof Date
-        ? reminder.scheduledDate.toISOString()
-        : reminder.scheduledDate
+      scheduledDate: reminder.scheduledDate instanceof Date 
+        ? reminder.scheduledDate 
+        : typeof reminder.scheduledDate === 'string'
+          ? new Date(reminder.scheduledDate)
+          : reminder.scheduledDate // Fallback, aunque no debería ocurrir
     };
+
+    console.log('Inserting reminder with date:', reminderToInsert.scheduledDate, 
+      'type:', typeof reminderToInsert.scheduledDate, 
+      'is Date:', reminderToInsert.scheduledDate instanceof Date);
 
     const [newReminder] = await db.insert(reminders).values(reminderToInsert).returning();
     return newReminder;
@@ -661,13 +667,28 @@ export class PgStorage implements IStorage {
   async updateReminder(id: number, reminder: UpdateReminder): Promise<Reminder | undefined> {
     const updateData: any = { ...reminder, updatedAt: new Date() };
 
-    // Manejar fechas apropiadamente
-    if (updateData.scheduledDate instanceof Date) {
-      updateData.scheduledDate = updateData.scheduledDate.toISOString();
+    // Asegurarse de que scheduledDate sea un objeto Date si está presente
+    if (updateData.scheduledDate) {
+      updateData.scheduledDate = updateData.scheduledDate instanceof Date 
+        ? updateData.scheduledDate 
+        : typeof updateData.scheduledDate === 'string'
+          ? new Date(updateData.scheduledDate)
+          : updateData.scheduledDate;
     }
-    if (updateData.completedDate instanceof Date) {
-      updateData.completedDate = updateData.completedDate.toISOString();
+    
+    // Asegurarse de que completedDate sea un objeto Date si está presente
+    if (updateData.completedDate) {
+      updateData.completedDate = updateData.completedDate instanceof Date 
+        ? updateData.completedDate 
+        : typeof updateData.completedDate === 'string'
+          ? new Date(updateData.completedDate)
+          : updateData.completedDate;
     }
+
+    console.log('Updating reminder with data:', 
+      'scheduledDate:', updateData.scheduledDate, 
+      'type:', updateData.scheduledDate ? typeof updateData.scheduledDate : 'undefined', 
+      'is Date:', updateData.scheduledDate ? (updateData.scheduledDate instanceof Date) : 'undefined');
 
     const [updatedReminder] = await db
       .update(reminders)
@@ -685,7 +706,7 @@ export class PgStorage implements IStorage {
 
   async getDueReminders(userId: number): Promise<Reminder[]> {
     // Obtener recordatorios que están pendientes y cuya fecha programada ya ha pasado
-    const now = new Date().toISOString();
+    const now = new Date();
     return db
       .select()
       .from(reminders)
