@@ -40,7 +40,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       const userId = req.user.id;
       const status = req.query.status as string | undefined;
       const reminders = await storage.getReminders(userId, status);
-      res.json(reminders);
+      res.json({ data: reminders });
     } catch (error) {
       console.error('Error al obtener recordatorios:', error);
       res.status(500).json({ message: 'Error al obtener recordatorios', error: String(error) });
@@ -62,7 +62,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
         return res.status(403).json({ message: 'No tienes permiso para ver este recordatorio' });
       }
       
-      res.json(reminder);
+      res.json({ data: reminder });
     } catch (error) {
       console.error('Error al obtener recordatorio:', error);
       res.status(500).json({ message: 'Error al obtener recordatorio', error: String(error) });
@@ -85,7 +85,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       }
       
       const reminders = await storage.getTradeReminders(tradeId);
-      res.json(reminders);
+      res.json({ data: reminders });
     } catch (error) {
       console.error('Error al obtener recordatorios de la operación:', error);
       res.status(500).json({ message: 'Error al obtener recordatorios de la operación', error: String(error) });
@@ -114,7 +114,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       }
       
       const newReminder = await storage.createReminder(reminderData);
-      res.status(201).json(newReminder);
+      res.status(201).json({ data: newReminder });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Datos inválidos', errors: error.errors });
@@ -154,7 +154,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       }
       
       const updatedReminder = await storage.updateReminder(id, updateData);
-      res.json(updatedReminder);
+      res.json({ data: updatedReminder });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Datos inválidos', errors: error.errors });
@@ -196,7 +196,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
     try {
       const userId = req.user.id;
       const dueReminders = await storage.getDueReminders(userId);
-      res.json(dueReminders);
+      res.json({ data: dueReminders });
     } catch (error) {
       console.error('Error al obtener recordatorios pendientes:', error);
       res.status(500).json({ message: 'Error al obtener recordatorios pendientes', error: String(error) });

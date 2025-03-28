@@ -35,8 +35,9 @@ export function useReminders(status?: string) {
     queryKey: ['/api/reminders', status],
     queryFn: async () => {
       const url = status ? `/api/reminders?status=${status}` : '/api/reminders';
-      const response = await apiRequest.get(url);
-      return response.data as Reminder[];
+      const response = await apiRequest(url);
+      const data = await response.json();
+      return Array.isArray(data) ? { data } : data;
     }
   });
 }
@@ -45,8 +46,9 @@ export function useReminder(id: number) {
   return useQuery({
     queryKey: ['/api/reminders', id],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/reminders/${id}`);
-      return response.data as Reminder;
+      const response = await apiRequest(`/api/reminders/${id}`);
+      const data = await response.json();
+      return data && typeof data === 'object' && !('data' in data) ? { data } : data;
     },
     enabled: !!id
   });
@@ -56,8 +58,9 @@ export function useTradeReminders(tradeId: number) {
   return useQuery({
     queryKey: ['/api/trades', tradeId, 'reminders'],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/trades/${tradeId}/reminders`);
-      return response.data as Reminder[];
+      const response = await apiRequest(`/api/trades/${tradeId}/reminders`);
+      const data = await response.json();
+      return Array.isArray(data) ? { data } : data;
     },
     enabled: !!tradeId
   });
@@ -67,8 +70,9 @@ export function useDueReminders() {
   return useQuery({
     queryKey: ['/api/reminders/due'],
     queryFn: async () => {
-      const response = await apiRequest.get(`/api/reminders/due`);
-      return response.data as Reminder[];
+      const response = await apiRequest(`/api/reminders/due`);
+      const data = await response.json();
+      return Array.isArray(data) ? { data } : data;
     }
   });
 }
@@ -78,11 +82,18 @@ export function useCreateReminder() {
   
   return useMutation({
     mutationFn: async (data: ReminderFormData) => {
-      const response = await apiRequest.post('/api/reminders', data);
-      return response.data;
+      const response = await apiRequest('/api/reminders', { 
+        method: 'POST', 
+        data 
+      });
+      const responseData = await response.json();
+      return responseData;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reminders'] });
+    },
+    onError: (error: any) => {
+      console.error('Error al crear recordatorio:', error);
     }
   });
 }
@@ -92,8 +103,12 @@ export function useUpdateReminder() {
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<ReminderFormData> }) => {
-      const response = await apiRequest.put(`/api/reminders/${id}`, data);
-      return response.data;
+      const response = await apiRequest(`/api/reminders/${id}`, { 
+        method: 'PUT', 
+        data 
+      });
+      const responseData = await response.json();
+      return responseData;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/reminders'] });
@@ -107,8 +122,23 @@ export function useDeleteReminder() {
   
   return useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest.delete(`/api/reminders/${id}`);
-      return response.data;
+      const response = await apiRequest(`/api/reminders/${id}`, { 
+        method: 'DELETE',
+        ignoreStatusCodes: [204]
+      });
+      
+      // Si la respuesta es 204 No Content, no hay nada que parsear
+      if (response.status === 204) {
+        return { success: true };
+      }
+      
+      // Si hay contenido, intenta parsearlo
+      try {
+        const data = await response.json();
+        return data;
+      } catch (e) {
+        return { success: true };
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reminders'] });
