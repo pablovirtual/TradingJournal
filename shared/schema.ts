@@ -474,3 +474,214 @@ export const metricValueSchema = createInsertSchema(metricValues).omit({
 
 export type InsertMetricValue = z.infer<typeof metricValueSchema>;
 export type MetricValue = typeof metricValues.$inferSelect;
+
+// ==========================================================================
+// MÓDULO DE MEJORAS DE PRODUCTIVIDAD
+// ==========================================================================
+
+// 1. Sistema de recordatorios: Notificaciones para revisar operaciones pasadas
+export const reminders = pgTable("reminders", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  tradeId: integer("trade_id").references(() => trades.id), // Referencia opcional a una operación específica
+  scheduledDate: timestamp("scheduled_date").notNull(), // Cuándo debe mostrarse el recordatorio
+  status: text("status").notNull().default("pending"), // "pending", "completed", "dismissed"
+  priority: text("priority").notNull().default("medium"), // "low", "medium", "high"
+  recurringType: text("recurring_type"), // "none", "daily", "weekly", "monthly", "custom"
+  recurringConfig: json("recurring_config").$type<Record<string, any>>(), // Configuración de recurrencia
+  notificationSent: boolean("notification_sent").notNull().default(false),
+  completedDate: timestamp("completed_date"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const reminderSchema = createInsertSchema(reminders).omit({
+  id: true,
+  status: true,
+  notificationSent: true,
+  completedDate: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const reminderFormSchema = reminderSchema.extend({
+  scheduledDate: z.coerce.date(),
+  recurringType: z.enum(["none", "daily", "weekly", "monthly", "custom"]).default("none"),
+  priority: z.enum(["low", "medium", "high"]).default("medium"),
+});
+
+export type InsertReminder = z.infer<typeof reminderSchema>;
+export type Reminder = typeof reminders.$inferSelect;
+export type ReminderFormData = z.infer<typeof reminderFormSchema>;
+
+export const reminderUpdateSchema = reminderSchema.partial().extend({
+  status: z.enum(["pending", "completed", "dismissed"]).optional(),
+  notificationSent: z.boolean().optional(),
+  completedDate: z.coerce.date().optional(),
+});
+
+export type UpdateReminder = z.infer<typeof reminderUpdateSchema>;
+
+// 2. Listas de verificación: Checklists personalizables para verificar antes/durante/después de operar
+export const checklists = pgTable("checklists", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  checklistType: text("checklist_type").notNull(), // "pre-trade", "during-trade", "post-trade", "custom"
+  isTemplate: boolean("is_template").notNull().default(false), // Si es una plantilla reutilizable
+  isDefault: boolean("is_default").notNull().default(false), // Si es la checklist predeterminada para su tipo
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const checklistSchema = createInsertSchema(checklists).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const checklistFormSchema = checklistSchema.extend({
+  checklistType: z.enum(["pre-trade", "during-trade", "post-trade", "custom"]),
+  isTemplate: z.boolean().default(false),
+  isDefault: z.boolean().default(false),
+});
+
+export type InsertChecklist = z.infer<typeof checklistSchema>;
+export type Checklist = typeof checklists.$inferSelect;
+export type ChecklistFormData = z.infer<typeof checklistFormSchema>;
+
+export const checklistUpdateSchema = checklistSchema.partial();
+
+export type UpdateChecklist = z.infer<typeof checklistUpdateSchema>;
+
+// Elementos individuales de una lista de verificación
+export const checklistItems = pgTable("checklist_items", {
+  id: serial("id").primaryKey(),
+  checklistId: integer("checklist_id").references(() => checklists.id).notNull(),
+  content: text("content").notNull(),
+  description: text("description"),
+  isRequired: boolean("is_required").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const checklistItemSchema = createInsertSchema(checklistItems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const checklistItemFormSchema = checklistItemSchema.extend({
+  isRequired: z.boolean().default(false),
+});
+
+export type InsertChecklistItem = z.infer<typeof checklistItemSchema>;
+export type ChecklistItem = typeof checklistItems.$inferSelect;
+export type ChecklistItemFormData = z.infer<typeof checklistItemFormSchema>;
+
+export const checklistItemUpdateSchema = checklistItemSchema.partial();
+
+export type UpdateChecklistItem = z.infer<typeof checklistItemUpdateSchema>;
+
+// Instancias de checklists completadas para operaciones específicas
+export const checklistInstances = pgTable("checklist_instances", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  checklistId: integer("checklist_id").references(() => checklists.id).notNull(), // Referencia a la checklist original
+  tradeId: integer("trade_id").references(() => trades.id), // Operación asociada (opcional)
+  completedItems: integer("completed_items").notNull().default(0),
+  totalItems: integer("total_items").notNull().default(0),
+  status: text("status").notNull().default("in-progress"), // "in-progress", "completed", "failed"
+  notes: text("notes"),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const checklistInstanceSchema = createInsertSchema(checklistInstances).omit({
+  id: true,
+  completedItems: true,
+  totalItems: true,
+  completedAt: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertChecklistInstance = z.infer<typeof checklistInstanceSchema>;
+export type ChecklistInstance = typeof checklistInstances.$inferSelect;
+
+export const checklistInstanceUpdateSchema = checklistInstanceSchema.partial().extend({
+  completedItems: z.number().int().min(0).optional(),
+  totalItems: z.number().int().min(0).optional(),
+  status: z.enum(["in-progress", "completed", "failed"]).optional(),
+  completedAt: z.coerce.date().optional(),
+});
+
+export type UpdateChecklistInstance = z.infer<typeof checklistInstanceUpdateSchema>;
+
+// Estado de los elementos individuales en una instancia de checklist
+export const checklistItemStates = pgTable("checklist_item_states", {
+  id: serial("id").primaryKey(),
+  instanceId: integer("instance_id").references(() => checklistInstances.id).notNull(),
+  itemId: integer("item_id").references(() => checklistItems.id).notNull(),
+  isChecked: boolean("is_checked").notNull().default(false),
+  notes: text("notes"),
+  checkedAt: timestamp("checked_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const checklistItemStateSchema = createInsertSchema(checklistItemStates).omit({
+  id: true,
+  checkedAt: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertChecklistItemState = z.infer<typeof checklistItemStateSchema>;
+export type ChecklistItemState = typeof checklistItemStates.$inferSelect;
+
+export const checklistItemStateUpdateSchema = checklistItemStateSchema.partial().extend({
+  isChecked: z.boolean().optional(),
+  checkedAt: z.coerce.date().optional(),
+});
+
+export type UpdateChecklistItemState = z.infer<typeof checklistItemStateUpdateSchema>;
+
+// 3. Notas rápidas: Sistema para añadir notas rápidas mientras se está operando
+export const quickNotes = pgTable("quick_notes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  tradeId: integer("trade_id").references(() => trades.id), // Operación asociada (opcional)
+  content: text("content").notNull(),
+  tags: json("tags").$type<string[]>(), // Etiquetas para categorizar
+  isPinned: boolean("is_pinned").notNull().default(false),
+  isArchived: boolean("is_archived").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const quickNoteSchema = createInsertSchema(quickNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const quickNoteFormSchema = quickNoteSchema.extend({
+  tags: z.array(z.string()).optional(),
+  isPinned: z.boolean().default(false),
+});
+
+export type InsertQuickNote = z.infer<typeof quickNoteSchema>;
+export type QuickNote = typeof quickNotes.$inferSelect;
+export type QuickNoteFormData = z.infer<typeof quickNoteFormSchema>;
+
+export const quickNoteUpdateSchema = quickNoteSchema.partial();
+
+export type UpdateQuickNote = z.infer<typeof quickNoteUpdateSchema>;

@@ -25,7 +25,26 @@ import {
   type InsertDashboardWidget,
   type UpdateDashboardWidget,
   type MetricValue,
-  type InsertMetricValue
+  type InsertMetricValue,
+  // Nuevos tipos para el módulo de productividad
+  type Reminder,
+  type InsertReminder,
+  type UpdateReminder,
+  type Checklist,
+  type InsertChecklist,
+  type UpdateChecklist,
+  type ChecklistItem,
+  type InsertChecklistItem,
+  type UpdateChecklistItem,
+  type ChecklistInstance,
+  type InsertChecklistInstance,
+  type UpdateChecklistInstance,
+  type ChecklistItemState,
+  type InsertChecklistItemState,
+  type UpdateChecklistItemState,
+  type QuickNote,
+  type InsertQuickNote,
+  type UpdateQuickNote
 } from "@shared/schema";
 import { PgStorage } from "./db/pgStorage";
 import session from "express-session";
@@ -112,6 +131,55 @@ export interface IStorage {
   getMetricValues(metricId: number, userId: number, period?: string, limit?: number): Promise<MetricValue[]>;
   createMetricValue(value: InsertMetricValue): Promise<MetricValue>;
   deleteMetricValues(metricId: number): Promise<boolean>;
+
+  // ==========================================================================
+  // MÓDULO DE MEJORAS DE PRODUCTIVIDAD
+  // ==========================================================================
+
+  // 1. Sistema de recordatorios
+  getReminders(userId: number, status?: string): Promise<Reminder[]>;
+  getReminder(id: number): Promise<Reminder | undefined>;
+  getTradeReminders(tradeId: number): Promise<Reminder[]>;
+  createReminder(reminder: InsertReminder): Promise<Reminder>;
+  updateReminder(id: number, reminder: UpdateReminder): Promise<Reminder | undefined>;
+  deleteReminder(id: number): Promise<boolean>;
+  getDueReminders(userId: number): Promise<Reminder[]>;
+
+  // 2. Sistema de listas de verificación
+  getChecklists(userId: number, type?: string): Promise<Checklist[]>;
+  getChecklist(id: number): Promise<Checklist | undefined>;
+  getDefaultChecklist(userId: number, type: string): Promise<Checklist | undefined>;
+  createChecklist(checklist: InsertChecklist): Promise<Checklist>;
+  updateChecklist(id: number, checklist: UpdateChecklist): Promise<Checklist | undefined>;
+  deleteChecklist(id: number): Promise<boolean>;
+
+  // Métodos para elementos de listas de verificación
+  getChecklistItems(checklistId: number): Promise<ChecklistItem[]>;
+  getChecklistItem(id: number): Promise<ChecklistItem | undefined>;
+  createChecklistItem(item: InsertChecklistItem): Promise<ChecklistItem>;
+  updateChecklistItem(id: number, item: UpdateChecklistItem): Promise<ChecklistItem | undefined>;
+  deleteChecklistItem(id: number): Promise<boolean>;
+
+  // Métodos para instancias de listas de verificación
+  getChecklistInstances(userId: number, tradeId?: number): Promise<ChecklistInstance[]>;
+  getChecklistInstance(id: number): Promise<ChecklistInstance | undefined>;
+  createChecklistInstance(instance: InsertChecklistInstance): Promise<ChecklistInstance>;
+  updateChecklistInstance(id: number, instance: UpdateChecklistInstance): Promise<ChecklistInstance | undefined>;
+  deleteChecklistInstance(id: number): Promise<boolean>;
+
+  // Métodos para estados de elementos de listas de verificación
+  getChecklistItemStates(instanceId: number): Promise<ChecklistItemState[]>;
+  getChecklistItemState(instanceId: number, itemId: number): Promise<ChecklistItemState | undefined>;
+  createChecklistItemState(state: InsertChecklistItemState): Promise<ChecklistItemState>;
+  updateChecklistItemState(id: number, state: UpdateChecklistItemState): Promise<ChecklistItemState | undefined>;
+
+  // 3. Sistema de notas rápidas
+  getQuickNotes(userId: number, includeArchived?: boolean): Promise<QuickNote[]>;
+  getQuickNote(id: number): Promise<QuickNote | undefined>;
+  getTradeQuickNotes(tradeId: number): Promise<QuickNote[]>;
+  createQuickNote(note: InsertQuickNote): Promise<QuickNote>;
+  updateQuickNote(id: number, note: UpdateQuickNote): Promise<QuickNote | undefined>;
+  deleteQuickNote(id: number): Promise<boolean>;
 }
 
 // Use PostgreSQL storage implementation

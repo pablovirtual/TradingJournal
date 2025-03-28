@@ -12,6 +12,7 @@ import {
   importedTradeUpdateSchema
 } from "@shared/schema";
 import { registerMetricsRoutes } from "./routes/metrics";
+import { registerProductivityRoutes } from "./routes/productivity";
 import multer from "multer";
 import path from "path";
 import { nanoid } from "nanoid";
@@ -1027,6 +1028,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Registrar las rutas de métricas personalizadas y dashboards
   registerMetricsRoutes(apiRouter, storage);
+  
+  // Registrar rutas de productividad
+  registerProductivityRoutes(apiRouter, storage);
   
   // Register API routes
   app.use('/api', apiRouter);
