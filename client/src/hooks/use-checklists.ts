@@ -263,8 +263,11 @@ export function useCreateChecklistItem() {
       }
     },
     onSuccess: (_, variables) => {
+      // Invalidar consultas relacionadas con el checklist y sus items
       queryClient.invalidateQueries({ queryKey: ['/api/checklists', variables.checklistId, 'items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/checklists', variables.checklistId] });
+      // Invalidar la consulta principal de listas de verificación para actualizar la lista en la UI
+      queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
     }
   });
 }
@@ -292,6 +295,8 @@ export function useUpdateChecklistItem() {
       const checklistId = data.checklistId;
       queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId, 'items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId] });
+      // Invalidar la consulta principal de listas de verificación
+      queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
     }
   });
 }
@@ -304,8 +309,6 @@ export function useDeleteChecklistItem() {
     mutationFn: async ({ id, checklistId }: { id: number, checklistId: number }) => {
       try {
         const response = await api.delete(`/api/checklist-items/${id}`);
-        queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId, 'items'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/checklists', checklistId] });
         return response;
       } catch (error) {
         console.error(`Error al eliminar elemento ${id}:`, error);
@@ -316,6 +319,13 @@ export function useDeleteChecklistItem() {
         });
         throw error;
       }
+    },
+    onSuccess: (_, variables) => {
+      // Invalidar todas las consultas relacionadas con esta lista y sus elementos
+      queryClient.invalidateQueries({ queryKey: ['/api/checklists', variables.checklistId, 'items'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/checklists', variables.checklistId] });
+      // Invalidar la consulta principal para actualizar la interfaz
+      queryClient.invalidateQueries({ queryKey: ['/api/checklists'] });
     }
   });
 }
