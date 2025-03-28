@@ -238,7 +238,19 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       const userId = req.user.id;
       const type = req.query.type as string | undefined;
       const checklists = await storage.getChecklists(userId, type);
-      res.json(checklists);
+      
+      // Obtener los ítems para cada lista de verificación
+      const checklistsWithItems = await Promise.all(
+        checklists.map(async (checklist) => {
+          const items = await storage.getChecklistItems(checklist.id);
+          return {
+            ...checklist,
+            items
+          };
+        })
+      );
+      
+      res.json(checklistsWithItems);
     } catch (error) {
       console.error('Error al obtener listas de verificación:', error);
       res.status(500).json({ message: 'Error al obtener listas de verificación', error: String(error) });
