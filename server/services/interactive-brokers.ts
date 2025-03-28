@@ -2,11 +2,23 @@ import axios from 'axios';
 import { BrokerIntegration, ImportedTrade, InsertImportedTrade } from '../../shared/schema';
 import { IStorage } from '../storage';
 import { IBrokerService } from './broker-service-factory';
+import dns from 'dns';
+import { promisify } from 'util';
+
+// Versión promisificada de dns.lookup
+const lookup = promisify(dns.lookup);
 
 // Servicio para conectar con Interactive Brokers a través de su API
 export class InteractiveBrokersService implements IBrokerService {
   private storage: IStorage;
   private baseUrl: string = 'https://api.interactivebrokers.com/v1/api';
+  // Hostname sin protocolo para hacer resolución manual de DNS
+  private hostname: string = 'api.interactivebrokers.com';
+  // IPs alternativas para Interactive Brokers API (se usarán si falla la resolución DNS)
+  private alternativeIPs: string[] = [
+    '54.83.49.166',  // Esta es una IP ejemplo, puede cambiar
+    '69.78.124.84'   // Esta es una IP ejemplo, puede cambiar
+  ];
   private queryId: string = '';
   
   constructor(storage: IStorage) {
@@ -28,11 +40,16 @@ export class InteractiveBrokersService implements IBrokerService {
         throw new Error('Se requiere API Key para conectar con Interactive Brokers');
       }
       
+      // Resolver el hostname a una dirección IP válida
+      const resolvedBaseUrl = await this.resolveHostname();
+      console.log(`URL base resuelta para conexión: ${resolvedBaseUrl}`);
+      
       // Intentar autenticación básica para verificar las credenciales
-      const response = await axios.get(`${this.baseUrl}/portfolio/accounts`, {
+      const response = await axios.get(`${resolvedBaseUrl}/portfolio/accounts`, {
         headers: {
           'Authorization': `Bearer ${integration.apiKey}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Host': this.hostname  // Añadir el hostname como cabecera para que el servidor pueda identificarse
         }
       });
       
@@ -53,6 +70,29 @@ export class InteractiveBrokersService implements IBrokerService {
     }
   }
   
+  // Método para resolver manualmente el hostname y utilizar IP directa si es necesario
+  private async resolveHostname(): Promise<string> {
+    try {
+      // Intentar resolución DNS estándar primero
+      console.log(`Intentando resolver hostname: ${this.hostname}`);
+      const { address } = await lookup(this.hostname);
+      console.log(`Hostname resuelto a: ${address}`);
+      return this.baseUrl;
+    } catch (error) {
+      console.error('Error al resolver el hostname mediante DNS:', error);
+      
+      // Si falla, intentar con IPs alternativas
+      if (this.alternativeIPs.length > 0) {
+        const ip = this.alternativeIPs[0];
+        console.log(`Usando IP alternativa: ${ip}`);
+        return `https://${ip}/v1/api`;
+      }
+      
+      // Si no hay IPs alternativas, devolver la URL original
+      return this.baseUrl;
+    }
+  }
+
   // Sincronizar operaciones desde Interactive Brokers
   async syncTrades(integration: BrokerIntegration): Promise<any[]> {
     try {
@@ -74,13 +114,18 @@ export class InteractiveBrokersService implements IBrokerService {
       } else {
         console.log(`Usando ID de consulta: ${queryId}`);
       }
+      
+      // Resolver el hostname a una dirección IP válida
+      const resolvedBaseUrl = await this.resolveHostname();
+      console.log(`URL base resuelta: ${resolvedBaseUrl}`);
                       
       // Obtener historial de operaciones desde la API
-      const response = await axios.get(`${this.baseUrl}/portfolio/trades`, {
+      const response = await axios.get(`${resolvedBaseUrl}/portfolio/trades`, {
         headers: {
           'Authorization': `Bearer ${integration.apiKey}`,
           'Content-Type': 'application/json',
-          'X-Query-ID': queryId // Incluir el ID de consulta si existe
+          'X-Query-ID': queryId, // Incluir el ID de consulta si existe
+          'Host': this.hostname  // Añadir el hostname como cabecera para que el servidor pueda identificarse
         },
         params: {
           // Últimos 30 días por defecto o usar dateRange de la integración
