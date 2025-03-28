@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, api } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Trade, TradeFormData, UpdateTrade } from "@shared/schema";
@@ -88,11 +88,13 @@ export function useTrades(userId: number = 1) {
   const deleteTrade = useMutation({
     mutationFn: async (id: number) => {
       try {
-        // Ignoramos el código 404 para no lanzar error si la operación ya fue eliminada
-        const response = await apiRequest("DELETE", `/api/trades/${id}`, undefined, [404]);
+        console.log(`[use-trades] Intentando eliminar operación con ID: ${id}`);
+        // Usamos el nuevo método api.delete
+        const response = await api.delete(`/api/trades/${id}`, [404]);
         
         // Si el código es 404, consideramos que ya fue eliminado (no es un error real)
         if (response.status === 404) {
+          console.log("[use-trades] La operación ya fue eliminada (404)");
           // Invalidamos las consultas para actualizar la UI
           queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
           
@@ -106,20 +108,27 @@ export function useTrades(userId: number = 1) {
           return;
         }
         
+        console.log(`[use-trades] Operación eliminada correctamente, status: ${response.status}`);
         return response;
       } catch (error) {
         // Para otros errores, los propagamos para que los maneje onError
+        console.error("[use-trades] Error al eliminar operación:", error);
         throw error;
       }
     },
     onSuccess: () => {
+      console.log("[use-trades] Mutation completada con éxito, invalidando consultas");
       queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      
       toast({
         title: "Operación eliminada",
         description: "La operación ha sido eliminada correctamente",
       });
     },
     onError: (error) => {
+      console.error("[use-trades] Error en onError:", error);
       // Solo mostramos errores que no sean 404
       if (!String(error).includes("404")) {
         toast({

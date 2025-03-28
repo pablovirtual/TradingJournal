@@ -7,22 +7,14 @@ async function throwIfResNotOk(res: Response, ignoreStatusCodes: number[] = []) 
   }
 }
 
+// Método principal de API request que acepta todos los parámetros
 export async function apiRequest(
+  method: string,
   url: string,
-  options: {
-    method?: string;
-    data?: unknown;
-    ignoreStatusCodes?: number[];
-    asFormData?: boolean;
-  } = {},
+  data?: unknown,
+  ignoreStatusCodes: number[] = [],
+  asFormData: boolean = false
 ): Promise<Response> {
-  const { 
-    method = 'GET',
-    data,
-    ignoreStatusCodes = [], 
-    asFormData = false 
-  } = options;
-  
   const fetchConfig: RequestInit = {
     method,
     credentials: "include",
@@ -43,6 +35,21 @@ export async function apiRequest(
   await throwIfResNotOk(res, ignoreStatusCodes);
   return res;
 }
+
+// Métodos auxiliares para los verbos HTTP comunes
+export const api = {
+  get: (url: string, ignoreStatusCodes: number[] = []) => 
+    apiRequest("GET", url, undefined, ignoreStatusCodes),
+    
+  post: (url: string, data?: unknown, ignoreStatusCodes: number[] = [], asFormData: boolean = false) => 
+    apiRequest("POST", url, data, ignoreStatusCodes, asFormData),
+    
+  put: (url: string, data?: unknown, ignoreStatusCodes: number[] = [], asFormData: boolean = false) => 
+    apiRequest("PUT", url, data, ignoreStatusCodes, asFormData),
+    
+  delete: (url: string, ignoreStatusCodes: number[] = []) => 
+    apiRequest("DELETE", url, undefined, ignoreStatusCodes)
+};
 
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {

@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, api } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { Trade } from "@shared/schema";
 import { formatCurrency } from "@/lib/utils";
@@ -77,10 +77,12 @@ export default function TradeJournal() {
   const deleteTradeMutation = useMutation({
     mutationFn: async (id: number) => {
       try {
-        // Ignoramos el código 404 para no lanzar error si la operación ya fue eliminada
-        const response = await apiRequest("DELETE", `/api/trades/${id}`, undefined, [404]);
+        console.log(`Intentando eliminar operación con ID: ${id}`);
+        // Usamos el nuevo método api.delete
+        const response = await api.delete(`/api/trades/${id}`, [404]);
         
         if (response.status === 404) {
+          console.log("La operación ya fue eliminada (404)");
           toast({
             title: "Información",
             description: "La operación ya ha sido eliminada o no existe",
@@ -88,12 +90,15 @@ export default function TradeJournal() {
           return;
         }
         
+        console.log(`Operación eliminada correctamente, status: ${response.status}`);
         return response;
       } catch (error) {
+        console.error("Error al eliminar operación:", error);
         throw error;
       }
     },
     onSuccess: () => {
+      console.log("Mutation completada con éxito, invalidando consultas");
       // Invalidar la consulta específica que estamos usando en esta página
       queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
       // También invalidar la consulta general para otros componentes
@@ -107,6 +112,7 @@ export default function TradeJournal() {
       });
     },
     onError: (error) => {
+      console.error("Error en onError:", error);
       // Solo mostramos errores que no sean 404
       if (!String(error).includes("404")) {
         toast({
