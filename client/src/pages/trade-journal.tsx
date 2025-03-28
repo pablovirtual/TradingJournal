@@ -76,7 +76,13 @@ export default function TradeJournal() {
       await apiRequest("DELETE", `/api/trades/${id}`);
     },
     onSuccess: () => {
+      // Invalidar la consulta específica que estamos usando en esta página
+      queryClient.invalidateQueries({ queryKey: ["/api/trades?userId=1"] });
+      // También invalidar la consulta general para otros componentes
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
+      // Invalidar estadísticas que podrían verse afectadas
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      
       toast({
         title: "Trade deleted",
         description: "The trade has been successfully deleted",
