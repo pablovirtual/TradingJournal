@@ -27,7 +27,7 @@ export interface Checklist {
 export interface ChecklistFormData {
   title: string;
   description?: string;
-  type: string;
+  checklistType: string;
   isDefault?: boolean;
   items?: Array<{
     content: string;

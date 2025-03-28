@@ -26,7 +26,7 @@ import { es } from 'date-fns/locale';
 const checklistFormSchema = z.object({
   title: z.string().min(3, 'El título debe tener al menos 3 caracteres'),
   description: z.string().optional(),
-  type: z.string().min(1, 'El tipo es obligatorio'),
+  checklistType: z.string().min(1, 'El tipo es obligatorio'),
   isDefault: z.boolean().optional(),
 });
 
@@ -65,7 +65,7 @@ export default function ChecklistsPage() {
     defaultValues: {
       title: '',
       description: '',
-      type: 'pre-trade',
+      checklistType: 'pre-trade',
       isDefault: false,
     },
   });
@@ -92,7 +92,7 @@ export default function ChecklistsPage() {
     checklistForm.reset({
       title: checklist.title,
       description: checklist.description || '',
-      type: checklist.type,
+      checklistType: checklist.type,
       isDefault: checklist.isDefault,
     });
     setOpenDialog(true);
@@ -491,7 +491,7 @@ export default function ChecklistsPage() {
               
               <FormField
                 control={checklistForm.control}
-                name="type"
+                name="checklistType"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo</FormLabel>
