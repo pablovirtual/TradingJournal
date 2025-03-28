@@ -741,9 +741,21 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                       <FormItem>
                         <div className="flex items-center">
                           <FormLabel className="w-36 text-muted-foreground">Dominant Cycles:</FormLabel>
-                          <FormControl>
-                            <Input type="number" placeholder="Value" {...field} className="w-full" />
-                          </FormControl>
+                          <Select 
+                            value={field.value || ""}
+                            onValueChange={field.onChange}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Seleccionar" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="arriba">Arriba</SelectItem>
+                              <SelectItem value="rango">Rango</SelectItem>
+                              <SelectItem value="abajo">Abajo</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                         <FormMessage />
                       </FormItem>
