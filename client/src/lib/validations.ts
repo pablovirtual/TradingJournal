@@ -84,6 +84,12 @@ export const dashboardFormSchema = z.object({
   layout: z.any().optional()
 });
 
+// Exportamos con la primera letra mayúscula para mantener la consistencia con el nombre en custom-dashboards.tsx
+export const DashboardFormSchema = dashboardFormSchema;
+
+// Tipo inferido del esquema
+export type DashboardFormData = z.infer<typeof dashboardFormSchema>;
+
 // Esquema de validación para el formulario de widgets de tablero
 export const dashboardWidgetFormSchema = z.object({
   title: z.string()
