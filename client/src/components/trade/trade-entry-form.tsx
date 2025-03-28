@@ -609,9 +609,13 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                             const [year, month, day] = datePart.split('-').map(Number);
                             const [hours, minutes] = timePart.split(':').map(Number);
                             
-                            // Crear objeto Date con los componentes exactos (meses en JS son 0-indexed)
-                            const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
-                            console.log("Fecha creada con componentes exactos:", 
+                            // Crear un objeto Date que represente la fecha y hora LOCAL seleccionada
+                            // Para evitar que Date ajuste automáticamente la zona horaria, usamos UTC
+                            // para mantener los valores exactos que el usuario seleccionó
+                            // (Las fechas en JS se almacenan internamente en UTC pero se manipulan en zona horaria local)
+                            const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0, 0));
+                            
+                            console.log("Nueva estrategia - Fecha creada con UTC:", 
                               date.toISOString(), 
                               "Componentes:", {
                                 año: year, mes: month, día: day,
@@ -1083,9 +1087,11 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                                 const [year, month, day] = datePart.split('-').map(Number);
                                 const [hours, minutes] = timePart.split(':').map(Number);
                                 
-                                // Crear objeto Date con los componentes exactos (meses en JS son 0-indexed)
-                                const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
-                                console.log("Fecha de cierre creada con componentes exactos:", 
+                                // Crear un objeto Date que represente la fecha y hora LOCAL seleccionada
+                                // Para evitar que Date ajuste automáticamente la zona horaria, usamos UTC
+                                // para mantener los valores exactos que el usuario seleccionó
+                                const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0, 0));
+                                console.log("Nueva estrategia - Fecha de cierre creada con UTC:", 
                                   date.toISOString(), 
                                   "Componentes:", {
                                     año: year, mes: month, día: day,
