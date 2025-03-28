@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { IStorage } from '../storage';
 import { 
   reminderSchema, 
+  reminderFormSchema,
   reminderUpdateSchema, 
   checklistSchema, 
   checklistUpdateSchema,
@@ -96,10 +97,21 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
   router.post('/reminders', requireAuth, async (req: any, res: Response) => {
     try {
       const userId = req.user.id;
-      const reminderData = reminderSchema.parse({
+      const formData = reminderFormSchema.parse({
         ...req.body,
         userId
       });
+      
+      // Convertir los datos del formulario al formato de reminderSchema
+      const reminderData = {
+        ...formData,
+        // Asegurarse de que scheduledDate sea un objeto Date
+        scheduledDate: formData.scheduledDate instanceof Date 
+          ? formData.scheduledDate 
+          : new Date(formData.scheduledDate)
+      };
+      
+      console.log('Datos del recordatorio a crear:', reminderData);
       
       // Si tiene tradeId, verificar que la operación existe y pertenece al usuario
       if (reminderData.tradeId) {
@@ -117,6 +129,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       res.status(201).json({ data: newReminder });
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error('Error de validación en creación de recordatorio:', error.errors);
         return res.status(400).json({ message: 'Datos inválidos', errors: error.errors });
       }
       console.error('Error al crear recordatorio:', error);
@@ -141,6 +154,17 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       
       const updateData = reminderUpdateSchema.parse(req.body);
       
+      // Procesar datos de fecha
+      if (updateData.scheduledDate && !(updateData.scheduledDate instanceof Date)) {
+        updateData.scheduledDate = new Date(updateData.scheduledDate);
+      }
+      
+      if (updateData.completedDate && !(updateData.completedDate instanceof Date)) {
+        updateData.completedDate = new Date(updateData.completedDate);
+      }
+      
+      console.log('Datos de actualización de recordatorio:', updateData);
+      
       // Si está cambiando el tradeId, verificar que la operación existe y pertenece al usuario
       if (updateData.tradeId && updateData.tradeId !== reminder.tradeId) {
         const trade = await storage.getTrade(updateData.tradeId);
@@ -157,6 +181,7 @@ export function registerProductivityRoutes(router: Router, storage: IStorage): v
       res.json({ data: updatedReminder });
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error('Error de validación en actualización de recordatorio:', error.errors);
         return res.status(400).json({ message: 'Datos inválidos', errors: error.errors });
       }
       console.error('Error al actualizar recordatorio:', error);

@@ -1,0 +1,60 @@
+Enviando datos de recordatorio: {title: 'ko6', description: 'ko', scheduledDate: '2025-03-28T06:00:00.000Z', priority: 'medium', recurringType: 'weekly'}
+queryClient.ts:41 
+            
+            
+           POST https://77646005-03af-4a06-ad0c-696cb2d787b6-00-14vjxd9xx827n.kirk.replit.dev/api/reminders 400 (Bad Request)
+apiRequest @ queryClient.ts:41
+mutationFn @ use-reminders.ts:93
+fn @ @tanstack_react-query.js?v=ffc5d18b:1189
+run @ @tanstack_react-query.js?v=ffc5d18b:494
+start @ @tanstack_react-query.js?v=ffc5d18b:536
+execute @ @tanstack_react-query.js?v=ffc5d18b:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=ffc5d18b:2630
+(anonymous) @ @tanstack_react-query.js?v=ffc5d18b:3295
+onSubmit @ reminders.tsx:112
+(anonymous) @ chunk-FHT2UI52.js?v=ffc5d18b:1675
+await in (anonymous)
+callCallback2 @ chunk-XQLYTHWV.js?v=ffc5d18b:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=ffc5d18b:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=ffc5d18b:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=ffc5d18b:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=ffc5d18b:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=ffc5d18b:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=ffc5d18b:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=ffc5d18b:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=ffc5d18b:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=ffc5d18b:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=ffc5d18b:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=ffc5d18b:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=ffc5d18b:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=ffc5d18b:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=ffc5d18b:5449Understand this errorAI
+use-reminders.ts:104 Error al crear recordatorio: Error: 400: {"message":"Datos inválidos","errors":[{"code":"invalid_type","expected":"date","received":"string","path":["scheduledDate"],"message":"Expected date, received string"}]}
+    at throwIfResNotOk (queryClient.ts:6:11)
+    at async apiRequest (queryClient.ts:43:3)
+    at async Object.mutationFn (use-reminders.ts:93:24)
+overrideMethod @ hook.js:608
+onError @ use-reminders.ts:104
+execute @ @tanstack_react-query.js?v=ffc5d18b:1254
+await in execute
+mutate @ @tanstack_react-query.js?v=ffc5d18b:2630
+(anonymous) @ @tanstack_react-query.js?v=ffc5d18b:3295
+onSubmit @ reminders.tsx:112
+(anonymous) @ chunk-FHT2UI52.js?v=ffc5d18b:1675
+await in (anonymous)
+callCallback2 @ chunk-XQLYTHWV.js?v=ffc5d18b:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=ffc5d18b:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=ffc5d18b:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=ffc5d18b:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=ffc5d18b:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=ffc5d18b:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=ffc5d18b:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=ffc5d18b:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=ffc5d18b:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=ffc5d18b:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=ffc5d18b:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=ffc5d18b:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=ffc5d18b:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=ffc5d18b:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=ffc5d18b:5449Understand this errorAI
