@@ -65,35 +65,56 @@ export default function TradeJournal() {
 
   const { toast } = useToast();
 
+  // Usuario actual (temporal, debería venir de autenticación)
+  const userId = 1; // Esto debería ser dinámico en una implementación real
+  
   // Fetch trades
   const { data: trades = [], isLoading } = useQuery({
-    queryKey: ["/api/trades?userId=1"],
+    queryKey: [`/api/trades?userId=${userId}`],
   });
 
   // Delete trade mutation
   const deleteTradeMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/trades/${id}`);
+      try {
+        // Ignoramos el código 404 para no lanzar error si la operación ya fue eliminada
+        const response = await apiRequest("DELETE", `/api/trades/${id}`, undefined, [404]);
+        
+        if (response.status === 404) {
+          toast({
+            title: "Información",
+            description: "La operación ya ha sido eliminada o no existe",
+          });
+          return;
+        }
+        
+        return response;
+      } catch (error) {
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidar la consulta específica que estamos usando en esta página
-      queryClient.invalidateQueries({ queryKey: ["/api/trades?userId=1"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trades?userId=${userId}`] });
       // También invalidar la consulta general para otros componentes
       queryClient.invalidateQueries({ queryKey: ["/api/trades"] });
       // Invalidar estadísticas que podrían verse afectadas
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       
       toast({
-        title: "Trade deleted",
-        description: "The trade has been successfully deleted",
+        title: "Operación eliminada",
+        description: "La operación ha sido eliminada correctamente",
       });
     },
     onError: (error) => {
-      toast({
-        title: "Error",
-        description: `Failed to delete trade: ${error}`,
-        variant: "destructive",
-      });
+      // Solo mostramos errores que no sean 404
+      if (!String(error).includes("404")) {
+        toast({
+          title: "Error",
+          description: `No se pudo eliminar la operación: ${error}`,
+          variant: "destructive",
+        });
+      }
     },
   });
 
