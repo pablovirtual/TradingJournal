@@ -1,6 +1,7 @@
 import { BrokerIntegration } from '../../shared/schema';
 import { IStorage } from '../storage';
-import { InteractiveBrokersService } from './interactive-brokers';
+// Usar la versión de demostración en lugar de la versión normal
+import { InteractiveBrokersDemoService } from './interactive-brokers-demo';
 
 // Interfaz común para todos los servicios de broker
 export interface IBrokerService {
@@ -26,7 +27,8 @@ export class BrokerServiceFactory {
         brokerName === 'ibkr' || 
         brokerName === 'ib' ||
         brokerName === 'interactive_brokers') {
-      return new InteractiveBrokersService(this.storage);
+      // Usar la versión de demostración simplificada para evitar problemas
+      return new InteractiveBrokersDemoService(this.storage);
     }
     
     // Aquí se pueden agregar más casos para otros brokers
