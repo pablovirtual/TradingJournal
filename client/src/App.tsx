@@ -19,6 +19,8 @@ const TradingGoals = lazy(() => import("@/pages/trading-goals"));
 const Settings = lazy(() => import("@/pages/settings"));
 const Reports = lazy(() => import("@/pages/reports"));
 const BrokerIntegration = lazy(() => import("@/pages/broker-integration"));
+const CustomMetrics = lazy(() => import("@/pages/custom-metrics"));
+const CustomDashboards = lazy(() => import("@/pages/custom-dashboards"));
 const AuthPage = lazy(() => import("@/pages/auth-page"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
@@ -114,6 +116,22 @@ function Router() {
         <MainLayout>
           <Suspense fallback={<PageLoader />}>
             <BrokerIntegration />
+          </Suspense>
+        </MainLayout>
+      )} />
+
+      <ProtectedRoute path="/custom-metrics" component={() => (
+        <MainLayout>
+          <Suspense fallback={<PageLoader />}>
+            <CustomMetrics />
+          </Suspense>
+        </MainLayout>
+      )} />
+      
+      <ProtectedRoute path="/custom-dashboards" component={() => (
+        <MainLayout>
+          <Suspense fallback={<PageLoader />}>
+            <CustomDashboards />
           </Suspense>
         </MainLayout>
       )} />

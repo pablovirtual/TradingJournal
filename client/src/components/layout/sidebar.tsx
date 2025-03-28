@@ -14,7 +14,9 @@ import {
   LogOut,
   FileText,
   Link2,
-  Brain
+  Brain,
+  LineChart,
+  LayoutDashboard
 } from "lucide-react";
 
 interface SidebarProps {
@@ -61,6 +63,16 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       href: "/emotional-analysis",
       label: "Análisis Emocional",
       icon: <Brain className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/custom-metrics",
+      label: "Métricas Personalizadas",
+      icon: <LineChart className="mr-3 h-5 w-5" />,
+    },
+    {
+      href: "/custom-dashboards",
+      label: "Dashboards",
+      icon: <LayoutDashboard className="mr-3 h-5 w-5" />,
     },
     {
       href: "/trading-goals",
