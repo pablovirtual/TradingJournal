@@ -178,6 +178,15 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
           formData.append("image", imageFile);
         }
         
+        // Verificar que la fecha y hora se están enviando correctamente
+        console.log("Fecha y hora seleccionadas antes de enviar:", data.tradeDate, 
+          "Día:", data.tradeDate.getDate(),
+          "Mes:", data.tradeDate.getMonth() + 1,
+          "Año:", data.tradeDate.getFullYear(),
+          "Hora:", data.tradeDate.getHours(),
+          "Minutos:", data.tradeDate.getMinutes()
+        );
+        
         // Include calculated R:R ratio and ensure all required fields are present
         const tradeData = {
           ...data,
@@ -310,6 +319,15 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
         if (imageFile) {
           formData.append("image", imageFile);
         }
+        
+        // Verificar que la fecha y hora se están enviando correctamente
+        console.log("UPDATE - Fecha y hora seleccionadas antes de enviar:", data.tradeDate, 
+          "Día:", data.tradeDate.getDate(),
+          "Mes:", data.tradeDate.getMonth() + 1,
+          "Año:", data.tradeDate.getFullYear(),
+          "Hora:", data.tradeDate.getHours(),
+          "Minutos:", data.tradeDate.getMinutes()
+        );
         
         // Preparar datos para enviar al API
         const updatedTradeData = {
@@ -579,12 +597,27 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                         type="datetime-local" 
                         value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
                         onChange={(e) => {
-                          // El formato datetime-local siempre se devuelve en la zona horaria local
-                          // pero especificado en UTC (sin la Z al final)
-                          // Por eso necesitamos crear manualmente la fecha correcta
                           if (e.target.value) {
-                            const date = new Date(e.target.value);
-                            console.log("Fecha seleccionada:", date, "Valor raw:", e.target.value);
+                            // Formato recibido: YYYY-MM-DDThh:mm (ejemplo: 2023-12-31T15:30)
+                            // Debemos preservar la hora exacta seleccionada por el usuario
+                            // 1. Extraer fecha y hora del valor seleccionado
+                            const rawValue = e.target.value;
+                            console.log("Valor raw del campo:", rawValue);
+                            
+                            // 2. Crear fecha con la hora exacta seleccionada
+                            const [datePart, timePart] = rawValue.split('T');
+                            const [year, month, day] = datePart.split('-').map(Number);
+                            const [hours, minutes] = timePart.split(':').map(Number);
+                            
+                            // Crear objeto Date con los componentes exactos (meses en JS son 0-indexed)
+                            const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
+                            console.log("Fecha creada con componentes exactos:", 
+                              date.toISOString(), 
+                              "Componentes:", {
+                                año: year, mes: month, día: day,
+                                hora: hours, minutos: minutes
+                              });
+                              
                             field.onChange(date);
                           } else {
                             field.onChange(null);
@@ -1038,12 +1071,27 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                             type="datetime-local" 
                             value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
                             onChange={(e) => {
-                              // El formato datetime-local siempre se devuelve en la zona horaria local
-                              // pero especificado en UTC (sin la Z al final)
-                              // Por eso necesitamos crear manualmente la fecha correcta
                               if (e.target.value) {
-                                const date = new Date(e.target.value);
-                                console.log("Fecha de cierre seleccionada:", date, "Valor raw:", e.target.value);
+                                // Formato recibido: YYYY-MM-DDThh:mm (ejemplo: 2023-12-31T15:30)
+                                // Debemos preservar la hora exacta seleccionada por el usuario
+                                // 1. Extraer fecha y hora del valor seleccionado
+                                const rawValue = e.target.value;
+                                console.log("Valor raw del campo closeDate:", rawValue);
+                                
+                                // 2. Crear fecha con la hora exacta seleccionada
+                                const [datePart, timePart] = rawValue.split('T');
+                                const [year, month, day] = datePart.split('-').map(Number);
+                                const [hours, minutes] = timePart.split(':').map(Number);
+                                
+                                // Crear objeto Date con los componentes exactos (meses en JS son 0-indexed)
+                                const date = new Date(year, month - 1, day, hours, minutes, 0, 0);
+                                console.log("Fecha de cierre creada con componentes exactos:", 
+                                  date.toISOString(), 
+                                  "Componentes:", {
+                                    año: year, mes: month, día: day,
+                                    hora: hours, minutos: minutes
+                                  });
+                                  
                                 field.onChange(date);
                               } else {
                                 field.onChange(null);
