@@ -361,3 +361,116 @@ export const importedTradeUpdateSchema = importedTradeSchema.partial().extend({
 });
 
 export type UpdateImportedTrade = z.infer<typeof importedTradeUpdateSchema>;
+
+// Sistema de Métricas Personalizadas
+export const customMetrics = pgTable("custom_metrics", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  formula: text("formula").notNull(), // Fórmula para calcular la métrica
+  variables: json("variables").$type<Record<string, string>>(), // Variables usadas en la fórmula y sus descripciones
+  unit: text("unit"), // Unidad de medida (%, $, etc.)
+  isActive: boolean("is_active").notNull().default(true),
+  isSystem: boolean("is_system").notNull().default(false), // true para métricas del sistema, false para métricas de usuario
+  displayOrder: integer("display_order").notNull().default(0),
+  icon: text("icon"), // Nombre del icono para mostrar
+  color: text("color"), // Color para visualizaciones
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const customMetricSchema = createInsertSchema(customMetrics).omit({
+  id: true,
+  isSystem: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const customMetricFormSchema = customMetricSchema.extend({
+  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  formula: z.string().min(1, "La fórmula es obligatoria"),
+  variables: z.record(z.string()).optional(),
+});
+
+export type InsertCustomMetric = z.infer<typeof customMetricSchema>;
+export type CustomMetric = typeof customMetrics.$inferSelect;
+export type CustomMetricFormData = z.infer<typeof customMetricFormSchema>;
+
+export const customMetricUpdateSchema = customMetricSchema.partial();
+export type UpdateCustomMetric = z.infer<typeof customMetricUpdateSchema>;
+
+// Dashboard personalizado
+export const dashboards = pgTable("dashboards", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  isDefault: boolean("is_default").notNull().default(false),
+  layout: json("layout").$type<any[]>(), // Configuración del layout (posiciones, tamaños)
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const dashboardSchema = createInsertSchema(dashboards).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertDashboard = z.infer<typeof dashboardSchema>;
+export type Dashboard = typeof dashboards.$inferSelect;
+
+export const dashboardUpdateSchema = dashboardSchema.partial();
+export type UpdateDashboard = z.infer<typeof dashboardUpdateSchema>;
+
+// Widgets del dashboard
+export const dashboardWidgets = pgTable("dashboard_widgets", {
+  id: serial("id").primaryKey(),
+  dashboardId: integer("dashboard_id").references(() => dashboards.id).notNull(),
+  title: text("title").notNull(),
+  type: text("type").notNull(), // "metric", "chart", "goal_progress", "trade_list", etc.
+  metricId: integer("metric_id").references(() => customMetrics.id),
+  goalId: integer("goal_id").references(() => tradingGoals.id),
+  timeframe: text("timeframe"), // "day", "week", "month", "year", "all"
+  chartType: text("chart_type"), // "line", "bar", "pie", etc.
+  sortOrder: integer("sort_order").notNull().default(0),
+  widgetConfig: json("widget_config").$type<Record<string, any>>(), // Configuración específica del widget
+  positionX: integer("position_x").notNull().default(0),
+  positionY: integer("position_y").notNull().default(0),
+  width: integer("width").notNull().default(1),
+  height: integer("height").notNull().default(1),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const dashboardWidgetSchema = createInsertSchema(dashboardWidgets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertDashboardWidget = z.infer<typeof dashboardWidgetSchema>;
+export type DashboardWidget = typeof dashboardWidgets.$inferSelect;
+
+export const dashboardWidgetUpdateSchema = dashboardWidgetSchema.partial();
+export type UpdateDashboardWidget = z.infer<typeof dashboardWidgetUpdateSchema>;
+
+// Historial de valores de métricas para seguimiento
+export const metricValues = pgTable("metric_values", {
+  id: serial("id").primaryKey(),
+  metricId: integer("metric_id").references(() => customMetrics.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  value: numeric("value").notNull(),
+  calculatedAt: timestamp("calculated_at").notNull().defaultNow(),
+  period: text("period").notNull(), // "daily", "weekly", "monthly", etc.
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+});
+
+export const metricValueSchema = createInsertSchema(metricValues).omit({
+  id: true
+});
+
+export type InsertMetricValue = z.infer<typeof metricValueSchema>;
+export type MetricValue = typeof metricValues.$inferSelect;

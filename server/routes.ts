@@ -11,6 +11,7 @@ import {
   importedTradeSchema,
   importedTradeUpdateSchema
 } from "@shared/schema";
+import { registerMetricsRoutes } from "./routes/metrics";
 import multer from "multer";
 import path from "path";
 import { nanoid } from "nanoid";
@@ -1023,6 +1024,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to delete imported trade" });
     }
   });
+  
+  // Registrar las rutas de métricas personalizadas y dashboards
+  registerMetricsRoutes(apiRouter, storage);
   
   // Register API routes
   app.use('/api', apiRouter);

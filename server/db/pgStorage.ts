@@ -22,15 +22,48 @@ import {
   importedTrades,
   type ImportedTrade,
   type InsertImportedTrade,
-  type UpdateImportedTrade
+  type UpdateImportedTrade,
+  type CustomMetric,
+  type InsertCustomMetric,
+  type UpdateCustomMetric,
+  type Dashboard,
+  type InsertDashboard,
+  type UpdateDashboard,
+  type DashboardWidget,
+  type InsertDashboardWidget,
+  type UpdateDashboardWidget,
+  type MetricValue,
+  type InsertMetricValue
 } from "@shared/schema";
 import { IStorage } from "../storage";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "../db";
+import {
+  getCustomMetrics,
+  getCustomMetric,
+  createCustomMetric,
+  updateCustomMetric,
+  deleteCustomMetric,
+  calculateMetric,
+  getDashboards,
+  getDefaultDashboard,
+  getDashboard,
+  createDashboard,
+  updateDashboard,
+  deleteDashboard,
+  getDashboardWidgets,
+  getDashboardWidget,
+  createDashboardWidget,
+  updateDashboardWidget,
+  deleteDashboardWidget,
+  getMetricValues,
+  createMetricValue,
+  deleteMetricValues
+} from "./pgStorage.metrics";
 
 export class PgStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
   
   constructor() {
     const PostgresSessionStore = connectPg(session);
@@ -463,5 +496,89 @@ export class PgStorage implements IStorage {
   async deleteImportedTrade(id: number): Promise<boolean> {
     const result = await db.delete(importedTrades).where(eq(importedTrades.id, id)).returning();
     return result.length > 0;
+  }
+  
+  // Custom Metrics methods
+  async getCustomMetrics(userId: number): Promise<CustomMetric[]> {
+    return getCustomMetrics(userId);
+  }
+  
+  async getCustomMetric(id: number): Promise<CustomMetric | undefined> {
+    return getCustomMetric(id);
+  }
+  
+  async createCustomMetric(metric: InsertCustomMetric): Promise<CustomMetric> {
+    return createCustomMetric(metric);
+  }
+  
+  async updateCustomMetric(id: number, metric: UpdateCustomMetric): Promise<CustomMetric | undefined> {
+    return updateCustomMetric(id, metric);
+  }
+  
+  async deleteCustomMetric(id: number): Promise<boolean> {
+    return deleteCustomMetric(id);
+  }
+  
+  async calculateMetric(metricId: number, userId: number, startDate?: Date, endDate?: Date): Promise<number> {
+    return calculateMetric(metricId, userId, startDate, endDate);
+  }
+  
+  // Dashboard methods
+  async getDashboards(userId: number): Promise<Dashboard[]> {
+    return getDashboards(userId);
+  }
+  
+  async getDefaultDashboard(userId: number): Promise<Dashboard | undefined> {
+    return getDefaultDashboard(userId);
+  }
+  
+  async getDashboard(id: number): Promise<Dashboard | undefined> {
+    return getDashboard(id);
+  }
+  
+  async createDashboard(dashboard: InsertDashboard): Promise<Dashboard> {
+    return createDashboard(dashboard);
+  }
+  
+  async updateDashboard(id: number, dashboard: UpdateDashboard): Promise<Dashboard | undefined> {
+    return updateDashboard(id, dashboard);
+  }
+  
+  async deleteDashboard(id: number): Promise<boolean> {
+    return deleteDashboard(id);
+  }
+  
+  // Dashboard Widget methods
+  async getDashboardWidgets(dashboardId: number): Promise<DashboardWidget[]> {
+    return getDashboardWidgets(dashboardId);
+  }
+  
+  async getDashboardWidget(id: number): Promise<DashboardWidget | undefined> {
+    return getDashboardWidget(id);
+  }
+  
+  async createDashboardWidget(widget: InsertDashboardWidget): Promise<DashboardWidget> {
+    return createDashboardWidget(widget);
+  }
+  
+  async updateDashboardWidget(id: number, widget: UpdateDashboardWidget): Promise<DashboardWidget | undefined> {
+    return updateDashboardWidget(id, widget);
+  }
+  
+  async deleteDashboardWidget(id: number): Promise<boolean> {
+    return deleteDashboardWidget(id);
+  }
+  
+  // Metric Values methods
+  async getMetricValues(metricId: number, userId: number, period?: string, limit?: number): Promise<MetricValue[]> {
+    return getMetricValues(metricId, userId, period, limit);
+  }
+  
+  async createMetricValue(value: InsertMetricValue): Promise<MetricValue> {
+    return createMetricValue(value);
+  }
+  
+  async deleteMetricValues(metricId: number): Promise<boolean> {
+    return deleteMetricValues(metricId);
   }
 }
