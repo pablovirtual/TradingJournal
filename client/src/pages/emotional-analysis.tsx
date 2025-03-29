@@ -23,9 +23,9 @@ function EmotionalInsights({ trade }: { trade: Trade }) {
             {format(new Date(trade.tradeDate), "d 'de' MMMM, yyyy", { locale: es })}
           </p>
         </div>
-        <div className={`px-2 py-1 rounded text-xs font-medium ${trade.outcome === "win" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-          {trade.outcome === "win" ? "Ganancia" : "Pérdida"} 
-          {trade.profitLoss && ` (${trade.profitLoss > 0 ? "+" : ""}${trade.profitLoss})`}
+        <div className={`px-2 py-1 rounded text-xs font-medium ${trade.isWin ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          {trade.isWin ? "Ganancia" : "Pérdida"} 
+          {trade.profitLoss && ` (${Number(trade.profitLoss) > 0 ? "+" : ""}${trade.profitLoss})`}
         </div>
       </div>
       
@@ -149,8 +149,16 @@ export default function EmotionalAnalysis() {
   
   // Calcular datos para el gráfico de correlación
   const correlationData = emotionalMetrics.map(metric => {
-    const winningTrades = filteredTrades.filter((t: Trade) => t.outcome === "win" && t[metric.id as keyof Trade] !== undefined);
-    const losingTrades = filteredTrades.filter((t: Trade) => t.outcome === "loss" && t[metric.id as keyof Trade] !== undefined);
+    // Filtrar operaciones cerradas (status = "closed") y con datos para la métrica actual
+    const closedTrades = filteredTrades.filter((t: Trade) => 
+      t.status === "closed" && 
+      t[metric.id as keyof Trade] !== undefined && 
+      t.isWin !== undefined
+    );
+    
+    // Separar entre ganadoras y perdedoras basado en el campo isWin
+    const winningTrades = closedTrades.filter((t: Trade) => t.isWin === true);
+    const losingTrades = closedTrades.filter((t: Trade) => t.isWin === false);
     
     const avgWinning = winningTrades.length 
       ? winningTrades.reduce((sum, t) => sum + (t[metric.id as keyof Trade] as number || 0), 0) / winningTrades.length
@@ -187,12 +195,18 @@ export default function EmotionalAnalysis() {
     return ranges.map(range => {
       const [min, max] = range.split('-').map(Number);
       
+      // Filtrar operaciones cerradas (status = "closed") y con datos para la métrica actual en el rango especificado
       const tradesInRange = filteredTrades.filter((t: Trade) => {
         const value = t[selectedMetric as keyof Trade] as number;
-        return value !== undefined && value >= min && value <= max;
+        return t.status === "closed" && 
+               t.isWin !== undefined && 
+               value !== undefined && 
+               value >= min && 
+               value <= max;
       });
       
-      const winningTrades = tradesInRange.filter(t => t.outcome === 'win');
+      // Contar operaciones ganadoras basadas en el campo isWin
+      const winningTrades = tradesInRange.filter(t => t.isWin === true);
       const winRate = tradesInRange.length ? (winningTrades.length / tradesInRange.length) * 100 : 0;
       
       return {
