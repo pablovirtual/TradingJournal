@@ -12,6 +12,24 @@ import {
   Tooltip, Legend, ResponsiveContainer 
 } from "recharts";
 
+// Mapa de traducción para estados psicológicos - disponible globalmente
+const psychologicalStateMap: {[key: string]: string} = {
+  "calm": "Calmado",
+  "focused": "Concentrado",
+  "anxious": "Ansioso",
+  "stressed": "Estresado",
+  "euphoric": "Eufórico",
+  "depressed": "Deprimido",
+  "frustrated": "Frustrado",
+  "insecure": "Inseguro",
+  "confident": "Confiado",
+  "impatient": "Impaciente",
+  "fearful": "Temeroso",
+  "greedy": "Codicioso",
+  "impulsive": "Impulsivo",
+  "tired": "Cansado"
+};
+
 // Componente para mostrar insights emocionales de una operación
 function EmotionalInsights({ trade }: { trade: Trade }) {
   return (
@@ -175,23 +193,7 @@ export default function EmotionalAnalysis() {
     };
   });
   
-  // Mapa de traducción para estados psicológicos
-  const psychologicalStateMap: {[key: string]: string} = {
-    "calm": "Calmado",
-    "focused": "Concentrado",
-    "anxious": "Ansioso",
-    "stressed": "Estresado",
-    "euphoric": "Eufórico",
-    "depressed": "Deprimido",
-    "frustrated": "Frustrado",
-    "insecure": "Inseguro",
-    "confident": "Confiado",
-    "impatient": "Impaciente",
-    "fearful": "Temeroso",
-    "greedy": "Codicioso",
-    "impulsive": "Impulsivo",
-    "tired": "Cansado"
-  };
+
 
   // Calcular datos para el gráfico de estados emocionales
   const emotionalStatesData = filteredTrades
