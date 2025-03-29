@@ -20,6 +20,24 @@ import fs from "fs";
 import { z } from "zod";
 import { setupAuth } from "./auth";
 
+// Mapa de traducción para estados psicológicos (inverso)
+const psychologicalStateReverseMap: {[key: string]: string} = {
+  "Calmado": "calm",
+  "Concentrado": "focused",
+  "Ansioso": "anxious",
+  "Estresado": "stressed",
+  "Eufórico": "euphoric",
+  "Deprimido": "depressed",
+  "Frustrado": "frustrated",
+  "Inseguro": "insecure",
+  "Confiado": "confident",
+  "Impaciente": "impatient",
+  "Temeroso": "fearful",
+  "Codicioso": "greedy",
+  "Impulsivo": "impulsive",
+  "Cansado": "tired"
+};
+
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "uploads");
 // Create uploads directory if it doesn't exist
@@ -1072,6 +1090,86 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
   
   // Registrar rutas de productividad
   registerProductivityRoutes(apiRouter, storage);
+  
+  // Mapa de traducción para estados psicológicos (español a código interno)
+  const psychologicalStateReverseMap: {[key: string]: string} = {
+    "Calmado": "calm",
+    "Concentrado": "focused",
+    "Ansioso": "anxious",
+    "Estresado": "stressed",
+    "Eufórico": "euphoric",
+    "Deprimido": "depressed",
+    "Frustrado": "frustrated",
+    "Inseguro": "insecure",
+    "Confiado": "confident",
+    "Impaciente": "impatient",
+    "Temeroso": "fearful",
+    "Codicioso": "greedy",
+    "Impulsivo": "impulsive",
+    "Cansado": "tired"
+  };
+
+  // Endpoint especial para normalizar estados psicológicos en todas las operaciones existentes
+  apiRouter.get('/normalize-psychological-states', requireAuth, async (req: Request, res: Response) => {
+    try {
+      // Obtener todas las operaciones
+      const trades = await storage.getTrades();
+      let updatedCount = 0;
+      let upToDateCount = 0;
+      
+      // Para cada operación, verificar y normalizar el estado psicológico
+      for (const trade of trades) {
+        if (trade.psychologicalState) {
+          let needsUpdate = false;
+          let normalizedState = trade.psychologicalState;
+          
+          // Si el estado es uno de los valores en español, convertirlo al código interno
+          if (psychologicalStateReverseMap[trade.psychologicalState]) {
+            normalizedState = psychologicalStateReverseMap[trade.psychologicalState];
+            needsUpdate = true;
+          } 
+          // Si el estado no es un código válido y no es un valor en español conocido
+          else if (!Object.keys(psychologicalStateReverseMap).includes(normalizedState) && 
+                  !Object.values(psychologicalStateReverseMap).includes(normalizedState)) {
+            // Intentar encontrar una coincidencia aproximada
+            const matchingKey = Object.keys(psychologicalStateReverseMap).find(key => 
+              key.toLowerCase() === trade.psychologicalState.toLowerCase()
+            );
+            
+            if (matchingKey) {
+              normalizedState = psychologicalStateReverseMap[matchingKey];
+              needsUpdate = true;
+            }
+          }
+          
+          // Si se necesita actualizar, hacerlo
+          if (needsUpdate) {
+            await storage.updateTrade(trade.id, {
+              ...trade,
+              psychologicalState: normalizedState
+            });
+            updatedCount++;
+          } else {
+            upToDateCount++;
+          }
+        }
+      }
+      
+      // Devolver respuesta con stats
+      res.json({
+        message: "Normalización completada",
+        stats: {
+          totalOperaciones: trades.length,
+          operacionesActualizadas: updatedCount,
+          operacionesYaNormalizadas: upToDateCount,
+          operacionesSinEstadoPsicologico: trades.length - updatedCount - upToDateCount
+        }
+      });
+    } catch (error) {
+      console.error("Error normalizando estados psicológicos:", error);
+      res.status(500).json({ message: "Error al normalizar estados psicológicos" });
+    }
+  });
   
   // Register API routes
   app.use('/api', apiRouter);

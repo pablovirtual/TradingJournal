@@ -988,10 +988,16 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                           <SelectItem value="calm">Calmado</SelectItem>
                           <SelectItem value="focused">Concentrado</SelectItem>
                           <SelectItem value="anxious">Ansioso</SelectItem>
+                          <SelectItem value="stressed">Estresado</SelectItem>
+                          <SelectItem value="euphoric">Eufórico</SelectItem>
+                          <SelectItem value="depressed">Deprimido</SelectItem>
+                          <SelectItem value="frustrated">Frustrado</SelectItem>
+                          <SelectItem value="insecure">Inseguro</SelectItem>
+                          <SelectItem value="confident">Confiado</SelectItem>
+                          <SelectItem value="impatient">Impaciente</SelectItem>
                           <SelectItem value="fearful">Temeroso</SelectItem>
                           <SelectItem value="greedy">Codicioso</SelectItem>
                           <SelectItem value="impulsive">Impulsivo</SelectItem>
-                          <SelectItem value="confident">Confiado</SelectItem>
                           <SelectItem value="tired">Cansado</SelectItem>
                         </SelectContent>
                       </Select>
