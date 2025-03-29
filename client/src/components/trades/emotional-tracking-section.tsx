@@ -17,18 +17,20 @@ interface EmotionalTrackingSectionProps {
 }
 
 const emotionalStates = [
-  "Calmado",
-  "Enfocado",
-  "Ansioso",
-  "Estresado",
-  "Eufórico",
-  "Deprimido",
-  "Frustrado",
-  "Inseguro",
-  "Confiado",
-  "Impaciente",
-  "Temeroso",
-  "Codicioso",
+  { value: "calm", label: "Calmado" },
+  { value: "focused", label: "Concentrado" },
+  { value: "anxious", label: "Ansioso" },
+  { value: "stressed", label: "Estresado" },
+  { value: "euphoric", label: "Eufórico" },
+  { value: "depressed", label: "Deprimido" },
+  { value: "frustrated", label: "Frustrado" },
+  { value: "insecure", label: "Inseguro" },
+  { value: "confident", label: "Confiado" },
+  { value: "impatient", label: "Impaciente" },
+  { value: "fearful", label: "Temeroso" },
+  { value: "greedy", label: "Codicioso" },
+  { value: "impulsive", label: "Impulsivo" },
+  { value: "tired", label: "Cansado" },
 ];
 
 export function EmotionalTrackingSection({
@@ -67,8 +69,8 @@ export function EmotionalTrackingSection({
                   </FormControl>
                   <SelectContent>
                     {emotionalStates.map((state) => (
-                      <SelectItem key={state} value={state}>
-                        {state}
+                      <SelectItem key={state.value} value={state.value}>
+                        {state.label}
                       </SelectItem>
                     ))}
                   </SelectContent>

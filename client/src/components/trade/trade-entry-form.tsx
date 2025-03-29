@@ -974,11 +974,14 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                       <FormLabel>Estado Psicológico</FormLabel>
                       <Select
                         value={field.value || ""}
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          console.log("Estado psicológico seleccionado:", value);
+                          field.onChange(value);
+                        }}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Tu estado mental" />
+                            <SelectValue placeholder="Selecciona tu estado psicológico" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -992,6 +995,9 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                           <SelectItem value="tired">Cansado</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormDescription>
+                        Selecciona cómo te sentías durante esta operación
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
