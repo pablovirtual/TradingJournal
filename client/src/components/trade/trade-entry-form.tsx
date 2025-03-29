@@ -66,7 +66,7 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
       status: tradeData.status || "open",
       rsi: tradeData.rsi ? parseFloat(tradeData.rsi) : undefined,
       ac: tradeData.ac ? parseFloat(tradeData.ac) : undefined,
-      dominantCycles: tradeData.dominantCycles ? parseFloat(tradeData.dominantCycles) : undefined,
+      dominantCycles: tradeData.dominantCycles || undefined,
       support: tradeData.support ? parseFloat(tradeData.support) : undefined,
       resistance: tradeData.resistance ? parseFloat(tradeData.resistance) : undefined,
       emaInclination: tradeData.emaInclination || "up",
@@ -1065,12 +1065,26 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   <FormField
                     control={form.control}
                     name="exitPrice"
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...fieldProps } }) => (
                       <FormItem>
                         <FormLabel>Precio de Salida</FormLabel>
                         <FormControl>
-                          <Input type="number" step="0.00001" placeholder="0.00" {...field} />
+                          <Input 
+                            type="number" 
+                            step="0.00001" 
+                            placeholder="0.00" 
+                            value={value || ""} 
+                            onChange={(e) => {
+                              const newValue = e.target.value ? parseFloat(e.target.value) : null;
+                              onChange(newValue);
+                              console.log("Nuevo precio de salida:", newValue);
+                            }}
+                            {...fieldProps} 
+                          />
                         </FormControl>
+                        <FormDescription>
+                          Precio al que cerraste la operación
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -1079,44 +1093,46 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
                   <FormField
                     control={form.control}
                     name="closeDate"
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...fieldProps } }) => (
                       <FormItem>
                         <FormLabel>Fecha y Hora de Cierre</FormLabel>
                         <FormControl>
                           <Input 
                             type="datetime-local" 
-                            value={field.value instanceof Date ? field.value.toISOString().slice(0, 16) : ""} 
+                            value={value instanceof Date ? value.toISOString().slice(0, 16) : ""} 
                             onChange={(e) => {
                               if (e.target.value) {
                                 // Formato recibido: YYYY-MM-DDThh:mm (ejemplo: 2023-12-31T15:30)
-                                // Debemos preservar la hora exacta seleccionada por el usuario
-                                // 1. Extraer fecha y hora del valor seleccionado
                                 const rawValue = e.target.value;
                                 console.log("Valor raw del campo closeDate:", rawValue);
                                 
-                                // 2. Crear fecha con la hora exacta seleccionada
                                 const [datePart, timePart] = rawValue.split('T');
                                 const [year, month, day] = datePart.split('-').map(Number);
                                 const [hours, minutes] = timePart.split(':').map(Number);
                                 
-                                // Crear un objeto Date que represente la fecha y hora LOCAL seleccionada
-                                // Para evitar que Date ajuste automáticamente la zona horaria, usamos UTC
-                                // para mantener los valores exactos que el usuario seleccionó
+                                // Usar UTC para mantener los valores exactos que el usuario seleccionó
                                 const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0, 0));
-                                console.log("Nueva estrategia - Fecha de cierre creada con UTC:", 
-                                  date.toISOString(), 
-                                  "Componentes:", {
-                                    año: year, mes: month, día: day,
-                                    hora: hours, minutos: minutes
-                                  });
-                                  
-                                field.onChange(date);
+                                console.log("Fecha de cierre creada:", date.toISOString());
+                                
+                                // Actualizar el valor en el formulario
+                                onChange(date);
+                                
+                                // Forzar la actualización del campo exitPrice si está vacío
+                                const formValues = form.getValues();
+                                if (!formValues.exitPrice) {
+                                  const exitPriceField = form.getValues("entryPrice");
+                                  form.setValue("exitPrice", exitPriceField);
+                                }
                               } else {
-                                field.onChange(null);
+                                onChange(null);
                               }
                             }}
+                            {...fieldProps}
                           />
                         </FormControl>
+                        <FormDescription>
+                          Selecciona la fecha y hora en que cerraste la operación
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -1153,8 +1169,41 @@ export default function TradeEntryForm({ onComplete, tradeData, isEditing = fals
               <Button type="button" variant="outline" onClick={() => form.reset()}>
                 Reiniciar
               </Button>
-              <Button type="submit" disabled={createTradeMutation.isPending}>
-                {createTradeMutation.isPending ? "Guardando..." : "Guardar Operación"}
+              <Button 
+                type="submit" 
+                disabled={createTradeMutation.isPending || updateTradeMutation.isPending}
+                onClick={() => {
+                  // Verificar si es una operación cerrada y tiene los datos necesarios
+                  if (status === "closed") {
+                    const formValues = form.getValues();
+                    
+                    // Si falta precio de salida, usar precio de entrada
+                    if (!formValues.exitPrice) {
+                      form.setValue("exitPrice", formValues.entryPrice);
+                    }
+                    
+                    // Si falta fecha de cierre, usar fecha actual
+                    if (!formValues.closeDate) {
+                      const now = new Date();
+                      // Crear fecha UTC para mantener exactamente los valores
+                      const date = new Date(Date.UTC(
+                        now.getFullYear(),
+                        now.getMonth(),
+                        now.getDate(),
+                        now.getHours(),
+                        now.getMinutes(),
+                        0,
+                        0
+                      ));
+                      form.setValue("closeDate", date);
+                    }
+
+                    console.log("Estado final del formulario antes de enviar:", form.getValues());
+                  }
+                }}
+              >
+                {(createTradeMutation.isPending || updateTradeMutation.isPending) ? 
+                  "Guardando..." : "Guardar Operación"}
               </Button>
             </div>
           </form>

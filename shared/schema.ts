@@ -76,7 +76,7 @@ export const trades = pgTable("trades", {
   // Technical indicators
   rsi: numeric("rsi"),
   ac: numeric("ac"),
-  dominantCycles: numeric("dominant_cycles"),
+  dominantCycles: text("dominant_cycles"),
   support: numeric("support"),
   resistance: numeric("resistance"),
   emaInclination: text("ema_inclination"), // "up", "down", or "sideways"
@@ -134,7 +134,7 @@ export const tradeFormSchema = tradeSchema.extend({
   closeDate: z.coerce.date().optional(),
   rsi: z.coerce.number().min(0).max(100).optional(),
   ac: z.coerce.number().optional(),
-  dominantCycles: z.coerce.number().optional(),
+  dominantCycles: z.string().optional(),
   support: z.coerce.number().optional(),
   resistance: z.coerce.number().optional(),
   
