@@ -129,12 +129,18 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         riskRewardRatio: tradeData.riskRewardRatio ? String(tradeData.riskRewardRatio) : undefined,
         // Convertir la fecha de string a objeto Date
         tradeDate: tradeData.tradeDate ? new Date(tradeData.tradeDate) : undefined,
+        // Añadir campos de cierre si están presentes y el estado es "closed"
+        exitPrice: tradeData.exitPrice ? String(tradeData.exitPrice) : undefined,
+        closeDate: tradeData.closeDate ? new Date(tradeData.closeDate) : undefined,
       };
       
       console.log("Data to validate:", dataToValidate);
       
-      // Validar los datos del trade usando el esquema
-      const validatedData = tradeSchema.parse(dataToValidate);
+      // Validar los datos del trade usando el esquema adecuado
+      // Si el trade está cerrado, usar el esquema de actualización que incluye exitPrice y closeDate
+      const validatedData = tradeData.status === "closed" 
+        ? tradeUpdateSchema.parse(dataToValidate) 
+        : tradeSchema.parse(dataToValidate);
       
       console.log("Validated data:", validatedData);
       
@@ -158,6 +164,38 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
         if (riskAmount > 0 && rewardAmount > 0) {
           validatedData.riskRewardRatio = String((rewardAmount / riskAmount).toFixed(2));
         }
+      }
+      
+      // Si el trade se está creando con estado "closed", calcular P/L
+      if (validatedData.status === "closed" && validatedData.exitPrice) {
+        const direction = validatedData.direction;
+        const entryPrice = Number(validatedData.entryPrice);
+        const exitPrice = Number(validatedData.exitPrice);
+        const positionSize = Number(validatedData.positionSize);
+        
+        let profitLoss;
+        
+        if (direction === "long") {
+          profitLoss = (exitPrice - entryPrice) * positionSize;
+        } else { // short
+          profitLoss = (entryPrice - exitPrice) * positionSize;
+        }
+        
+        // Agregar P/L al objeto validado
+        validatedData.profitLoss = String(profitLoss.toFixed(2));
+        validatedData.profitLossPercentage = String(((profitLoss / (entryPrice * positionSize)) * 100).toFixed(2));
+        validatedData.isWin = profitLoss > 0;
+        
+        // Asegurar que tengamos una fecha de cierre
+        if (!validatedData.closeDate) {
+          validatedData.closeDate = new Date();
+        }
+        
+        console.log("Calculado P/L para nuevo trade cerrado:", { 
+          profitLoss: validatedData.profitLoss,
+          profitLossPercentage: validatedData.profitLossPercentage,
+          isWin: validatedData.isWin
+        });
       }
       
       // Crear el trade en el almacenamiento
