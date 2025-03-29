@@ -82,7 +82,7 @@ function EmotionalInsights({ trade }: { trade: Trade }) {
         {trade.psychologicalState && (
           <div className="bg-slate-50 p-2 rounded-md">
             <div className="text-xs text-gray-500">Estado Psicológico</div>
-            <div className="font-medium">{trade.psychologicalState}</div>
+            <div className="font-medium">{psychologicalStateMap[trade.psychologicalState] || trade.psychologicalState}</div>
           </div>
         )}
       </div>
@@ -175,15 +175,38 @@ export default function EmotionalAnalysis() {
     };
   });
   
+  // Mapa de traducción para estados psicológicos
+  const psychologicalStateMap: {[key: string]: string} = {
+    "calm": "Calmado",
+    "focused": "Concentrado",
+    "anxious": "Ansioso",
+    "stressed": "Estresado",
+    "euphoric": "Eufórico",
+    "depressed": "Deprimido",
+    "frustrated": "Frustrado",
+    "insecure": "Inseguro",
+    "confident": "Confiado",
+    "impatient": "Impaciente",
+    "fearful": "Temeroso",
+    "greedy": "Codicioso",
+    "impulsive": "Impulsivo",
+    "tired": "Cansado"
+  };
+
   // Calcular datos para el gráfico de estados emocionales
   const emotionalStatesData = filteredTrades
     .filter((t: Trade) => t.psychologicalState)
     .reduce((acc: {estado: string, cantidad: number}[], trade: Trade) => {
-      const existingState = acc.find(s => s.estado === trade.psychologicalState);
+      if (!trade.psychologicalState) return acc;
+      
+      // Usar el texto descriptivo en español o el código si no hay traducción
+      const estadoMostrado = psychologicalStateMap[trade.psychologicalState] || trade.psychologicalState;
+      
+      const existingState = acc.find(s => s.estado === estadoMostrado);
       if (existingState) {
         existingState.cantidad += 1;
-      } else if (trade.psychologicalState) {
-        acc.push({ estado: trade.psychologicalState, cantidad: 1 });
+      } else {
+        acc.push({ estado: estadoMostrado, cantidad: 1 });
       }
       return acc;
     }, [])
@@ -252,7 +275,8 @@ export default function EmotionalAnalysis() {
         }
       });
       
-      return mostCommon;
+      // Traducir el código al nombre en español
+      return psychologicalStateMap[mostCommon] || mostCommon;
     })()
   };
   
