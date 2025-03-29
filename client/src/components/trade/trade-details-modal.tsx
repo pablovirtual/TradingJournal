@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { Trade } from "@shared/schema";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, Heart, Brain, Target } from "lucide-react";
 import { useMemo } from "react";
 
 interface TradeDetailsModalProps {
@@ -11,6 +11,24 @@ interface TradeDetailsModalProps {
   onClose: () => void;
   trade: Trade;
 }
+
+// Mapa de traducción para estados psicológicos
+const psychologicalStateMap: {[key: string]: string} = {
+  "calm": "Calmado",
+  "focused": "Concentrado",
+  "anxious": "Ansioso",
+  "stressed": "Estresado",
+  "euphoric": "Eufórico",
+  "depressed": "Deprimido",
+  "frustrated": "Frustrado",
+  "insecure": "Inseguro",
+  "confident": "Confiado",
+  "impatient": "Impaciente",
+  "fearful": "Temeroso",
+  "greedy": "Codicioso",
+  "impulsive": "Impulsivo",
+  "tired": "Cansado"
+};
 
 export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetailsModalProps) {
   // Procesamos los valores para asegurar el correcto manejo de tipos
@@ -20,6 +38,12 @@ export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetai
   
   // URL segura para la imagen
   const safeImageUrl = trade.imageUrl || "";
+  
+  // Verificar si hay datos emocionales
+  const hasEmotionalData = trade.emotionalIntensity || trade.stressLevel || 
+                           trade.confidence || trade.focusLevel || 
+                           trade.fearLevel || trade.greedLevel || 
+                           trade.impulsivity || trade.psychologicalState;
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -149,6 +173,109 @@ export default function TradeDetailsModal({ isOpen, onClose, trade }: TradeDetai
                 </div>
               </div>
             </div>
+            
+            {hasEmotionalData && (
+              <>
+                <h4 className="text-lg font-medium mt-6 mb-4">
+                  <Heart className="inline-block mr-2 h-5 w-5 text-red-500" />
+                  Emotional Analysis
+                </h4>
+                
+                <div className="space-y-3">
+                  {trade.psychologicalState && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Estado Psicológico:</div>
+                      <div className="w-2/3">
+                        <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                          <Brain className="mr-1 h-3 w-3" />
+                          {psychologicalStateMap[trade.psychologicalState] || trade.psychologicalState}
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {trade.emotionalIntensity !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Intensidad Emocional:</div>
+                      <div className="w-2/3">{trade.emotionalIntensity}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.stressLevel !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Nivel de Estrés:</div>
+                      <div className="w-2/3">{trade.stressLevel}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.confidence !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Confianza:</div>
+                      <div className="w-2/3">{trade.confidence}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.focusLevel !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Concentración:</div>
+                      <div className="w-2/3">{trade.focusLevel}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.impulsivity !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Impulsividad:</div>
+                      <div className="w-2/3">{trade.impulsivity}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.fearLevel !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Nivel de Miedo:</div>
+                      <div className="w-2/3">{trade.fearLevel}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.greedLevel !== undefined && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Nivel de Codicia:</div>
+                      <div className="w-2/3">{trade.greedLevel}/10</div>
+                    </div>
+                  )}
+                  
+                  {trade.conviction && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Convicción:</div>
+                      <div className="w-2/3">
+                        <Badge variant={
+                          trade.conviction === "high" ? "default" : 
+                          trade.conviction === "medium" ? "secondary" : 
+                          "outline"
+                        }>
+                          {trade.conviction === "high" ? "Alta" : 
+                          trade.conviction === "medium" ? "Media" : 
+                          trade.conviction === "low" ? "Baja" : trade.conviction}
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {trade.emotionalTrigger && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Disparador Emocional:</div>
+                      <div className="w-2/3">{trade.emotionalTrigger}</div>
+                    </div>
+                  )}
+                  
+                  {trade.emotionalNotes && (
+                    <div className="flex">
+                      <div className="w-1/3 text-muted-foreground">Notas Emocionales:</div>
+                      <div className="w-2/3 text-sm">{trade.emotionalNotes}</div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
           
           <div>
