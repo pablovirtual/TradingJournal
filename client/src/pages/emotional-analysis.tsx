@@ -9,7 +9,8 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { 
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, Legend, ResponsiveContainer 
+  Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid,
+  PolarAngleAxis, PolarRadiusAxis, Radar
 } from "recharts";
 
 // Mapa de traducción para estados psicológicos - disponible globalmente
@@ -282,6 +283,48 @@ export default function EmotionalAnalysis() {
     })()
   };
   
+  // Calcular datos para el gráfico de radar por tipo de resultado (ganadas/perdidas)
+  const radarChartData = (() => {
+    // Filtrar operaciones cerradas
+    const closedTrades = filteredTrades.filter((t: Trade) => 
+      t.status === "closed" && t.isWin !== undefined
+    );
+    
+    // Separar operaciones ganadoras y perdedoras
+    const winningTrades = closedTrades.filter((t: Trade) => t.isWin === true);
+    const losingTrades = closedTrades.filter((t: Trade) => t.isWin === false);
+    const neutralTrades = closedTrades.filter((t: Trade) => t.isWin === undefined);
+    
+    // Función para calcular promedios
+    const calculateAverage = (trades: Trade[], field: string) => {
+      const validTrades = trades.filter(t => t[field as keyof Trade] !== undefined);
+      if (validTrades.length === 0) return 0;
+      
+      return validTrades.reduce((sum, t) => sum + (t[field as keyof Trade] as number || 0), 0) / validTrades.length;
+    };
+    
+    // Crear datos para el gráfico de radar con todas las métricas emocionales
+    const metrics = [
+      { key: "emotionalIntensity", name: "Intensidad" },
+      { key: "stressLevel", name: "Estrés" },
+      { key: "confidence", name: "Confianza" },
+      { key: "focusLevel", name: "Concentración" },
+      { key: "impulsivity", name: "Impulsividad" },
+      { key: "fearLevel", name: "Miedo" },
+      { key: "greedLevel", name: "Codicia" }
+    ];
+    
+    // Transformar los datos para el gráfico de radar
+    return metrics.map(metric => {
+      return {
+        metric: metric.name,
+        ganadas: Number(calculateAverage(winningTrades, metric.key).toFixed(1)),
+        perdidas: Number(calculateAverage(losingTrades, metric.key).toFixed(1)),
+        general: Number(calculateAverage(closedTrades, metric.key).toFixed(1))
+      };
+    });
+  })();
+  
   // Comprobar si hay suficientes datos emocionales para mostrar análisis
   const hasEmotionalData = filteredTrades.some((trade: Trade) => 
     trade.emotionalIntensity || trade.stressLevel || trade.confidence || 
@@ -362,9 +405,10 @@ export default function EmotionalAnalysis() {
             </div>
             
             <Tabs defaultValue="timeline" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5">
                 <TabsTrigger value="timeline">Línea de Tiempo</TabsTrigger>
                 <TabsTrigger value="correlation">Correlación</TabsTrigger>
+                <TabsTrigger value="radar">Gráfico Araña</TabsTrigger>
                 <TabsTrigger value="states">Estados Emocionales</TabsTrigger>
                 <TabsTrigger value="winrate">Tasa de Acierto</TabsTrigger>
               </TabsList>
@@ -457,6 +501,45 @@ export default function EmotionalAnalysis() {
                         <p className="text-center text-muted-foreground mt-2 max-w-md">
                           Para ver este gráfico, necesitas tener operaciones cerradas (con resultado ganancia o pérdida) 
                           que incluyan datos emocionales. Registra más métricas emocionales en tus operaciones.
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              {/* Pestaña de gráfico de radar */}
+              <TabsContent value="radar" className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Gráfico Araña de Métricas Emocionales</CardTitle>
+                    <CardDescription>
+                      Visualización multidimensional de tus métricas emocionales
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {radarChartData.some(item => item.ganadas > 0 || item.perdidas > 0 || item.general > 0) ? (
+                      <div className="h-[400px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarChartData}>
+                            <PolarGrid />
+                            <PolarAngleAxis dataKey="metric" />
+                            <PolarRadiusAxis angle={30} domain={[0, 10]} />
+                            <Radar name="General" dataKey="general" stroke="#6366f1" fill="#6366f1" fillOpacity={0.4} />
+                            <Radar name="Operaciones Ganadas" dataKey="ganadas" stroke="#4ADE80" fill="#4ADE80" fillOpacity={0.4} />
+                            <Radar name="Operaciones Perdidas" dataKey="perdidas" stroke="#F87171" fill="#F87171" fillOpacity={0.4} />
+                            <Legend />
+                            <Tooltip formatter={(value) => [`${value}/10`]} />
+                          </RadarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <div className="h-[400px] w-full flex flex-col items-center justify-center">
+                        <div className="text-4xl text-gray-300 mb-4">📊</div>
+                        <h3 className="text-xl font-medium text-gray-500">No hay suficientes datos para el gráfico araña</h3>
+                        <p className="text-center text-muted-foreground mt-2 max-w-md">
+                          Para ver este gráfico, necesitas tener operaciones con múltiples métricas emocionales registradas.
+                          Registra datos de estrés, confianza, concentración y otras métricas en tus operaciones.
                         </p>
                       </div>
                     )}
