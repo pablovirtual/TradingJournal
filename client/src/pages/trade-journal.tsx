@@ -137,13 +137,53 @@ export default function TradeJournal() {
     setShowEditTradeForm(true);
   };
 
-  const handleCloseEditTradeForm = () => {
+  const handleCloseEditTradeForm = async () => {
     setShowEditTradeForm(false);
+    
+    // Si hay una operación seleccionada, actualizamos sus datos
+    if (selectedTrade?.id) {
+      try {
+        // Obtener los datos actualizados de la operación
+        const response = await fetch(`/api/trades/${selectedTrade.id}`);
+        if (response.ok) {
+          const updatedTrade = await response.json();
+          
+          // Actualizar la operación seleccionada con los datos frescos
+          if (updatedTrade) {
+            setSelectedTrade(updatedTrade);
+            // Si queremos mostrar los detalles de la operación después de editar
+            setShowTradeDetailsModal(true);
+            return;
+          }
+        }
+      } catch (error) {
+        console.error("Error al actualizar los datos de la operación:", error);
+      }
+    }
+    
+    // Si hay algún error o no hay operación seleccionada, limpiamos el estado
     setSelectedTrade(null);
   };
 
-  const handleViewTrade = (trade: Trade) => {
-    setSelectedTrade(trade);
+  const handleViewTrade = async (trade: Trade) => {
+    try {
+      // Obtener datos actualizados del servidor antes de mostrar
+      const response = await fetch(`/api/trades/${trade.id}`);
+      if (response.ok) {
+        const freshTrade = await response.json();
+        if (freshTrade) {
+          setSelectedTrade(freshTrade);
+        } else {
+          setSelectedTrade(trade); // Fallback a los datos proporcionados si hay error
+        }
+      } else {
+        setSelectedTrade(trade);
+      }
+    } catch (error) {
+      console.error("Error al obtener los datos actualizados:", error);
+      setSelectedTrade(trade); // Usar los datos proporcionados en caso de error
+    }
+    
     setShowTradeDetailsModal(true);
   };
 
