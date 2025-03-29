@@ -353,35 +353,46 @@ export default function EmotionalAnalysis() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-[400px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart
-                          data={timelineData}
-                          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="fecha" />
-                          <YAxis domain={[0, 10]} />
-                          <Tooltip
-                            formatter={(value, name, props) => {
-                              if (name === selectedMetric) {
-                                return [`${value}/10`, emotionalMetrics.find(m => m.id === selectedMetric)?.name];
-                              }
-                              return [value, name];
-                            }}
-                            labelFormatter={(label) => `Fecha: ${label}`}
-                          />
-                          <Legend />
-                          <Line
-                            type="monotone"
-                            dataKey={selectedMetric}
-                            name={emotionalMetrics.find(m => m.id === selectedMetric)?.name}
-                            stroke="#6366f1"
-                            activeDot={{ r: 8 }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
+                    {timelineData.length > 0 ? (
+                      <div className="h-[400px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart
+                            data={timelineData}
+                            margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="fecha" />
+                            <YAxis domain={[0, 10]} />
+                            <Tooltip
+                              formatter={(value, name, props) => {
+                                if (name === selectedMetric) {
+                                  return [`${value}/10`, emotionalMetrics.find(m => m.id === selectedMetric)?.name];
+                                }
+                                return [value, name];
+                              }}
+                              labelFormatter={(label) => `Fecha: ${label}`}
+                            />
+                            <Legend />
+                            <Line
+                              type="monotone"
+                              dataKey={selectedMetric}
+                              name={emotionalMetrics.find(m => m.id === selectedMetric)?.name}
+                              stroke="#6366f1"
+                              activeDot={{ r: 8 }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <div className="h-[400px] w-full flex flex-col items-center justify-center">
+                        <div className="text-4xl text-gray-300 mb-4">📅</div>
+                        <h3 className="text-xl font-medium text-gray-500">No hay datos para mostrar la evolución</h3>
+                        <p className="text-center text-muted-foreground mt-2 max-w-md">
+                          Para ver este gráfico, necesitas tener operaciones con el campo {emotionalMetrics.find(m => m.id === selectedMetric)?.name} registrado.
+                          Prueba a seleccionar otra métrica emocional o agregar más datos a tus operaciones.
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -396,22 +407,33 @@ export default function EmotionalAnalysis() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-[400px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={correlationData}
-                          margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="name" />
-                          <YAxis domain={[0, 10]} />
-                          <Tooltip />
-                          <Legend />
-                          <Bar dataKey="ganancia" fill="#4ADE80" name="Operaciones Ganadoras" />
-                          <Bar dataKey="pérdida" fill="#F87171" name="Operaciones Perdedoras" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    {correlationData.some(item => item.ganancia > 0 || item.pérdida > 0) ? (
+                      <div className="h-[400px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={correlationData}
+                            margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="name" />
+                            <YAxis domain={[0, 10]} />
+                            <Tooltip />
+                            <Legend />
+                            <Bar dataKey="ganancia" fill="#4ADE80" name="Operaciones Ganadoras" />
+                            <Bar dataKey="pérdida" fill="#F87171" name="Operaciones Perdedoras" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <div className="h-[400px] w-full flex flex-col items-center justify-center">
+                        <div className="text-4xl text-gray-300 mb-4">🔍</div>
+                        <h3 className="text-xl font-medium text-gray-500">No hay suficientes datos para la comparación</h3>
+                        <p className="text-center text-muted-foreground mt-2 max-w-md">
+                          Para ver este gráfico, necesitas tener operaciones cerradas (con resultado ganancia o pérdida) 
+                          que incluyan datos emocionales. Registra más métricas emocionales en tus operaciones.
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -426,21 +448,33 @@ export default function EmotionalAnalysis() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-[400px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={emotionalStatesData}
-                          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="estado" />
-                          <YAxis />
-                          <Tooltip />
-                          <Legend />
-                          <Bar dataKey="cantidad" fill="#6366f1" name="Número de operaciones" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    {emotionalStatesData.length > 0 ? (
+                      <div className="h-[400px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={emotionalStatesData}
+                            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="estado" />
+                            <YAxis />
+                            <Tooltip />
+                            <Legend />
+                            <Bar dataKey="cantidad" fill="#6366f1" name="Número de operaciones" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <div className="h-[400px] w-full flex flex-col items-center justify-center">
+                        <div className="text-4xl text-gray-300 mb-4">📊</div>
+                        <h3 className="text-xl font-medium text-gray-500">No hay datos de estados psicológicos</h3>
+                        <p className="text-center text-muted-foreground mt-2 max-w-md">
+                          Para ver este gráfico, registra el campo "Estado Psicológico" en tus operaciones. 
+                          Este campo te permite etiquetar cómo te sentías durante la operación: calmado, 
+                          ansioso, eufórico, etc.
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -455,27 +489,38 @@ export default function EmotionalAnalysis() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-[400px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={winRateByMetricRange}
-                          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="rango" />
-                          <YAxis domain={[0, 100]} tickFormatter={(value) => `${value}%`} />
-                          <Tooltip 
-                            formatter={(value, name) => {
-                              if (name === "ratio") return [`${value}%`, "Tasa de Acierto"];
-                              return [value, name === "cantidad" ? "Número de operaciones" : name];
-                            }}
-                          />
-                          <Legend />
-                          <Bar dataKey="ratio" fill="#6366f1" name="Tasa de Acierto %" />
-                          <Bar dataKey="cantidad" fill="#94A3B8" name="Número de operaciones" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    {winRateByMetricRange.some(range => range.cantidad > 0) ? (
+                      <div className="h-[400px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={winRateByMetricRange}
+                            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="rango" />
+                            <YAxis domain={[0, 100]} tickFormatter={(value) => `${value}%`} />
+                            <Tooltip 
+                              formatter={(value, name) => {
+                                if (name === "ratio") return [`${value}%`, "Tasa de Acierto"];
+                                return [value, name === "cantidad" ? "Número de operaciones" : name];
+                              }}
+                            />
+                            <Legend />
+                            <Bar dataKey="ratio" fill="#6366f1" name="Tasa de Acierto %" />
+                            <Bar dataKey="cantidad" fill="#94A3B8" name="Número de operaciones" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    ) : (
+                      <div className="h-[400px] w-full flex flex-col items-center justify-center">
+                        <div className="text-4xl text-gray-300 mb-4">📈</div>
+                        <h3 className="text-xl font-medium text-gray-500">No hay suficientes datos para este análisis</h3>
+                        <p className="text-center text-muted-foreground mt-2 max-w-md">
+                          Para ver este gráfico, necesitas tener operaciones cerradas con el campo {emotionalMetrics.find(m => m.id === selectedMetric)?.name} registrado.
+                          Prueba a seleccionar otra métrica emocional o agregar más datos a tus operaciones.
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
