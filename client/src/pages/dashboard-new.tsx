@@ -136,28 +136,66 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
         {isLoadingStats ? (
           // Skeleton para estadísticas
           <>
-            {[1, 2, 3, 4].map((i) => (
+            {[1, 2, 3, 4, 5].map((i) => (
               <StatsCardSkeleton key={i} />
             ))}
           </>
         ) : (
           // Cards de estadísticas reales
           <>
-            {performanceMetrics.map((metric, index) => (
-              <StatsCard
-                key={index}
-                title={metric.title}
-                value={metric.value}
-                icon={metric.icon}
-                colorClass={metric.colorClass}
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: `${index * 100}ms` }}
-              />
-            ))}
+            {/* Win Rate Card */}
+            <StatsCard
+              title="Win Rate"
+              value={stats.winRate ? `${stats.winRate}%` : "0%"}
+              icon="chart-line"
+              colorClass="text-green-500 bg-green-100"
+              className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
+              style={{ animationDelay: '0ms' }}
+            />
+            
+            {/* Loss Rate Card */}
+            <StatsCard
+              title="Loss Rate"
+              value={`${(100 - stats.winRate).toFixed(1)}%`}
+              icon="chart-pie"
+              colorClass="text-red-500 bg-red-100"
+              className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
+              style={{ animationDelay: '100ms' }}
+            />
+            
+            {/* Total Trades Card */}
+            <StatsCard
+              title="Total Trades"
+              value={`${trades.length}`}
+              icon="exchange-alt"
+              colorClass="text-blue-500 bg-blue-100"
+              className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
+              style={{ animationDelay: '200ms' }}
+            />
+            
+            {/* Winning Trades Card */}
+            <StatsCard
+              title="Winning Trades"
+              value={`${closedTrades.filter((trade: Trade) => trade.isWin).length}`}
+              icon="chart-line"
+              colorClass="text-green-500 bg-green-100"
+              className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
+              style={{ animationDelay: '300ms' }}
+            />
+            
+            {/* Losing Trades Card */}
+            <StatsCard
+              title="Losing Trades"
+              value={`${closedTrades.filter((trade: Trade) => trade.isWin === false).length}`}
+              icon="chart-line"
+              colorClass="text-red-500 bg-red-100"
+              className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
+              style={{ animationDelay: '400ms' }}
+            />
           </>
         )}
       </div>
