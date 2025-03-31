@@ -186,73 +186,49 @@ export default function Dashboard() {
         </div>
       </motion.div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-8">
-        {isLoadingStats ? (
-          // Skeleton para estadísticas
-          <>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <StatsCardSkeleton key={i} />
-            ))}
-          </>
-        ) : (
-          // Cards de estadísticas reales
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
-              {/* Win Rate Card */}
-              <StatsCard
-                title="Win Rate"
-                value={stats.winRate ? `${stats.winRate}%` : "0%"}
-                icon="chart-line"
-                colorClass="text-green-500 bg-green-100"
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: '0ms' }}
-              />
-              
-              {/* Loss Rate Card */}
-              <StatsCard
-                title="Loss Rate"
-                value={`${lossRate.toFixed(2)}%`}
-                icon="chart-pie"
-                colorClass="text-red-500 bg-red-100"
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: '100ms' }}
-              />
-            </div>
-              
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Total Trades Card */}
-              <StatsCard
-                title="Total Trades"
-                value={`${trades.length}`}
-                icon="exchange-alt"
-                colorClass="text-blue-500 bg-blue-100"
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: '200ms' }}
-              />
-              
-              {/* Winning Trades Card */}
-              <StatsCard
-                title="Winning Trades"
-                value={`${closedTrades.filter((trade: Trade) => trade.isWin).length}`}
-                icon="chart-line"
-                colorClass="text-green-500 bg-green-100"
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: '300ms' }}
-              />
-              
-              {/* Losing Trades Card */}
-              <StatsCard
-                title="Losing Trades"
-                value={`${closedTrades.filter((trade: Trade) => trade.isWin === false).length}`}
-                icon="chart-line"
-                colorClass="text-red-500 bg-red-100"
-                className="animate-in fade-in-50 duration-300 slide-in-from-bottom-3"
-                style={{ animationDelay: '400ms' }}
-              />
-            </div>
-          </div>
-        )}
+      {/* Cards de estadísticas */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {/* Win Rate Card */}
+        <StatsCard
+          title="Win Rate"
+          value={stats.winRate ? `${stats.winRate}%` : "0%"}
+          icon="chart-line"
+          colorClass="text-green-500 bg-green-100"
+        />
+        
+        {/* Loss Rate Card */}
+        <StatsCard
+          title="Loss Rate"
+          value={`${lossRate.toFixed(1)}%`}
+          icon="chart-pie"
+          colorClass="text-red-500 bg-red-100"
+        />
+        
+        {/* Total Trades Card */}
+        <StatsCard
+          title="Total Trades"
+          value={`${trades.length}`}
+          icon="exchange-alt"
+          colorClass="text-blue-500 bg-blue-100"
+        />
+        
+        {/* Winning Trades Card */}
+        <StatsCard
+          title="Winning Trades" 
+          value={`${closedTrades.filter((trade: Trade) => trade.isWin).length}`}
+          icon="chart-line"
+          colorClass="text-green-500 bg-green-100"
+        />
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-8">
+        {/* Losing Trades Card */}
+        <StatsCard
+          title="Losing Trades"
+          value={`${closedTrades.filter((trade: Trade) => trade.isWin === false).length}`}
+          icon="chart-line"
+          colorClass="text-red-500 bg-red-100"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
