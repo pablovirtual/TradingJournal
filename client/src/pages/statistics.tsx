@@ -288,14 +288,18 @@ export default function Statistics() {
                   <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : (
-                <BarChart
-                  data={symbolPerformance}
-                  xField="name"
-                  yField="value"
-                  categories={["value"]}
-                  colors={["#28a745", "#dc3545"]} // Solo usamos colores verde y rojo
-                  layout="vertical"
-                />
+                <>
+                  {/* Debug: Mostrar los datos en la consola */}
+                  {console.log("SymbolPerformance data:", symbolPerformance)}
+                  <BarChart
+                    data={symbolPerformance}
+                    xField="name"
+                    yField="value"
+                    categories={["value"]}
+                    colors={["#28a745", "#dc3545"]} // Solo usamos colores verde y rojo
+                    layout="vertical"
+                  />
+                </>
               )}
             </CardContent>
           </Card>
