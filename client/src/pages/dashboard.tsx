@@ -82,6 +82,9 @@ export default function Dashboard() {
     };
   });
 
+  // Calcular Loss Rate
+  const lossRate = stats.winRate ? (100 - stats.winRate) : 0;
+
   // Performance metrics
   const performanceMetrics = [
     {
@@ -89,6 +92,12 @@ export default function Dashboard() {
       value: stats.winRate ? `${stats.winRate}%` : "0%",
       icon: "chart-line",
       colorClass: "text-green-500 bg-green-100"
+    },
+    {
+      title: "Loss Rate",
+      value: `${lossRate.toFixed(2)}%`,
+      icon: "chart-pie",
+      colorClass: "text-red-500 bg-red-100"
     },
     {
       title: "Total Trades",
@@ -172,7 +181,7 @@ export default function Dashboard() {
             <Plus className="mr-2 h-4 w-4" /> New Trade
           </Button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -269,6 +278,6 @@ export default function Dashboard() {
           <TradeEntryForm onComplete={() => setShowNewTradeForm(false)} />
         </DialogContent>
       </Dialog>
-    </div>
+    </motion.div>
   );
 }

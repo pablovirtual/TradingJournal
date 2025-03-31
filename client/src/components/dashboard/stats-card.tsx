@@ -9,7 +9,8 @@ import {
   Users,
   ArrowUpRight,
   ArrowDownRight,
-  Activity
+  Activity,
+  PieChart
 } from "lucide-react";
 
 interface StatsCardProps {
@@ -44,6 +45,8 @@ export default function StatsCard({ title, value, icon, colorClass, className = 
         return <Activity className="h-5 w-5" />;
       case "bar-chart":
         return <BarChart className="h-5 w-5" />;
+      case "chart-pie":
+        return <PieChart className="h-5 w-5" />;
       default:
         return <Activity className="h-5 w-5" />;
     }
