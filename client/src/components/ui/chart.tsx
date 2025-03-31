@@ -206,7 +206,20 @@ export function BarChart({
               dataKey={category}
               fill={colors[index % colors.length]}
               radius={[4, 4, 0, 0]}
-            />
+            >
+              {/* Aplicar colores dinámicamente basado en si los valores son positivos o negativos */}
+              {Array.isArray(colors) && colors.length > 1 && 
+                data.map((entry, i) => {
+                  // Si estamos en un layout vertical, usamos el primer color para positivos y el segundo para negativos
+                  const value = entry[categories[0]];
+                  const colorIndex = layout === "vertical" && value !== undefined 
+                    ? (Number(value) >= 0 ? 0 : 1)  // 0 para verde (positivo), 1 para rojo (negativo)
+                    : i % colors.length;
+                  
+                  return <Cell key={`cell-${i}`} fill={colors[colorIndex]} />;
+                })
+              }
+            </Bar>
           ))}
         </RechartsBarChart>
       </ResponsiveContainer>

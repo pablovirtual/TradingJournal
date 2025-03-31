@@ -293,7 +293,7 @@ export default function Statistics() {
                   xField="name"
                   yField="value"
                   categories={["value"]}
-                  colors={symbolPerformance.map(item => Number(item.value) >= 0 ? "#28a745" : "#dc3545")}
+                  colors={["#28a745", "#dc3545"]} // Solo usamos colores verde y rojo
                   layout="vertical"
                 />
               )}
