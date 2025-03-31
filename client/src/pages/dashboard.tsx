@@ -118,6 +118,9 @@ export default function Dashboard() {
       colorClass: "text-red-500 bg-red-100"
     }
   ];
+  
+  // Consola para depuración
+  console.log("Performance Metrics:", performanceMetrics);
 
   // Controlador para refrescar datos
   const [isRefreshing, setIsRefreshing] = useState(false);
