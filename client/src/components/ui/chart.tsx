@@ -153,7 +153,10 @@ export function BarChart({
 }: BarChartProps) {
   const chartId = React.useId().replace(/:/g, "");
   
-  // Layout determines which axis gets the data key
+  // Debug data
+  console.log("BarChart data:", data);
+  console.log("Categories:", categories);
+  console.log("Layout:", layout);
   
   return (
     <div style={{ width: "100%", height: height }}>
@@ -162,15 +165,19 @@ export function BarChart({
           data={data}
           layout={layout}
           margin={{
-            top: 10,
+            top: 20,
             right: 30,
-            left: 0,
-            bottom: 0,
+            left: 20,  // Aumentar el margen izquierdo para etiquetas
+            bottom: 20, // Aumentar el margen inferior para etiquetas
           }}
           className={chartId}
+          barCategoryGap={10} // Espacio entre categorías de barras
         >
           {showGrid && <CartesianGrid strokeDasharray="3 3" opacity={0.2} />}
+          
+          {/* Configuración de ejes según layout */}
           {layout === "horizontal" ? (
+            // Horizontal layout - X Axis muestra categorías
             <XAxis 
               dataKey={xField} 
               tick={{ fontSize: 12 }} 
@@ -178,41 +185,52 @@ export function BarChart({
               axisLine={{ stroke: "#e5e7eb" }}
             />
           ) : (
+            // Vertical layout - Y Axis muestra categorías
             <YAxis 
               dataKey={xField} 
+              type="category"
               tick={{ fontSize: 12 }} 
               tickLine={false}
               axisLine={{ stroke: "#e5e7eb" }}
+              width={80} // Ancho fijo para las etiquetas
             />
           )}
+          
           {layout === "horizontal" ? (
+            // Horizontal layout - Y Axis muestra valores
             <YAxis 
               tick={{ fontSize: 12 }} 
               tickLine={false}
               axisLine={{ stroke: "#e5e7eb" }}
             />
           ) : (
+            // Vertical layout - X Axis muestra valores
             <XAxis 
+              type="number"
               tick={{ fontSize: 12 }} 
               tickLine={false}
               axisLine={{ stroke: "#e5e7eb" }}
+              domain={['auto', 'auto']} // Auto-escalar el dominio
             />
           )}
-          <Tooltip />
+          
+          <Tooltip formatter={(value) => [`${value}`, 'Valor']} />
           {showLegend && <Legend />}
+          
           {categories.map((category, index) => (
             <Bar
               key={category}
               dataKey={category}
               fill={colors[index % colors.length]}
               radius={[4, 4, 0, 0]}
+              barSize={20} // Tamaño fijo para las barras
             >
               {/* Aplicar colores dinámicamente basado en si los valores son positivos o negativos */}
               {Array.isArray(colors) && colors.length > 1 && 
                 data.map((entry, i) => {
-                  // Si estamos en un layout vertical, usamos el primer color para positivos y el segundo para negativos
-                  const value = entry[categories[0]];
-                  const colorIndex = layout === "vertical" && value !== undefined 
+                  // Usar el valor correcto para cada barra
+                  const value = entry[category];
+                  const colorIndex = value !== undefined 
                     ? (Number(value) >= 0 ? 0 : 1)  // 0 para verde (positivo), 1 para rojo (negativo)
                     : i % colors.length;
                   
