@@ -187,48 +187,16 @@ export default function Dashboard() {
       </motion.div>
 
       {/* Cards de estadísticas */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {/* Win Rate Card */}
-        <StatsCard
-          title="Win Rate"
-          value={stats.winRate ? `${stats.winRate}%` : "0%"}
-          icon="chart-line"
-          colorClass="text-green-500 bg-green-100"
-        />
-        
-        {/* Loss Rate Card */}
-        <StatsCard
-          title="Loss Rate"
-          value={`${lossRate.toFixed(1)}%`}
-          icon="chart-pie"
-          colorClass="text-red-500 bg-red-100"
-        />
-        
-        {/* Total Trades Card */}
-        <StatsCard
-          title="Total Trades"
-          value={`${trades.length}`}
-          icon="exchange-alt"
-          colorClass="text-blue-500 bg-blue-100"
-        />
-        
-        {/* Winning Trades Card */}
-        <StatsCard
-          title="Winning Trades" 
-          value={`${closedTrades.filter((trade: Trade) => trade.isWin).length}`}
-          icon="chart-line"
-          colorClass="text-green-500 bg-green-100"
-        />
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-8">
-        {/* Losing Trades Card */}
-        <StatsCard
-          title="Losing Trades"
-          value={`${closedTrades.filter((trade: Trade) => trade.isWin === false).length}`}
-          icon="chart-line"
-          colorClass="text-red-500 bg-red-100"
-        />
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        {performanceMetrics.map((metric, index) => (
+          <StatsCard
+            key={index}
+            title={metric.title}
+            value={metric.value}
+            icon={metric.icon}
+            colorClass={metric.colorClass}
+          />
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
