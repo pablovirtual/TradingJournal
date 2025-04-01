@@ -430,7 +430,11 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
           avgRiskReward: 0,
           totalTrades: 0,
           averageProfitLoss: 0,
-          totalProfitLoss: 0
+          totalProfitLoss: 0,
+          avgWin: 0,
+          avgLoss: 0,
+          sharpeRatio: 0,
+          maxDrawdown: 0
         });
       }
       
@@ -464,13 +468,63 @@ export async function registerRoutes(app: Express, existingServer?: Server): Pro
       
       const averageProfitLoss = totalProfitLoss / closedTrades.length;
       
+      // Calcular ganancias promedio y pérdidas promedio
+      const avgWin = winningTrades.length > 0 
+        ? winningTrades.reduce((sum, trade) => sum + (trade.profitLoss ? Number(trade.profitLoss) : 0), 0) / winningTrades.length 
+        : 0;
+      
+      const avgLoss = losingTrades.length > 0 
+        ? losingTrades.reduce((sum, trade) => sum + (trade.profitLoss ? Number(trade.profitLoss) : 0), 0) / losingTrades.length 
+        : 0;
+        
+      // Cálculo simple del Sharpe Ratio basado en los datos disponibles
+      // (Rendimiento promedio - Tasa libre de riesgo) / Desviación estándar del rendimiento
+      // Usamos 0 como tasa libre de riesgo para simplificar
+      const returns = closedTrades.map(trade => trade.profitLoss ? Number(trade.profitLoss) : 0);
+      const avgReturn = returns.reduce((sum, val) => sum + val, 0) / returns.length;
+      const variance = returns.reduce((sum, val) => sum + Math.pow(val - avgReturn, 2), 0) / returns.length;
+      const stdDev = Math.sqrt(variance);
+      const sharpeRatio = stdDev === 0 ? 0 : avgReturn / stdDev;
+      
+      // Cálculo del drawdown máximo
+      // Simulamos una serie de equity basada en los trades ordenados por fecha
+      const sortedTrades = [...closedTrades].sort((a, b) => {
+        const dateA = a.closeDate ? new Date(a.closeDate).getTime() : 0;
+        const dateB = b.closeDate ? new Date(b.closeDate).getTime() : 0;
+        return dateA - dateB;
+      });
+      
+      let equity = 10000; // Capital inicial (puede ser cualquier número positivo)
+      let peak = equity;
+      let maxDrawdown = 0;
+      
+      for (const trade of sortedTrades) {
+        const pnl = trade.profitLoss ? Number(trade.profitLoss) : 0;
+        equity += pnl;
+        
+        if (equity > peak) {
+          peak = equity;
+        }
+        
+        const drawdown = ((peak - equity) / peak) * 100;
+        
+        if (drawdown > maxDrawdown) {
+          maxDrawdown = drawdown;
+        }
+      }
+      
       res.json({
         winRate: Number(winRate.toFixed(2)),
         profitFactor: isNaN(profitFactor) ? 0 : Number(profitFactor.toFixed(2)),
         avgRiskReward: isNaN(avgRiskReward) ? 0 : Number(avgRiskReward.toFixed(2)),
         totalTrades: closedTrades.length,
         averageProfitLoss: isNaN(averageProfitLoss) ? 0 : Number(averageProfitLoss.toFixed(2)),
-        totalProfitLoss: isNaN(totalProfitLoss) ? 0 : Number(totalProfitLoss.toFixed(2))
+        totalProfitLoss: isNaN(totalProfitLoss) ? 0 : Number(totalProfitLoss.toFixed(2)),
+        // Métricas adicionales
+        avgWin: isNaN(avgWin) ? 0 : Number(avgWin.toFixed(2)),
+        avgLoss: isNaN(avgLoss) ? 0 : Number(avgLoss.toFixed(2)),
+        sharpeRatio: isNaN(sharpeRatio) ? 0 : Number(sharpeRatio.toFixed(2)),
+        maxDrawdown: isNaN(maxDrawdown) ? 0 : Number(maxDrawdown.toFixed(2))
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
