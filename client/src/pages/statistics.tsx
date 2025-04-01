@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   Card, 
   CardContent, 
@@ -43,6 +43,13 @@ export default function Statistics() {
   const { data: stats = {} as Stats, isLoading: isLoadingStats, refetch: refetchStats } = useQuery<Stats>({
     queryKey: ["/api/stats/1"],
   });
+  
+  // Registrar los datos de estadísticas en la consola cuando cambian
+  useEffect(() => {
+    if (stats) {
+      console.log("Stats data recibido:", stats);
+    }
+  }, [stats]);
   
   // Función para refrescar datos
   const refreshData = async () => {
@@ -397,24 +404,36 @@ export default function Statistics() {
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Tasa de Victorias</p>
-                        <p className="text-lg font-semibold">{stats.winRate ? stats.winRate + "%" : "-"}</p>
+                        <p className="text-lg font-semibold">
+                          {stats.winRate !== undefined && stats.winRate !== null 
+                            ? stats.winRate + "%" 
+                            : "0%"}
+                        </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Factor de Beneficio</p>
-                        <p className="text-lg font-semibold">{stats.profitFactor || "-"}</p>
+                        <p className="text-lg font-semibold">
+                          {stats.profitFactor !== undefined && stats.profitFactor !== null 
+                            ? stats.profitFactor.toFixed(2) 
+                            : "0.00"}
+                        </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Ganancia Promedio</p>
                         <p className="text-lg font-semibold text-green-600">
-                          {stats.avgWin ? formatCurrency(stats.avgWin) : "-"}
+                          {stats.avgWin !== undefined && stats.avgWin !== null 
+                            ? formatCurrency(stats.avgWin) 
+                            : formatCurrency(0)}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Pérdida Promedio</p>
                         <p className="text-lg font-semibold text-red-600">
-                          {stats.avgLoss ? formatCurrency(stats.avgLoss) : "-"}
+                          {stats.avgLoss !== undefined && stats.avgLoss !== null 
+                            ? formatCurrency(stats.avgLoss) 
+                            : formatCurrency(0)}
                         </p>
                       </div>
                     </div>
@@ -422,13 +441,17 @@ export default function Statistics() {
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Drawdown Máximo</p>
                         <p className="text-lg font-semibold text-red-600">
-                          {stats.maxDrawdown ? formatPercentage(stats.maxDrawdown) : "-"}
+                          {stats.maxDrawdown !== undefined && stats.maxDrawdown !== null 
+                            ? formatPercentage(stats.maxDrawdown) 
+                            : formatPercentage(0)}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Ratio de Sharpe</p>
                         <p className="text-lg font-semibold">
-                          {stats.sharpeRatio || "-"}
+                          {stats.sharpeRatio !== undefined && stats.sharpeRatio !== null 
+                            ? stats.sharpeRatio.toFixed(2) 
+                            : "0.00"}
                         </p>
                       </div>
                     </div>
@@ -436,7 +459,9 @@ export default function Statistics() {
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
                         <p className="text-xs text-muted-foreground">Ratio R:R Promedio</p>
                         <p className="text-lg font-semibold text-blue-600">
-                          {stats.avgRiskReward || "-"}
+                          {stats.avgRiskReward !== undefined && stats.avgRiskReward !== null 
+                            ? stats.avgRiskReward.toFixed(2) 
+                            : "0.00"}
                         </p>
                       </div>
                       <div className="bg-gray-100 p-3 rounded-md transition-all duration-300 hover:shadow-md">
