@@ -25,6 +25,8 @@ const Reminders = lazy(() => import("@/pages/reminders"));
 const Checklists = lazy(() => import("@/pages/checklists"));
 const QuickNotes = lazy(() => import("@/pages/quick-notes"));
 const AuthPage = lazy(() => import("@/pages/auth-page"));
+const ForgotPassword = lazy(() => import("@/pages/forgot-password"));
+const ResetPassword = lazy(() => import("@/pages/reset-password"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 // Componente de carga para usar con Suspense
@@ -40,6 +42,18 @@ function Router() {
       <Route path="/auth" component={() => (
         <Suspense fallback={<PageLoader />}>
           <AuthPage />
+        </Suspense>
+      )} />
+      
+      <Route path="/forgot-password" component={() => (
+        <Suspense fallback={<PageLoader />}>
+          <ForgotPassword />
+        </Suspense>
+      )} />
+      
+      <Route path="/reset-password" component={() => (
+        <Suspense fallback={<PageLoader />}>
+          <ResetPassword />
         </Suspense>
       )} />
       

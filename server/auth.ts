@@ -2,7 +2,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
-import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { scrypt, randomBytes, timingSafeEqual, createHash } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { insertUserSchema, userLoginSchema, userPasswordResetRequestSchema, userPasswordResetSchema } from "@shared/schema";
@@ -10,6 +10,7 @@ import { User } from "@shared/schema";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 import { z } from "zod";
+import { emailService } from "./services/email-service";
 
 declare global {
   namespace Express {
@@ -49,6 +50,11 @@ async function comparePasswords(supplied: string, stored: string) {
 // Generar token para restablecimiento de contraseña
 function generateResetToken(): string {
   return randomBytes(32).toString("hex");
+}
+
+// Hashear token para almacenamiento seguro
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 export function setupAuth(app: Express) {
@@ -242,36 +248,42 @@ export function setupAuth(app: Express) {
       const { email } = userPasswordResetRequestSchema.parse(req.body);
       
       // Buscar usuario por email
-      // Nota: Necesitamos agregar esta función al storage
       const user = await storage.getUserByEmail(email);
       
       if (!user) {
         // Por seguridad, no revelar si el email existe o no
         return res.status(200).json({ 
-          message: "Si el email está registrado, recibirás un correo con instrucciones" 
+          message: "Si el email está registrado, recibirás un correo con instrucciones para restablecer tu contraseña." 
         });
       }
       
       // Generar token y establecer fecha de expiración (1 hora)
       const resetToken = generateResetToken();
+      const hashedToken = hashToken(resetToken);
       const expiryDate = new Date(Date.now() + 3600000); // 1 hora
       
-      // Actualizar usuario con el token
-      // Nota: Necesitamos implementar esta función en storage
-      await storage.updateUserResetToken(user.id, resetToken, expiryDate);
+      // Almacenar token hasheado (el token original se envía por email)
+      await storage.updateUserResetToken(user.id, hashedToken, expiryDate);
       
-      // Aquí iría el código para enviar el email con el token
-      // Por ahora, solo devolvemos el token en la respuesta (para desarrollo)
-      if (process.env.NODE_ENV !== "production") {
-        return res.json({ 
-          message: "Token generado con éxito (solo para desarrollo)",
-          resetToken,
-          resetUrl: `/reset-password?token=${resetToken}`
-        });
+      // Obtener la URL base para el enlace de restablecimiento
+      const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+      const host = req.headers['x-forwarded-host'] || req.headers.host || req.hostname;
+      const baseUrl = `${protocol}://${host}`;
+      
+      // Enviar email con el token
+      try {
+        const emailSent = await emailService.sendPasswordResetEmail(email, resetToken, baseUrl);
+        
+        if (!emailSent) {
+          console.error('Failed to send password reset email');
+        }
+      } catch (emailError) {
+        console.error('Error sending password reset email:', emailError);
+        // Continuar aunque falle el envío del email
       }
       
       res.status(200).json({ 
-        message: "Si el email está registrado, recibirás un correo con instrucciones" 
+        message: "Si el email está registrado, recibirás un correo con instrucciones para restablecer tu contraseña." 
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -290,9 +302,11 @@ export function setupAuth(app: Express) {
       // Validar datos de entrada
       const { token, password } = userPasswordResetSchema.parse(req.body);
       
-      // Buscar usuario por token y verificar que no haya expirado
-      // Nota: Necesitamos implementar esta función en storage
-      const user = await storage.getUserByResetToken(token);
+      // Hashear el token recibido para comparar con el almacenado
+      const hashedToken = hashToken(token);
+      
+      // Buscar usuario por token hasheado y verificar que no haya expirado
+      const user = await storage.getUserByResetToken(hashedToken);
       
       if (!user || !user.passwordResetExpires || new Date() > new Date(user.passwordResetExpires)) {
         return res.status(400).json({ message: "Token inválido o expirado" });

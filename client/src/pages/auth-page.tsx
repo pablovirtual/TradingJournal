@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { Redirect } from "wouter";
+import { Redirect, Link } from "wouter";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -143,6 +143,7 @@ export default function AuthPage() {
                       type="submit" 
                       className="w-full mt-6" 
                       disabled={loginMutation.isPending}
+                      data-testid="button-login"
                     >
                       {loginMutation.isPending ? (
                         <>
@@ -153,6 +154,18 @@ export default function AuthPage() {
                         "Iniciar Sesión"
                       )}
                     </Button>
+                    <div className="mt-4 text-center">
+                      <Link href="/forgot-password">
+                        <Button 
+                          variant="link" 
+                          type="button" 
+                          className="text-sm text-muted-foreground hover:text-primary"
+                          data-testid="link-forgot-password"
+                        >
+                          ¿Olvidaste tu contraseña?
+                        </Button>
+                      </Link>
+                    </div>
                   </form>
                 </Form>
               </TabsContent>
